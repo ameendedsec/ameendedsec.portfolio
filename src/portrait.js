@@ -65,7 +65,7 @@ export async function startPortrait() {
         float left = texture2D(depthMap, coordinates-vec2(.005,0.)).r;
         float right = texture2D(depthMap, coordinates+vec2(.005,0.)).r;
         float depthLight = 1. + (left-right)*(2.5+movement.x);
-        vec3 tint = mix(color.rgb, color.rgb*vec3(1.12,1.26,.85), scan*.8);
+        vec3 tint = mix(color.rgb, color.rgb*vec3(.94,1.04,1.10), scan*.55);
         gl_FragColor = vec4(tint*depthLight,color.a);
         #include <colorspace_fragment>
       }`

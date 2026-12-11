@@ -26,8 +26,8 @@ function trace(context, points) {
 }
 
 function node(context, x, y, strong = false) {
-  context.fillStyle = strong ? "#d6ff6c" : "#93b65c";
-  context.strokeStyle = strong ? "#d6ff6c99" : "#93b65c77";
+  context.fillStyle = strong ? "#ffc279" : "#85bbc8";
+  context.strokeStyle = strong ? "#ffc279ab" : "#85bbc877";
   context.strokeRect(x - 5, y - 5, 10, 10);
   context.fillRect(x - 2, y - 2, 4, 4);
 }
@@ -47,12 +47,12 @@ paintCanvas("chain-art", (context, width, height) => {
   ];
 
   const light = context.createRadialGradient(centerX, centerY, 0, centerX, centerY, width * .53);
-  light.addColorStop(0, "#8bcd522b");
-  light.addColorStop(1, "#080d0900");
+  light.addColorStop(0, "#62bbcf27");
+  light.addColorStop(1, "#0a101600");
   context.fillStyle = light;
   context.fillRect(0, 0, width, height);
 
-  context.strokeStyle = "#8bae5762";
+  context.strokeStyle = "#80aebc70";
   context.setLineDash([3, 4]);
   for (const point of nodes) {
     const midX = (point[0] + centerX) / 2;
@@ -68,20 +68,20 @@ paintCanvas("chain-art", (context, width, height) => {
     const corners = [top[3], top[2], top[1], [top[1][0], y + unit * .24], [centerX, y + unit * .81], [top[3][0], y + unit * .24]];
     trace(context, corners);
     context.closePath();
-    context.fillStyle = "#1b2d14";
-    context.strokeStyle = "#b1d775aa";
+    context.fillStyle = "#1b2a33";
+    context.strokeStyle = "#9cc3d1aa";
     context.fill();
     context.stroke();
     trace(context, top);
     context.closePath();
-    context.fillStyle = tier === 0 ? "#314b1d" : "#263a1a";
+    context.fillStyle = tier === 0 ? "#2c4858" : "#233744";
     context.fill();
     context.stroke();
   }
 
   node(context, centerX, centerY - unit * .47, true);
   context.font = "9px Plex, monospace";
-  context.fillStyle = "#c2d6a6";
+  context.fillStyle = "#c4d4dc";
   context.fillText("01", nodes[0][0] + 9, nodes[0][1] - 7);
   context.fillText("02", nodes[2][0] - 19, nodes[2][1] - 8);
   context.fillText("03", nodes[3][0] - 19, nodes[3][1] + 14);
@@ -125,12 +125,12 @@ paintCanvas("map-art", (context, width, height) => {
   const point = ([x, y]) => [left + x * mapWidth, top + y * mapHeight];
 
   const glow = context.createRadialGradient(width / 2, height / 2, 0, width / 2, height / 2, height * .58);
-  glow.addColorStop(0, "#8ab75a27");
-  glow.addColorStop(1, "#11181100");
+  glow.addColorStop(0, "#9eabbc22");
+  glow.addColorStop(1, "#11182000");
   context.fillStyle = glow;
   context.fillRect(0, 0, width, height);
 
-  context.strokeStyle = "#91ab7361";
+  context.strokeStyle = "#8a9ba975";
   context.setLineDash([3, 5]);
   for (const radius of [.22, .36, .49]) {
     context.beginPath();
@@ -141,18 +141,18 @@ paintCanvas("map-art", (context, width, height) => {
 
   trace(context, karnatakaOutline.map(point));
   context.closePath();
-  context.fillStyle = "#303d25";
-  context.strokeStyle = "#b5d681";
+  context.fillStyle = "#303d47";
+  context.strokeStyle = "#b1bdc7";
   context.fill();
   context.stroke();
 
   const marker = point([.779, .799]);
   const [x, y] = marker;
-  context.strokeStyle = "#c7dca48a";
+  context.strokeStyle = "#b4c6d68a";
   trace(context, [[x, y], [x + 15, y - 19], [Math.min(x + 61, width - 21), y - 19]]);
   context.stroke();
   node(context, ...marker, true);
   context.font = "8px Plex, monospace";
-  context.fillStyle = "#d3e1bc";
+  context.fillStyle = "#d1d8de";
   context.fillText("BLR", x + 19, y - 24);
 });

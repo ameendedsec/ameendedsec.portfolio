@@ -19,7 +19,7 @@ export function buildWorld(scene) {
   const materials = [];
   const glass = [];
   const geometry = new T.BoxGeometry(1, 1, 1);
-  const neon = new T.Color("#ccfa3c");
+  const networkColor = new T.Color("#79d9e8");
   const palette = {};
   const links = [];
   const up = new T.Vector3(0, 1, 0);
@@ -32,17 +32,17 @@ export function buildWorld(scene) {
     return mat;
   }
 
-  const concrete = material("concrete", 0x454740, { metalness: 0, roughness: .98 });
-  const walls = material("wall", 0x53574f);
-  const steel = material("steel", 0x596455, { metalness: .65 });
-  const dark = material("dark", 0x292e28);
-  const trim = material("trim", 0x313931);
-  const plate = material("plate", 0x6b7166, { metalness: .46 });
-  const tape = material("tape", 0x87813f, { metalness: .01 });
+  const concrete = material("concrete", 0x454b52, { metalness: 0, roughness: .98 });
+  const walls = material("wall", 0x555d65);
+  const steel = material("steel", 0x58646d, { metalness: .65 });
+  const dark = material("dark", 0x282e34);
+  const trim = material("trim", 0x333c44);
+  const plate = material("plate", 0x6d7780, { metalness: .46 });
+  const tape = material("tape", 0xb88552, { metalness: .01 });
   const warm = material("orange", 0xa45d38, { metalness: .25 });
-  const display = material("display", 0x617447, { emissive: 0x33492a, emissiveIntensity: .52, roughness: .42 });
-  const leds = material("leds", 0xcef765, { emissive: 0x99b93a, emissiveIntensity: .57 });
-  const lamp = material("lamp", 0xded7a4, { emissive: 0xd3ba79, emissiveIntensity: 1.8 });
+  const display = material("display", 0x4e6978, { emissive: 0x2a485b, emissiveIntensity: .52, roughness: .42 });
+  const leds = material("leds", 0x83d5e5, { emissive: 0x4c8a9f, emissiveIntensity: .57 });
+  const lamp = material("lamp", 0xe1c3a9, { emissive: 0xd5ab85, emissiveIntensity: 1.8 });
 
   function box(parent, mat, x, y, z, width, height, depth) {
     const mesh = new T.Mesh(geometry, mat);
@@ -78,7 +78,7 @@ export function buildWorld(scene) {
   }
 
   box(scene, concrete, 0, -.36, 0, 19.4, .71, 13.5);
-  box(scene, material("facade", 0x30352e), 0, -4.1, 0, 18.95, 7.65, 13.1);
+  box(scene, material("facade", 0x323940), 0, -4.1, 0, 18.95, 7.65, 13.1);
   for (let level = 0; level < 3; level++) {
     const y = -1.3 - level * 2.1;
     for (let bay = 0; bay < 9; bay++) {
@@ -97,7 +97,7 @@ export function buildWorld(scene) {
   box(scene, dark, 9.55, .45, .1, .25, .9, 12.8);
   box(scene, dark, 0, .23, 6.65, 19.1, .47, .23);
 
-  const floorGrid = new T.GridHelper(19, 25, 0x686d5b, 0x4d5148);
+  const floorGrid = new T.GridHelper(19, 25, 0x64717a, 0x4c5760);
   floorGrid.scale.z = .69;
   floorGrid.position.y = .003;
   scene.add(floorGrid);
@@ -134,7 +134,7 @@ export function buildWorld(scene) {
     [-15,-33,6,15.5,5], [22,-29,6,15,5], [-26,-25,6,13,6], [-1,-38,4,16,4],
     [28,-13,5,14.8,4], [-29,2,6,12,5], [28,9,4,10,4], [1,-29,3,8,5]
   ];
-  const buildingMaterials = [material("sky1", 0x373c35), material("sky2", 0x474c42), material("sky3", 0x2e342e)];
+  const buildingMaterials = [material("sky1", 0x363e47), material("sky2", 0x464d56), material("sky3", 0x2d353e)];
   const windowTransforms = [];
   for (const [number, [x, z, width, height, depth]] of skyline.entries()) {
     const roof = height - 7.8;
@@ -152,7 +152,7 @@ export function buildWorld(scene) {
     }
   }
 
-  const lit = new T.MeshBasicMaterial({ color: 0x98885b });
+  const lit = new T.MeshBasicMaterial({ color: 0xa8927b });
   const windows = new T.InstancedMesh(geometry, lit, windowTransforms.length);
   const transform = new T.Object3D();
   windowTransforms.forEach(([x, y, z], index) => {
@@ -160,7 +160,7 @@ export function buildWorld(scene) {
     transform.scale.set(.42, .19, .025);
     transform.updateMatrix();
     windows.setMatrixAt(index, transform.matrix);
-    windows.setColorAt(index, new T.Color(index % 6 ? 0xaaa999 : 0xffecad));
+    windows.setColorAt(index, new T.Color(index % 6 ? 0xa6a7a7 : 0xffdfb9));
   });
   scene.add(windows);
 
@@ -210,7 +210,7 @@ export function buildWorld(scene) {
     poster.position.set(0, 2.55, .095);
     g.add(poster);
     screen(g, 1.68, .35, 0, 1.24, .102, (ctx) => {
-      ctx.fillStyle = "#bfeb45";
+      ctx.fillStyle = "#d5e3e9";
       ctx.font = "bold 60px monospace";
       ctx.fillText("AMEEN_S", 6, 128);
     });
@@ -221,12 +221,12 @@ export function buildWorld(scene) {
     box(g, plate, 0, 1.13, .11, 1.29, .075, .84);
     box(g, dark, 0, 1.47, -.28, 1.30, .70, .09);
     screen(g, 1.13, .57, 0, 1.47, -.23, (ctx) => {
-      ctx.fillStyle = "#17270f";
+      ctx.fillStyle = "#14242d";
       ctx.fillRect(0, 0, 320, 180);
-      ctx.fillStyle = "#d7ff77";
+      ctx.fillStyle = "#9cdaea";
       ctx.font = "bold 29px monospace";
       ctx.fillText("CHAINSHIELD", 20, 57);
-      ctx.strokeStyle = "#97ac75";
+      ctx.strokeStyle = "#81a9ba";
       [[127,60],[132,88],[146,111],[117,73]].forEach(([width,height], i) => ctx.strokeRect(20 + i * 73, 165 - height * .65, width * .39, height * .65));
     });
     box(g, trim, 0, 1.17, .13, .96, .02, .44);
@@ -265,9 +265,9 @@ export function buildWorld(scene) {
       box(g, plate, x, y + .36, z, width + .06, .067, 1.02);
       for (const edge of [-.32,.32]) box(g, dark, x+width*edge, y, z + .503, .12, .68, .036);
       screen(g, .69, .24, x, y + .04, z + .513, (ctx) => {
-        ctx.fillStyle = "#151911";
+        ctx.fillStyle = "#171d23";
         ctx.fillRect(0, 0, 320, 180);
-        ctx.fillStyle = "#e5e6c8";
+        ctx.fillStyle = "#e9ddd3";
         ctx.font = "bold 51px monospace";
         ctx.fillText("ARCHIVE", 38, 112);
       });
@@ -311,13 +311,13 @@ export function buildWorld(scene) {
     box(g, dark, 0, 1.31, -.21, .14, .46, .17);
     box(g, steel, 0, 1.79, -.21, 1.83, .94, .15);
     screen(g, 1.69, .79, 0, 1.79, -.13, (ctx) => {
-      ctx.fillStyle = "#092217";
+      ctx.fillStyle = "#10212b";
       ctx.fillRect(0, 0, 320, 180);
-      ctx.fillStyle = "#adf7a4";
+      ctx.fillStyle = "#a4dee9";
       ctx.font = "23px monospace";
       ctx.fillText("visitor@ameen", 20, 52);
       ctx.fillText("> help", 20, 90);
-      ctx.fillStyle = "#719b69";
+      ctx.fillStyle = "#6a98a8";
       ctx.fillRect(22, 116, 219, 5);
       ctx.fillRect(22, 132, 169, 5);
     });
@@ -333,15 +333,15 @@ export function buildWorld(scene) {
       ctx.scale(.5, .5);
       ctx.translate(36, 24);
       ctx.rotate(-.06);
-      ctx.fillStyle = "#b9c8a6";
+      ctx.fillStyle = "#c6cdd2";
       ctx.font = "900 91px sans-serif";
       ctx.fillText("CUT THE", 10, 115);
-      ctx.fillStyle = "#d8aa67";
+      ctx.fillStyle = "#eab582";
       ctx.fillText("NOISE.", 40, 207);
-      ctx.fillStyle = "#a0b187";
+      ctx.fillStyle = "#abc1cf";
       ctx.font = "bold 31px monospace";
       ctx.fillText("/AMEEN_S", 252, 268);
-      ctx.strokeStyle = "#b9c8a6";
+      ctx.strokeStyle = "#c6cdd2";
       ctx.lineWidth = 13;
       ctx.beginPath();
       ctx.moveTo(408, 126);
@@ -358,8 +358,8 @@ export function buildWorld(scene) {
     });
   });
 
-  const bright = new T.LineBasicMaterial({ color: neon, transparent: true, opacity: .73 });
-  const signal = new T.MeshBasicMaterial({ color: neon });
+  const bright = new T.LineBasicMaterial({ color: networkColor, transparent: true, opacity: .73 });
+  const signal = new T.MeshBasicMaterial({ color: networkColor });
   const linkGroup = new T.Group();
   const groups = [...objectsById.values()].map(({ group }) => group);
   function link(from, to) {
@@ -378,11 +378,11 @@ export function buildWorld(scene) {
   linkGroup.visible = false;
   scene.add(linkGroup);
 
-  const outline = new T.BoxHelper(new T.Object3D(), 0xcdfa51);
+  const outline = new T.BoxHelper(new T.Object3D(), 0xffbd78);
   outline.visible = false;
   scene.add(outline);
   for (const { group } of objectsById.values()) {
-    const edges = new T.BoxHelper(group, 0x90a768);
+    const edges = new T.BoxHelper(group, 0x78a4b7);
     edges.visible = false;
     scene.add(edges);
     objectsById.get(group.name).outline = edges;
@@ -393,9 +393,9 @@ export function buildWorld(scene) {
     for (const { mat, color } of materials) {
       const brightness = color.r * .21 + color.g * .72 + color.b * .07;
       mat.color.copy(color);
-      if (active) mat.color.setRGB(brightness * .72, brightness * .85, brightness * .77);
+      if (active) mat.color.setRGB(brightness * .77, brightness * .81, brightness * .86);
     }
-    glass.forEach((entry) => entry.color.set(active ? 0x9dbb83 : 0xffffff));
+    glass.forEach((entry) => entry.color.set(active ? 0xbacbd6 : 0xffffff));
     objectsById.forEach(({ outline: edges }, id) => { edges.visible = active && id !== "graffiti"; });
   }
 

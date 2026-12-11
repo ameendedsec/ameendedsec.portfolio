@@ -62,11 +62,11 @@
       float track = step(.962, fract(uv.y*4.+float(vFace)*.17)) * step(.15, uv.x) * step(uv.x, .86);
       float pulse = .5+.5*sin(uTime*1.6+float(vFace)*2.);
       float light = max(.24, dot(normalize(vN), normalize(vec3(.25, .65, 1.)))*.5+.4);
-      vec3 lime = vec3(.80, .98, .24);
-      vec3 glow = (vFace == uActive) ? vec3(.97, 1., .81) : lime;
-      vec3 base = vec3(.13, .19, .07)*light;
+      vec3 signal = vec3(.42, .77, .86);
+      vec3 glow = (vFace == uActive) ? vec3(.98, .69, .43) : signal;
+      vec3 base = vec3(.13, .16, .19)*light;
       base += glow*rim*.76;
-      base += lime*(gridX+gridY)*.07;
+      base += vec3(.62, .68, .71)*(gridX+gridY)*.07;
       base += glow*track*(.15+.24*pulse);
       float chip = step(.30, uv.x)*step(uv.x, .70)*step(.37, uv.y)*step(uv.y, .64);
       float inset = step(.32, uv.x)*step(uv.x, .68)*step(.385, uv.y)*step(uv.y, .625);

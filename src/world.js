@@ -21,13 +21,13 @@ export function startWorld() {
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.34;
   const scene = new T.Scene();
-  scene.background = new T.Color("#2a3024");
-  scene.fog = new T.FogExp2("#2a3024", .023);
-  scene.add(new T.HemisphereLight("#dee8d3", "#7c8066", 2.08));
-  const fill = new T.DirectionalLight("#cfdef1", 2.15);
+  scene.background = new T.Color("#272e37");
+  scene.fog = new T.FogExp2("#272e37", .023);
+  scene.add(new T.HemisphereLight("#dae4ef", "#79808a", 2.08));
+  const fill = new T.DirectionalLight("#d2e1f2", 2.15);
   fill.position.set(-6, 9, 4);
   scene.add(fill);
-  const rim = new T.DirectionalLight("#e9c685", .84);
+  const rim = new T.DirectionalLight("#f0c4a0", .84);
   rim.position.set(4, 3, -7);
   scene.add(rim);
 

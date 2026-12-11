@@ -410,7 +410,7 @@ function drawNetwork(animate = false) {
     for (const [index, { column, row }] of nodes.entries()) {
       const active = index === choice;
       painter.beginPath();
-      painter.strokeStyle = active ? "#ccfa3c" : "#65754c";
+      painter.strokeStyle = active ? "#79d9e8" : "#687a87";
       painter.setLineDash(active ? [] : [3, 4]);
       painter.moveTo(w / 2, h / 2);
       painter.lineTo(w * (.5 + (column / 100 - .5) * (active ? progress : 1)),
