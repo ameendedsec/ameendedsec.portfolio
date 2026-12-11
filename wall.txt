@@ -1,0 +1,209 @@
+// ========== Navbar scroll effect ==========
+var navbar = document.getElementById('navbar');
+window.addEventListener('scroll', function () {
+    if (window.scrollY > 60) {
+        navbar.classList.add('scrolled');
+    } else {
+        navbar.classList.remove('scrolled');
+    }
+});
+// ========== Mobile menu toggle ==========
+var menuToggle = document.getElementById('menuToggle');
+var navLinks = document.getElementById('navLinks');
+menuToggle.addEventListener('click', function () {
+    navLinks.classList.toggle('open');
+});
+// close menu when a link is clicked
+var navItems = navLinks.querySelectorAll('a');
+for (var i = 0; i < navItems.length; i++) {
+    navItems[i].addEventListener('click', function () {
+        navLinks.classList.remove('open');
+    });
+}
+// ========== Back to Top button ==========
+var backToTop = document.getElementById('backToTop');
+window.addEventListener('scroll', function () {
+    if (window.scrollY > 500) {
+        backToTop.classList.add('show');
+    } else {
+        backToTop.classList.remove('show');
+    }
+});
+backToTop.addEventListener('click', function () {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+// ========== Scroll fade-in animations ==========
+var animateSelectors = [
+    '.card', '.history-card', '.place-card',
+    '.food-item', '.travel-card', '.about-text',
+    '.about-img', '.travel-banner'
+];
+animateSelectors.forEach(function (selector) {
+    var elements = document.querySelectorAll(selector);
+    elements.forEach(function (el) {
+        el.classList.add('fade-in');
+    });
+});
+var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+        }
+    });
+}, { threshold: 0.12 });
+document.querySelectorAll('.fade-in').forEach(function (el) {
+    observer.observe(el);
+});
+// ========== Gallery filter ==========
+var filterBtns = document.querySelectorAll('.filter-btn');
+var galleryItems = document.querySelectorAll('.gallery-item');
+filterBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        filterBtns.forEach(function (b) { b.classList.remove('active'); });
+"use strict";
+function paintCanvas(id, paint) {
+  const canvas = document.getElementById(id);
+  const context = canvas.getContext("2d");
+  if (!context) return;
+  function draw() {
+    const { width, height } = canvas.getBoundingClientRect();
+    const ratio = Math.min(devicePixelRatio, 2);
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    paint(context, width, height);
+  }
+  new ResizeObserver(draw).observe(canvas);
+}
+function trace(context, points) {
+  context.beginPath();
+  points.forEach(([x, y], index) => {
+    if (index === 0) context.moveTo(x, y);
+    else context.lineTo(x, y);
+  });
+}
+function node(context, x, y, strong = false) {
+  context.fillStyle = strong ? "#ffc279" : "#85bbc8";
+  context.strokeStyle = strong ? "#ffc279ab" : "#85bbc877";
+  context.strokeRect(x - 5, y - 5, 10, 10);
+  context.fillRect(x - 2, y - 2, 4, 4);
+}
+paintCanvas("chain-art", (context, width, height) => {
+  const centerX = width * .53;
+  const centerY = height * .53;
+  const unit = Math.min(width * .09, height * .19);
+  const hub = [centerX, centerY];
+  const nodes = [
+    [width * .14, height * .54],
+    [width * .29, height * .26],
+    [width * .83, height * .27],
+    [width * .87, height * .64],
+    [width * .64, height * .82],
+    [width * .23, height * .78]
+  ];
+  const light = context.createRadialGradient(centerX, centerY, 0, centerX, centerY, width * .53);
+  light.addColorStop(0, "#62bbcf27");
+  light.addColorStop(1, "#0a101600");
+  context.fillStyle = light;
+  context.fillRect(0, 0, width, height);
+  context.strokeStyle = "#80aebc70";
+  context.setLineDash([3, 4]);
+  for (const point of nodes) {
+    const midX = (point[0] + centerX) / 2;
+    trace(context, [point, [midX, point[1]], [midX, centerY], hub]);
+    context.stroke();
+  }
+  context.setLineDash([]);
+  nodes.forEach(([x, y], index) => node(context, x, y, index === 3));
+  for (let tier = 2; tier >= 0; tier--) {
+    const y = centerY + (tier - 1) * unit * .47;
+    const top = [[centerX, y - unit * .57], [centerX + unit * 1.43, y], [centerX, y + unit * .57], [centerX - unit * 1.43, y]];
+    const corners = [top[3], top[2], top[1], [top[1][0], y + unit * .24], [centerX, y + unit * .81], [top[3][0], y + unit * .24]];
+    trace(context, corners);
+    context.closePath();
+    context.fillStyle = "#1b2a33";
+    context.strokeStyle = "#9cc3d1aa";
+    context.fill();
+    context.stroke();
+    trace(context, top);
+    context.closePath();
+    context.fillStyle = tier === 0 ? "#2c4858" : "#233744";
+    context.fill();
+    context.stroke();
+  }
+import * as THREE from "three";
+import { motionReduced, state } from "./state.js";
+import figureUrl from "../assets/rahil-foreground.webp";
+import depthUrl from "../assets/portrait-depth.webp";
+const panel = document.querySelector(".portrait-panel");
+const canvas = document.getElementById("portrait-canvas");
+export async function startPortrait() {
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  } catch {
+    return;
+  }
+  const loader = new THREE.TextureLoader();
+  let textures;
+  try {
+    textures = await Promise.all([loader.loadAsync(figureUrl), loader.loadAsync(depthUrl)]);
+  } catch {
+    renderer.dispose();
+    return;
+  }
+  const [diffuse, depth] = textures;
+  diffuse.colorSpace = THREE.SRGBColorSpace;
+  const scene = new THREE.Scene();
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 10);
+  camera.position.z = 3;
+  const target = new THREE.Vector2();
+  const displacement = new THREE.Vector2();
+  const geometry = new THREE.PlaneGeometry(1.63, 2, 77, 94);
+  const shader = new THREE.ShaderMaterial({
+    transparent: true,
+    uniforms: {
+      portraitMap: { value: diffuse },
+      depthMap: { value: depth },
+      movement: { value: displacement },
+      scan: { value: Number(state.scan) }
+    },
+    vertexShader: `
+      uniform sampler2D depthMap;
+      uniform vec2 movement;
+      varying vec2 coordinates;
+      varying float surface;
+      void main() {
+        coordinates = uv;
+        surface = texture2D(depthMap, uv).r;
+        vec3 vertex = position;
+        vertex.z += surface*.37;
+        vertex.x += movement.x*(.025 + surface*.096);
+        vertex.y += movement.y*(.014 + surface*.062);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(vertex,1.);
+      }`,
+    fragmentShader: `
+      uniform sampler2D portraitMap;
+      uniform sampler2D depthMap;
+      uniform vec2 movement;
+      uniform float scan;
+      varying vec2 coordinates;
+      varying float surface;
+      void main() {
+        vec4 color = texture2D(portraitMap, coordinates);
+        float left = texture2D(depthMap, coordinates-vec2(.005,0.)).r;
+        float right = texture2D(depthMap, coordinates+vec2(.005,0.)).r;
+        float depthLight = 1. + (left-right)*(2.5+movement.x);
+        vec3 tint = mix(color.rgb, color.rgb*vec3(.94,1.04,1.10), scan*.55);
+        gl_FragColor = vec4(tint*depthLight,color.a);
+        #include <colorspace_fragment>
+      }`
+  });
+  const mesh = new THREE.Mesh(geometry, shader);
+  mesh.scale.setScalar(.96);
+  mesh.position.y = -.015;
+  scene.add(mesh);
+  let frame;
+  let visible = true;
+  let ready = true;

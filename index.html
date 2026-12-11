@@ -1,272 +1,38 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b0d10">
-  <meta name="description" content="{{profile.name}}, cybersecurity student at REVA University. Explore ChainShield AI 2.0, web projects, and an interactive portfolio lab.">
-  <title>AMEEN_S — The Digital Underground</title>
-  <link rel="icon" href="./assets/icon.png" type="image/png">
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="/src/main.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ameendedsec</title>
+<meta name="description" content="ameendedsec — a quiet wall of code. cybersecurity, digital systems, building things.">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./intros/shared/frame.css">
+<link rel="stylesheet" href="glimpse.css">
 </head>
-<body id="home">
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header">
-    <div class="header-inner shell">
-      <a class="brand" href="#home" aria-label="Ameen S home">
-        <span class="brand-icon" aria-hidden="true">›_</span><span>AMEEN<span class="accent">_</span>S</span>
-      </a>
-      <nav id="navigation" aria-label="Main navigation">
-        <a href="#projects">Work</a><a href="#about">About</a><a href="#lab">Lab</a><a href="#contact">Contact</a>
-      </nav>
-      <div class="header-actions">
-        <button class="utility-button mode-button" id="mode-toggle" type="button" aria-label="Switch to professional mode"><span aria-hidden="true">◈</span><span id="mode-label">Immersive</span></button>
-        <button class="scan-toggle" id="scan-toggle" type="button" aria-pressed="false" aria-keyshortcuts="V">
-          <span class="scan-icon" aria-hidden="true"></span><span id="scan-label">NetHack</span><kbd aria-hidden="true">V</kbd>
-        </button>
-        <button class="utility-button phone-button" id="phone-toggle" type="button" aria-label="Open phone" aria-haspopup="dialog"><span class="phone-icon" aria-hidden="true"></span><span class="phone-label">Phone</span></button>
-        <button class="menu-toggle" id="menu-toggle" type="button" aria-controls="navigation" aria-expanded="false">Menu <span aria-hidden="true">+</span></button>
-      </div>
-    </div>
+<body>
+<main class="stage">
+  <header class="frame-top">
+    <a class="brand" href="./"><svg viewBox="0 0 88 80" aria-hidden="true"><path d="M8 16L36 40L8 64L18 74L54 40L18 6Z"/><path d="M52 62H84V74H52Z"/></svg><span>ameendedsec</span></a>
+    <nav class="switch is-solo" aria-label="Elsewhere">
+      <a href="https://github.com/ameendedsec" rel="me">github</a>
+    </nav>
   </header>
 
-  <main id="main" class="shell">
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-scene" aria-hidden="true"></div>
-      <div class="hero-grid" aria-hidden="true"></div>
-      <div class="hero-copy">
-        <p class="hero-kicker"><span class="led" aria-hidden="true"></span> CYBERSECURITY PORTFOLIO</p>
-        <h1 id="hero-title">{{profile.givenName}}<span>{{profile.nameSuffix}}</span></h1>
-        <p class="hero-statement">I explore. I analyse. I build.</p>
-        <p class="hero-summary">{{profile.heroSummary}}</p>
-        <div class="hero-actions">
-          <a class="button button-primary" href="#projects">View projects <span aria-hidden="true">↘</span></a>
-          <a class="button button-secondary" href="#underground" data-go="world"><span class="prompt-icon" aria-hidden="true">⌖</span> Enter the underground</a>
-        </div>
-      </div>
-      <div class="portrait-panel">
-        <canvas id="portrait-canvas" aria-hidden="true"></canvas>
-        <img class="hero-portrait" src="./assets/rahil.webp" width="290" height="356" alt="{{profile.name}} looking to the side with a patterned scarf covering his lower face" fetchpriority="high">
-        <div class="portrait-screen" aria-hidden="true"></div>
-        <div class="portrait-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-        <span class="portrait-index" aria-hidden="true">PROFILE / AMEEN_S</span>
-        <div class="target" aria-hidden="true"><span>+</span></div>
-        <div class="scan-reading" aria-hidden="true"><span>{{profile.name}}</span><span>{{profile.university}}</span><span>{{profile.program}}</span></div>
-        <button class="portrait-button" type="button" data-dossier="profile">
-          <span class="portrait-button-icon" aria-hidden="true">⌖</span><span>View profile</span><span aria-hidden="true">↗</span>
-        </button>
-      </div>
-      <div class="hero-baseline">
-        <span><span class="location-icon" aria-hidden="true">⌖</span> {{profile.location}}</span>
-        <a href="#projects">Scroll to explore <span aria-hidden="true">↓</span></a>
-        <span class="hero-baseline-right"><span class="signal-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span> {{profile.program}}</span>
-      </div>
-    </section>
+  <h1 class="sr-only">ameendedsec — cybersecurity, digital systems, building things.</h1>
+  <canvas class="wall" aria-hidden="true"></canvas>
+  <div class="glass kb-glass" aria-hidden="true"></div>
+  <canvas class="machine" aria-hidden="true"></canvas>
+  <canvas class="tile" aria-hidden="true"></canvas>
+  <p class="status" aria-hidden="true"><span class="mode">NORMAL</span><span class="path"></span><span class="pos"></span></p>
+  <p class="cmdline" aria-hidden="true"><span class="cmd"></span><span class="showcmd"></span></p>
+  <p class="status pane-status" aria-hidden="true"><span class="mode">NORMAL</span><span class="path"></span><span class="pos"></span></p>
+  <p class="cmdline pane-cmd" aria-hidden="true"><span class="cmd"></span><span class="showcmd"></span></p>
 
-
-    <section class="section underground-section immersive-only" id="underground" aria-labelledby="underground-title">
-      <div class="section-heading">
-        <div><p class="section-label"><span aria-hidden="true">//</span> EXPLORE</p><h2 id="underground-title">THE DIGITAL UNDERGROUND<span class="accent">.</span></h2></div>
-        <p>Explore an original Bengaluru-inspired rooftop. Switch viewpoints or inspect an object to open its portfolio content.</p>
-      </div>
-      <div class="world-shell" id="world-shell">
-        <div class="world-view">
-          <div class="terminal-bar world-bar"><span><i aria-hidden="true"></i><span id="feed-name">MAIN / ROOFTOP</span></span><button type="button" id="reset-camera">Reset view <span aria-hidden="true">↺</span></button></div>
-          <div class="world-screen" id="world-screen">
-            <canvas id="world-canvas" tabindex="0" aria-label="Interactive rooftop" aria-describedby="world-controls"></canvas>
-            <div class="world-markers" id="world-markers" aria-hidden="true"></div>
-            <p class="world-status" id="world-status" role="status">Preparing the rooftop scene…</p>
-          </div>
-          <div class="world-controls" id="world-controls"><span>Drag to orbit · Arrow keys to move · Select an object to inspect</span><a href="#home">Exit rooftop ↑</a></div>
-          <div class="feed-controls" id="feed-controls" aria-label="Virtual cameras"></div>
-        </div>
-        <aside class="world-aside" aria-label="Object explorer">
-          <p class="section-label"><span aria-hidden="true">//</span> INSPECT AN OBJECT</p>
-          <div class="object-controls" id="object-controls"></div>
-          <div class="profiler" id="profiler" hidden aria-live="polite">
-            <button class="profiler-close" id="profiler-close" type="button" aria-label="Dismiss profiler">×</button>
-            <p class="profiler-type" id="profiler-type"></p>
-            <h3 id="profiler-name"></h3><p id="profiler-description"></p>
-            <div class="profiler-actions" id="profiler-actions"></div>
-          </div>
-        </aside>
-      </div>
-    </section>
-
-    <section class="section work-section" id="projects" aria-labelledby="work-title">
-      <div class="section-heading">
-        <div><p class="section-label"><span aria-hidden="true">//</span> PROJECT ARCHIVE</p><h2 id="work-title">SELECTED WORK<span class="accent">.</span></h2></div>
-        <p>Hackathon prototypes and hands-on web projects.</p>
-      </div>
-      <div class="project-grid">
-        <article class="project featured">
-          <div class="project-art chain-art" aria-hidden="true">
-            <canvas id="chain-art"></canvas>
-            <span class="art-caption"><i></i> COLD-CHAIN MONITORING</span>
-            <span class="art-note">DEMO / 3 SHIPMENTS</span>
-          </div>
-          <div class="project-content">
-            <p class="project-type"><span></span> SAP HACKFEST · FEATURED</p>
-            <h3>{{chainshield.name}}</h3>
-            <p>{{chainshield.summary}}</p>
-            <ul class="tag-list" aria-label="Technologies"><li>React</li><li>TypeScript</li><li>FastAPI</li><li>Python</li><li>SQLite</li></ul>
-            <button class="project-link" type="button" data-dossier="chainshield" aria-label="Open {{chainshield.name}} project dossier">Open dossier <span aria-hidden="true">↗</span></button>
-          </div>
-        </article>
-        <article class="project">
-          <div class="project-art map-art" aria-hidden="true">
-            <canvas id="map-art"></canvas>
-            <span class="art-caption"><i></i> KARNATAKA</span>
-            <span class="art-note">INDIA / KA</span>
-          </div>
-          <div class="project-content">
-            <p class="project-type"><span></span> WEB EXPERIENCE</p>
-            <h3>{{karnataka.name}}</h3>
-            <p>{{karnataka.summary}}</p>
-            <button class="project-link" type="button" data-dossier="karnataka" aria-label="Open {{karnataka.name}} project dossier">Open dossier <span aria-hidden="true">↗</span></button>
-          </div>
-        </article>
-        <article class="project">
-          <div class="project-art calc-art" aria-hidden="true">
-            <div class="calc-display"><span>NAME 01 + NAME 02</span><strong>♥<span>_</span></strong></div>
-            <div class="calc-keys"><b>0</b><b>1</b><b>0</b><b>1</b><b>1</b><b>0</b><b>1</b><b>0</b></div>
-            <span class="art-note">BROWSER / JS</span>
-          </div>
-          <div class="project-content">
-            <p class="project-type"><span></span> FRONTEND FOUNDATIONS</p>
-            <h3>{{calculator.name}}</h3>
-            <p>{{calculator.summary}}</p>
-            <button class="project-link" type="button" data-dossier="calculator" aria-label="Open {{calculator.name}} project dossier">Open dossier <span aria-hidden="true">↗</span></button>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <section class="section about-section" id="about" aria-labelledby="about-title">
-      <div class="section-heading"><div><p class="section-label"><span aria-hidden="true">//</span> PUBLIC PROFILE</p><h2 id="about-title">BEHIND THE SCREEN<span class="accent">.</span></h2></div></div>
-      <div class="about-grid">
-        <div class="about-copy">
-          <p class="lead">{{profile.introduction}}</p>
-          <p>{{profile.biography}}</p>
-          <ul class="tag-list about-tags" id="expertise" aria-label="Areas of interest"><li>Network security</li><li>Web security</li><li>Linux</li><li>AppSec</li><li>AI systems</li><li>UI engineering</li></ul>
-        </div>
-        <div class="journey" id="journey">
-          <h3>JOURNEY</h3>
-          <ol>
-            <li><span>2026 — PRESENT</span><div><strong>BCA / Cybersecurity</strong><p>REVA University · Bengaluru</p></div></li>
-            <li><span>2026</span><div><strong>SAP Hackfest</strong><p>Qualified with the ChainShield AI team for the grand finale through REVA’s regional selection.</p></div></li>
-            <li><span>LEARNING</span><div><strong>Workshops &amp; CTFs</strong><p>Kristu Jayanti CTF participation, cybersecurity workshops, and Oracle Generative AI learning.</p></div></li>
-          </ol>
-        </div>
-      </div>
-    </section>
-
-
-    <section class="section network-section immersive-only" id="network" aria-labelledby="network-title">
-      <div class="section-heading">
-        <div><p class="section-label"><span aria-hidden="true">//</span> LEARNING INTERESTS</p><h2 id="network-title">NETWORK MAP<span class="accent">.</span></h2></div>
-        <p>Select a node to explore an interest or find related portfolio work.</p>
-      </div>
-      <div class="network-layout">
-        <div id="topology" class="topology" aria-label="Portfolio network"></div>
-        <div id="network-detail" class="network-detail" aria-live="polite"></div>
-      </div>
-    </section>
-    <section class="section lab-section" id="lab" aria-labelledby="lab-title">
-      <div class="section-heading">
-        <div><p class="section-label"><span aria-hidden="true">//</span> INTERACTIVE LAB</p><h2 id="lab-title">THE TERMINAL<span class="accent">.</span></h2></div>
-        <p>Run commands to explore the portfolio in a local simulation.</p>
-      </div>
-      <div class="lab-grid">
-        <div class="terminal">
-          <div class="terminal-bar"><span><i aria-hidden="true"></i> visitor@ameen:~</span><span>LOCAL SESSION</span></div>
-          <div class="terminal-output" id="terminal-output" role="log" aria-label="Terminal output" tabindex="0"><p>Connected to AMEEN_S.<br>Type <b>help</b> for commands.</p></div>
-          <form id="terminal-form" autocomplete="off">
-            <label for="terminal-input"><span aria-hidden="true">❯</span><span class="sr-only">Terminal command</span></label>
-            <input id="terminal-input" type="text" spellcheck="false" autocapitalize="off" maxlength="80" placeholder="Enter command">
-            <button type="submit" aria-label="Run command">Enter <span aria-hidden="true">↵</span></button>
-          </form>
-          <div class="command-list" aria-label="Suggested commands">
-            <button type="button" data-command="help">help</button>
-            <button type="button" data-command="whoami">whoami</button>
-            <button type="button" data-command="projects">projects</button>
-            <button type="button" data-command="clear">clear</button>
-          </div>
-        </div>
-        <div class="cube-panel immersive-only" id="cube-navigator">
-          <div class="terminal-bar"><span><i aria-hidden="true"></i> WEBGL NAVIGATOR</span><button type="button" id="cubeReset">Reset <span aria-hidden="true">↺</span></button></div>
-          <canvas id="cubeCanvas" aria-label="3D navigation cube" aria-describedby="cube-instructions" tabindex="0"></canvas>
-          <p class="cube-guide" id="cube-instructions">Drag or use arrow keys to rotate. Click a face or press Enter to jump to a section.</p>
-          <p class="cube-fallback" id="cubeFallback" hidden>3D is unavailable in this browser. Choose a section below.</p>
-          <div class="cube-chips" id="cubeChips" aria-label="Navigator destinations">
-            <a href="#about">Profile</a><a href="#projects">Projects</a><a href="#expertise">Skills</a><a href="#lab">Lab</a><a href="#journey">Journey</a><a href="#contact">Contact</a>
-          </div>
-        </div>
-      </div>
-
-      <article class="puzzle-panel immersive-only" id="puzzles" aria-labelledby="puzzle-title">
-        <div class="puzzle-intro">
-          <p class="section-label"><span aria-hidden="true">//</span> LOGIC PUZZLE</p>
-          <h3 id="puzzle-title">NETWORK BYPASS</h3>
-          <p>Rotate tiles to connect the source to the destination. Matching ports on adjacent tiles carry the signal.</p>
-          <label class="puzzle-picker" for="puzzle-select">Layout <select id="puzzle-select"></select></label>
-          <div class="puzzle-buttons"><button type="button" id="puzzle-reset">Reset ↺</button><button type="button" id="puzzle-hint">Hint</button></div>
-          <p id="puzzle-moves">Moves <b>0</b></p>
-          <p id="puzzle-status" role="status"></p>
-          <button class="project-link" type="button" data-go="note" id="puzzle-reward" hidden>Read developer note <span aria-hidden="true">↗</span></button>
-        </div>
-        <div class="puzzle-board" id="puzzle-board" aria-label="Network bypass puzzle"></div>
-      </article>
-    </section>
-
-    <section class="section archive-section" id="archive" aria-labelledby="archive-title">
-      <div class="section-heading">
-        <div><p class="section-label"><span aria-hidden="true">//</span> EDUCATION &amp; EVENTS</p><h2 id="archive-title">LEARNING ARCHIVE<span class="accent">.</span></h2></div>
-      </div>
-      <div class="archive-list" id="archive-list"></div>
-    </section>
-    <section class="section contact-section" id="contact" aria-labelledby="contact-title">
-      <div><p class="section-label"><span aria-hidden="true">//</span> CONTACT</p><h2 id="contact-title">LET’S CONNECT<span class="accent">.</span></h2><p>Have a project, security challenge, or idea to share? Reach out on LinkedIn.</p></div>
-      <div class="contact-actions">
-        <a class="button button-primary" href="{{profile.linkedin}}" target="_blank" rel="noopener noreferrer">Connect on LinkedIn <span aria-hidden="true">↗</span></a>
-        <a class="button button-secondary" href="{{profile.github}}" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
-        <button class="button button-secondary" type="button" id="copy-profile">Copy profile link <span aria-hidden="true">+</span></button>
-      </div>
-    </section>
-  </main>
-
-  <footer class="shell site-footer">
-    <a class="brand" href="#home"><span class="brand-icon" aria-hidden="true">›_</span><span>AMEEN<span class="accent">_</span>S</span></a>
-    <span>© <span id="year">2026</span> {{profile.name}}</span>
-    <a href="#home">Back to top <span aria-hidden="true">↑</span></a>
-  </footer>
-
-  <dialog id="dossier" aria-labelledby="dossier-title">
-    <div class="dossier-top"><p id="dossier-label" class="section-label"></p><form method="dialog"><button type="submit" aria-label="Close dossier" autofocus>Close <span aria-hidden="true">×</span></button></form></div>
-    <h2 id="dossier-title"></h2>
-    <div class="dossier-body" id="dossier-body"></div>
-  </dialog>
-
-
-  <dialog class="phone" id="phone" aria-labelledby="phone-title">
-    <div class="phone-toolbar">
-      <button type="button" id="phone-back" aria-label="Phone home" hidden>←</button>
-      <h2 id="phone-title">AMEEN_S / PHONE</h2>
-      <form method="dialog"><button type="submit" aria-label="Close phone">×</button></form>
-    </div>
-    <div id="phone-content"></div>
-  </dialog>
-  <dialog class="command-palette" id="palette" aria-labelledby="palette-title">
-    <div class="dossier-top"><h2 id="palette-title">QUICK ACTIONS</h2><form method="dialog"><button type="submit" aria-label="Close quick actions">×</button></form></div>
-    <label class="sr-only" for="palette-filter">Filter actions</label>
-    <input id="palette-filter" placeholder="Find an action" type="search" autocomplete="off">
-    <div id="palette-list"></div>
-  </dialog>
-  <div class="entry" id="entry" hidden>
-    <span class="entry-mark" aria-hidden="true">›_</span><strong>AMEEN_S</strong>
-    <button id="skip-entry" type="button">Skip intro ↗</button>
-  </div>
-  <div class="toast" id="status" role="status"></div>
+  <a class="enter" href="./site/" aria-label="Enter">enter ↩</a>
+  <button class="theme-key" type="button" aria-label="Change theme"><span class="command-glyph" aria-hidden="true"></span>:theme</button>
+  <p class="note" aria-hidden="true">// cybersecurity, digital systems, building things.</p>
+  <nav class="sources sr-only" aria-label="Code shown on this page"></nav>
+</main>
+<script type="module" src="glimpse.js"></script>
 </body>
 </html>

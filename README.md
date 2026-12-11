@@ -1,50 +1,19 @@
-# AMEEN_S — The Digital Underground
+# Rahil Ameen S · Neovim portfolio
 
-Rahil Ameen S’s cybersecurity portfolio. The immersive mode opens an original Bengaluru-inspired rooftop with eight portfolio devices and a hidden stencil. Professional mode presents the same projects, education, archive, and contact information in a conventional reading layout.
+A personalized copy of [Pavan Joshi’s developer portfolio template](https://github.com/pavanjoshi914/dev-portfolio-template) with an animated code wall, Neovim-style editor, eight color schemes, and a GitHub contribution calendar. The original template is available under the [MIT License](LICENSE).
 
-## Run locally
+## Preview
 
-Use Node 22.12 or later.
+Run `python3 -m http.server 8767`. Open `http://localhost:8767/` for the intro or `http://localhost:8767/site/` to jump to the editor. Use **j/k** or the arrow keys to browse, **Enter** to open an item, and **:theme** for the color schemes.
 
-```bash
-npm ci
-npm run dev
-```
+## Content and deployment
 
-Open the URL printed by Vite. Use **Phone → Settings** to change the experience mode, graphics quality, sound, volume, or motion preference. Use **V** to toggle NetHack, **Ctrl/Cmd + K** to open quick actions, and **Esc** to dismiss a dialog.
+Edit `portfolio.config.json`, then run `node scripts/build-data.mjs --fetch-github` with an authenticated GitHub CLI to refresh the public portfolio data. Site visitors use the committed snapshot and do not need API access.
 
-## Build and test
+Run `node scripts/build-site.mjs` to validate the JavaScript and package the static site in `dist/`. The GitHub Actions workflow uploads a ZIP and publishes to Pages when the repository’s Pages source is set to **GitHub Actions**.
 
-```bash
-npm run lint
-npm test
-npm run build
-npm run preview
-```
+[Previous WebGL portfolio source](https://github.com/ameendedsec/ameendedsec.portfolio/tree/43ef4d6)
 
-The production path is `/ameendedsec.portfolio/`. To run the browser checks against a running preview:
+## Screenshots
 
-```bash
-npx playwright install chromium
-npm run test:browser
-```
-
-Set `CHROMIUM_PATH` to use an installed Chromium executable, or `PORTFOLIO_URL` to check another deployment. Browser screenshots are written to `test-results/`.
-
-## Source
-
-- `index.html` provides the primary content and layout. `src/content.js` contains editable facts, project cases, camera views, and scene object descriptions used by the interactive surfaces.
-- `src/experience.js` connects the phone, object profiler, archive, topology, and keyboard controls. `src/state.js` stores experience preferences and generates opt-in audio.
-- `src/world.js` handles the Three.js camera, raycasting, and NetHack. `src/world-model.js` defines the rooftop geometry and artwork.
-- `src/portrait.js` displaces a subdivided mesh with a hand-authored depth texture from the supplied photo. The result supports small depth-dependent shifts from a single viewpoint.
-- `cube.js` renders the six-face WebGL navigator. `src/puzzle-model.js` holds the puzzle layouts and connection traversal.
-- `app.js` presents case studies and the simulated terminal. The rooftop, cameras, network map, and terminal run locally in the browser.
-- `assets/` holds the supplied portrait, optimized imagery, and project screenshots. Font licenses are in `public/licenses/`. The Karnataka outline is adapted from geoBoundaries under CC BY 2.5 IN.
-
-The case studies link to the available project repositories. ChainShield’s architecture is documented using the supplied prototype description. Its case study uses an interactive architecture diagram because prototype screenshots were unavailable. The learning archive includes entries supported by the supplied portfolio. Add verified credential links or resume assets when available.
-
-## GitHub Pages
-
-Set the repository’s Pages source to **GitHub Actions**. The workflow builds and publishes `dist/` on pushes to `main`. For a fork with a different repository name, update the base in `vite.config.js`.
-
-[Feature verification and screenshots](docs/VERIFICATION.md)
+[Code wall](docs/screenshots/intro.webp) · [Editor](docs/screenshots/editor.webp) · [Project](docs/screenshots/project.webp) · [Mobile](docs/screenshots/mobile.webp)

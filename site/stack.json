@@ -1,0 +1,116 @@
+{
+ "fetchedAt": "2026-12-11T18:02:50.422Z",
+ "owner": "ameendedsec",
+ "repos": 3,
+ "languages": [
+  {
+   "name": "JavaScript",
+   "bytes": 114096,
+   "repos": 3,
+   "share": 0.5056303761117832,
+   "icon": null
+  },
+  {
+   "name": "CSS",
+   "bytes": 58897,
+   "repos": 3,
+   "share": 0.2610092576589512,
+   "icon": null
+  },
+  {
+   "name": "HTML",
+   "bytes": 52658,
+   "repos": 3,
+   "share": 0.23336036622926554,
+   "icon": null
+  }
+ ],
+ "tools": [
+  {
+   "name": "CSS",
+   "repos": 2,
+   "via": [
+    "projects"
+   ],
+   "icon": null
+  },
+  {
+   "name": "HTML",
+   "repos": 2,
+   "via": [
+    "projects"
+   ],
+   "icon": null
+  },
+  {
+   "name": "JavaScript",
+   "repos": 2,
+   "via": [
+    "projects"
+   ],
+   "icon": null
+  },
+  {
+   "name": "FastAPI",
+   "repos": 1,
+   "via": [
+    "projects"
+   ],
+   "icon": null
+  },
+  {
+   "name": "JSON fixtures",
+   "repos": 1,
+   "via": [
+    "projects"
+   ],
+   "icon": null
+  },
+  {
+   "name": "Python",
+   "repos": 1,
+   "via": [
+    "projects"
+   ],
+   "icon": null
+  },
+  {
+   "name": "React",
+   "repos": 1,
+   "via": [
+    "projects"
+   ],
+   "icon": null
+  },
+  {
+   "name": "SQLite",
+   "repos": 1,
+   "via": [
+    "projects"
+   ],
+   "icon": null
+  },
+  {
+   "name": "TypeScript",
+   "repos": 1,
+   "via": [
+    "projects"
+   ],
+   "icon": null
+  }
+ ],
+ "ai": [],
+ "site": [
+  {
+   "name": "Vanilla JS",
+   "via": "static editor and terminal",
+   "icon": null
+  },
+  {
+   "name": "Canvas 2D",
+   "via": "code wall and contribution ink",
+   "icon": null
+  }
+ ],
+ "source": "GitHub languages API + project stacks"
+}
