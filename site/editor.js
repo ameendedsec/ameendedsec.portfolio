@@ -144,10 +144,16 @@ const projectEntries = content.projects.map((project) => ({ id: project.repo, la
 const children = projectEntries.filter((entry) => entry.parent);
 const childrenOf = (id) => children.filter((entry) => entry.parent === id);
 const shipped = themes.filter((theme) => theme.included);
+const profileFiles = [
+  { id: "achievements", title: "Achievements", data: content.achievements || [] },
+  { id: "certifications", title: "Certifications", data: content.certifications || [] },
+  { id: "skills", title: "Skills", data: content.skills || [] },
+].map((entry) => ({ ...entry, kind: "profile", tile: "work", label: `${entry.id}.md` }));
 const entries = [
   { id: "about", label: "whoami", kind: "about", tile: "about" },
   ...projectEntries.filter((entry) => !entry.parent),
   { id: "work", label: "work/", kind: "work", tile: "work" },
+  ...profileFiles,
   { id: "activity", label: "activity/", kind: "activity", tile: "talks" },
   ...(childrenOf("more").length ? [{ id: "more", label: "more/", kind: "more" }] : []),
   ...(stack ? [{ id: "stack", label: "stack/", kind: "stack", tile: "stack" }] : []),
@@ -340,6 +346,10 @@ function aboutSpec() {
         ],
       },
       { cmd: "ls links/", out: [{ segments: about.links.flatMap((link, k) => [...(k ? ["   "] : []), [link.name, "", link.url]]) }] },
+      {
+        cmd: "ls profile/",
+        out: profileFiles.map((entry) => ({ segments: [[entry.label, "", `#${entry.id}`]] })),
+      },
       ...(stack ? [] : [calendarBlock()]),
     ],
   };
@@ -436,6 +446,23 @@ function activitySpec() {
   };
 }
 
+function profileSpec(entry) {
+  const out = entry.data.flatMap((item) => {
+    const meta = [item.org, item.date, item.review ? "Owner review" : null].filter(Boolean);
+    return [
+      { segments: [item.url ? [item.title, "", item.url] : [item.title, "t-key"]] },
+      ...(meta.length ? [{ segments: [["  " + meta.join(" · "), "t-dim"]] }] : []),
+      ...(item.detail ? [{ segments: [item.detail] }] : []),
+      { segments: [] },
+    ];
+  });
+  return {
+    cwd: "~/profile",
+    branch: null,
+    blocks: [{ cmd: `cat ${entry.label}`, out }],
+  };
+}
+
 function triptych(files) {
   const loaded = files.map(
     (file) =>
@@ -499,6 +526,7 @@ function moreSpec() {
 }
 
 function textOf(entry) {
+  if (entry.kind === "profile") return entry.data.map((item) => [item.title, item.org, item.detail].filter(Boolean).join(" ")).join(" ");
   if (entry.kind === "work") return (content.work || []).map((item) => `${item.title} ${item.org || ""} ${item.desc || ""}`).join(" ");
   if (entry.kind === "activity") return (content.activity || []).map((item) => `${item.name} ${item.place} ${item.desc || ""}`).join(" ");
   if (entry.kind === "more") return childrenOf("more").map((child) => `${child.data.repo} ${child.data.description || ""}`).join(" ");
@@ -509,6 +537,7 @@ function textOf(entry) {
 }
 
 function barView(entry) {
+  if (entry.kind === "profile") return [["ITEMS", fmt(entry.data.length)]];
   if (entry.kind === "project") {
     const p = entry.data;
     return p.stars == null
@@ -564,6 +593,11 @@ function open(entry) {
     winbar.textContent = "activity/";
     tabFile.textContent = "/activity/";
     terminal.show(activitySpec());
+    cleanup = () => terminal.destroy();
+  } else if (entry.kind === "profile") {
+    winbar.textContent = `fish — ~/profile · ${entry.title}`;
+    tabFile.textContent = `/${entry.label}`;
+    terminal.show(profileSpec(entry));
     cleanup = () => terminal.destroy();
   } else if (entry.kind === "more") {
     winbar.textContent = `more/ — ${childrenOf("more").length} projects`;
@@ -626,7 +660,7 @@ window.addEventListener("resize", queueFit);
 tabline.addEventListener("click", () => (editor.classList.contains("is-tree-open") ? closeDrawer() : openDrawer()));
 
 function findEntry(name) {
-  const wanted = key(name.replace(/\/README\.md$/i, "").replace(/^~\/Projects\/?/, ""));
+  const wanted = key(name.replace(/\/README\.md$/i, "").replace(/^~\/(Projects|profile)\/?/, ""));
   if (!wanted || ["readmemd", "about", "whoami", "home"].includes(wanted)) return entries.find((entry) => entry.kind === "about");
   if (["git", "gitlog", "log"].includes(wanted)) return entries.find((entry) => entry.kind === "stack") || entries.find((entry) => entry.kind === "about");
   return entries.find((entry) => key(entry.id) === wanted || key(entry.label) === wanted);

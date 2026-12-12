@@ -349,6 +349,9 @@ write("site/content.json", {
   themeThumbs,
   work: CONFIG.work || [],
   activity: CONFIG.activity || [],
+  achievements: CONFIG.achievements || [],
+  certifications: CONFIG.certifications || [],
+  skills: CONFIG.skills || [],
   links: CONFIG.links || [],
   more: MORE,
 });

@@ -524,6 +524,48 @@
    "desc": "Participated in cybersecurity workshops and technology events."
   }
  ],
+ "achievements": [
+  {
+   "title": "SAP Hackfest Grand Finale qualification",
+   "org": "REVA University regional selection",
+   "date": "2026",
+   "detail": "Our ChainShield AI 2.0 team qualified for the grand finale. I contributed frontend development, research, UI design, and presentation.",
+   "url": "#chainshield-ai-2.0"
+  },
+  {
+   "title": "Top 10 team selection",
+   "org": "REVA University",
+   "review": true
+  },
+  {
+   "title": "Best Team Project award",
+   "org": "Student Development Program",
+   "review": true
+  }
+ ],
+ "certifications": [
+  {
+   "title": "Oracle Generative AI Professional",
+   "org": "Oracle",
+   "review": true
+  }
+ ],
+ "skills": [
+  {
+   "title": "Web development",
+   "detail": "HTML, CSS, and JavaScript, used in Explore Karnataka and Love Calculator.",
+   "url": "#explore-karnataka"
+  },
+  {
+   "title": "Frontend development and UI design",
+   "detail": "Contributed to a React and TypeScript interface for ChainShield AI 2.0, along with research and presentation.",
+   "url": "#chainshield-ai-2.0"
+  },
+  {
+   "title": "Cybersecurity learning",
+   "detail": "Application security, network security, vulnerability assessment, Linux, information security, and security automation."
+  }
+ ],
  "links": [
   {
    "label": "GitHub",
