@@ -1,38 +1,135 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-intro-session="ameens.transmission.v1">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ameendedsec</title>
-<meta name="description" content="ameendedsec — a quiet wall of code. cybersecurity, digital systems, building things.">
-<link rel="icon" href="./favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./intros/shared/frame.css">
-<link rel="stylesheet" href="glimpse.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e0e0d">
+  <meta name="description" content="Rahil Ameen S — cybersecurity student and creator of The Digital Underground. Explore the rooftop and open the Neovim portfolio.">
+  <title>AMEEN_S — The Digital Underground</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./intros/shared/frame.css">
+  <link rel="stylesheet" href="./entry/entry.css">
+  <style>
+    html.intro-pending body { background: #080807; }
+    html.intro-pending #portfolio-shell { visibility: hidden; }
+  </style>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      try {
+        if (sessionStorage.getItem(root.dataset.introSession) ||
+            matchMedia("(prefers-reduced-motion: reduce)").matches ||
+            new URLSearchParams(location.search).has("still")) return;
+        root.classList.add("intro-pending");
+        setTimeout(() => root.classList.remove("intro-pending"), 900);
+      } catch {}
+    })();
+  </script>
+  <script type="module" src="./entry/main.js"></script>
 </head>
 <body>
-<main class="stage">
-  <header class="frame-top">
-    <a class="brand" href="./"><svg viewBox="0 0 88 80" aria-hidden="true"><path d="M8 16L36 40L8 64L18 74L54 40L18 6Z"/><path d="M52 62H84V74H52Z"/></svg><span>ameendedsec</span></a>
-    <nav class="switch is-solo" aria-label="Elsewhere">
-      <a href="https://github.com/ameendedsec" rel="me">github</a>
-    </nav>
-  </header>
+  <div id="portfolio-shell">
+    <a class="skip-link" href="#underground">Skip to content</a>
+    <header class="topbar">
+      <div class="shell topbar-inner">
+        <a class="identity" href="./" aria-label="AMEEN S home"><span class="identity-mark" aria-hidden="true">›_</span> AMEEN_S</a>
+        <nav aria-label="Portfolio">
+          <a href="./site/">Portfolio <span aria-hidden="true">↗</span></a>
+          <button id="settings-toggle" type="button" aria-haspopup="dialog" hidden>Settings</button>
+        </nav>
+      </div>
+    </header>
 
-  <h1 class="sr-only">ameendedsec — cybersecurity, digital systems, building things.</h1>
-  <canvas class="wall" aria-hidden="true"></canvas>
-  <div class="glass kb-glass" aria-hidden="true"></div>
-  <canvas class="machine" aria-hidden="true"></canvas>
-  <canvas class="tile" aria-hidden="true"></canvas>
-  <p class="status" aria-hidden="true"><span class="mode">NORMAL</span><span class="path"></span><span class="pos"></span></p>
-  <p class="cmdline" aria-hidden="true"><span class="cmd"></span><span class="showcmd"></span></p>
-  <p class="status pane-status" aria-hidden="true"><span class="mode">NORMAL</span><span class="path"></span><span class="pos"></span></p>
-  <p class="cmdline pane-cmd" aria-hidden="true"><span class="cmd"></span><span class="showcmd"></span></p>
+    <main class="shell landing" id="underground">
+      <div class="landing-copy">
+        <p class="eyebrow"><span class="signal-dot" aria-hidden="true"></span> RAHIL AMEEN S</p>
+        <h1 id="landing-title" tabindex="-1">THE DIGITAL<br>UNDERGROUND<span>.</span></h1>
+        <p class="landing-description">Cybersecurity student at REVA University. Explore the rooftop or open my work in the Neovim editor.</p>
+        <div class="landing-actions">
+          <a class="action primary" href="./site/">Open portfolio <span aria-hidden="true">↗</span></a>
+          <a class="action secondary" href="./site/#chainshield-ai-2.0">View projects <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
 
-  <a class="enter" href="./site/" aria-label="Enter">enter ↩</a>
-  <button class="theme-key" type="button" aria-label="Change theme"><span class="command-glyph" aria-hidden="true"></span>:theme</button>
-  <p class="note" aria-hidden="true">// cybersecurity, digital systems, building things.</p>
-  <nav class="sources sr-only" aria-label="Code shown on this page"></nav>
-</main>
-<script type="module" src="glimpse.js"></script>
+      <section class="world" aria-label="Interactive rooftop">
+        <div class="world-bar">
+          <div><span class="signal-dot" aria-hidden="true"></span><span id="feed-name">Rooftop</span></div>
+          <div class="world-actions">
+            <button id="scan-toggle" type="button" aria-pressed="false" hidden>NetHack <span aria-hidden="true">V</span></button>
+            <button id="reset-camera" type="button" hidden>Reset view <span aria-hidden="true">↺</span></button>
+          </div>
+        </div>
+        <div id="world-screen" data-renderer="loading">
+          <canvas id="world-canvas" aria-describedby="world-controls" aria-label="3D Bengaluru-inspired rooftop" tabindex="0" hidden></canvas>
+          <div id="world-markers" aria-hidden="true"></div>
+          <p id="world-status" role="status">Preparing rooftop…</p>
+        </div>
+        <div id="world-controls" class="world-caption">
+          <span id="world-hint">Bengaluru-inspired rooftop</span>
+          <div id="feed-controls" class="feed-controls" aria-label="Camera viewpoints"></div>
+        </div>
+      </section>
+
+      <section id="inspection" class="inspection" aria-labelledby="inspection-title" hidden>
+        <div class="inspection-selector">
+          <h2 id="inspection-title">Inspect the rooftop</h2>
+          <div class="object-controls" id="object-controls"></div>
+        </div>
+        <article class="profiler" id="profiler" aria-live="polite" hidden>
+          <button class="profiler-close" id="profiler-close" type="button" aria-label="Dismiss profile">×</button>
+          <h3 id="profiler-name"></h3><p id="profiler-description"></p>
+          <div class="profiler-actions" id="profiler-actions"></div>
+        </article>
+      </section>
+    </main>
+
+    <footer class="shell footer">
+      <span>Bengaluru, India</span>
+      <a href="https://github.com/ameendedsec" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    </footer>
+  </div>
+
+  <dialog class="settings" id="settings" aria-labelledby="settings-title">
+    <div class="settings-header">
+      <h2 id="settings-title">Settings</h2>
+      <form method="dialog"><button type="submit" aria-label="Close settings">×</button></form>
+    </div>
+    <label class="setting-row" for="intro-sound"><span>Intro sound</span><input id="intro-sound" type="checkbox"></label>
+    <button class="action secondary" id="replay-intro" type="button">Replay intro <span aria-hidden="true">↺</span></button>
+    <a class="settings-link" href="./code-wall.html">Neovim code wall <span aria-hidden="true">↗</span></a>
+  </dialog>
+
+  <dialog class="transmission" id="transmission" aria-labelledby="transmission-title" data-phase="signal">
+    <div class="transmission-art" aria-hidden="true">
+      <div class="paper-fallback"></div>
+      <div class="ink-fallback"></div>
+      <canvas id="transmission-canvas"></canvas>
+    </div>
+    <div class="transmission-ui">
+      <div class="transmission-top">
+        <p class="transmission-signal"><i aria-hidden="true"></i><span id="transmission-status" role="status">Incoming transmission</span></p>
+        <button id="skip-intro" class="intro-button" type="button">Skip intro <span aria-hidden="true">↗</span></button>
+      </div>
+      <div class="transmission-poster">
+        <div class="stencil-copy">
+          <span class="stencil-arrow" aria-hidden="true"></span>
+          <h2 id="transmission-title">AMEEN_S</h2>
+          <p class="stencil-subtitle">THE DIGITAL UNDERGROUND</p>
+        </div>
+        <div class="poster-emblem" aria-hidden="true"><span>›_</span></div>
+      </div>
+      <div class="transmission-bottom">
+        <div class="reading">
+          <div class="meter" aria-hidden="true"></div>
+          <progress id="intro-progress" class="sr-only" max="4" value="0" aria-label="Portfolio assets prepared"></progress>
+          <p id="loading-task">Preparing the artwork</p>
+        </div>
+        <div class="transmission-actions">
+          <a class="intro-button professional" href="./site/">Portfolio <span aria-hidden="true">↗</span></a>
+          <button id="enter-world" class="intro-button enter-world" type="button" hidden>Enter <span aria-hidden="true">↳</span></button>
+        </div>
+      </div>
+    </div>
+  </dialog>
 </body>
 </html>

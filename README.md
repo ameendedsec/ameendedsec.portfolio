@@ -1,19 +1,27 @@
-# Rahil Ameen S · Neovim portfolio
+# AMEEN_S — The Digital Underground
 
-A personalized copy of [Pavan Joshi’s developer portfolio template](https://github.com/pavanjoshi914/dev-portfolio-template) with an animated code wall, Neovim-style editor, eight color schemes, and a GitHub contribution calendar. The original template is available under the [MIT License](LICENSE).
+Rahil Ameen S’s portfolio opens with a monochrome photocopy transmission that tears into an interactive WebGL rooftop. The Neovim editor holds the profile, projects, education, activity, and themes. It is based on Pavan Joshi’s MIT-licensed portfolio template. [Upstream template](https://github.com/pavanjoshi914/dev-portfolio-template) · [License](LICENSE)
 
-## Preview
+## Run locally
 
-Run `python3 -m http.server 8767`. Open `http://localhost:8767/` for the intro or `http://localhost:8767/site/` to jump to the editor. Use **j/k** or the arrow keys to browse, **Enter** to open an item, and **:theme** for the color schemes.
+With Node 24 installed, run:
+
+```sh
+npm ci
+npm run build
+python3 -m http.server 8767 --directory dist
+```
+
+Open `http://localhost:8767/` for the rooftop and intro, `/site/` for the Neovim editor, or `/code-wall.html` for the code wall. In the editor, use **j/k** or the arrow keys to browse, **Enter** to open an item, and **:theme** to choose a color scheme.
+
+The intro plays once per browser session. Use **Settings → Replay intro** to watch it again and **Settings → Intro sound** to enable the synthesized cues. The progress meter tracks artwork, portrait, renderer, and rooftop readiness. Reduced-motion visitors go straight to the rooftop and can replay a static version. A static rooftop and the portfolio links are available without WebGL.
 
 ## Content and deployment
 
-Edit `portfolio.config.json`, then run `node scripts/build-data.mjs --fetch-github` with an authenticated GitHub CLI to refresh the public portfolio data. Site visitors use the committed snapshot and do not need API access.
+Edit `portfolio.config.json`, then run `node scripts/build-data.mjs --fetch-github` with an authenticated GitHub CLI to refresh the editor’s public data. Visitors use the committed snapshot.
 
-Run `node scripts/build-site.mjs` to validate the JavaScript and package the static site in `dist/`. The GitHub Actions workflow uploads a ZIP and publishes to Pages when the repository’s Pages source is set to **GitHub Actions**.
-
-[Previous WebGL portfolio source](https://github.com/ameendedsec/ameendedsec.portfolio/tree/43ef4d6)
+`npm run build` validates the data and packages the static site with the bundled intro and rooftop. GitHub Actions uploads a production ZIP and publishes when **GitHub Actions** is selected as the Pages source. Assets are relative to the repository subpath.
 
 ## Screenshots
 
-[Code wall](docs/screenshots/intro.webp) · [Editor](docs/screenshots/editor.webp) · [Project](docs/screenshots/project.webp) · [Mobile](docs/screenshots/mobile.webp)
+[Transmission](docs/screenshots/transmission.webp) · [Ink handoff](docs/screenshots/ink-handoff.webp) · [Rooftop](docs/screenshots/rooftop.webp) · [Mobile sequence](docs/screenshots/transmission-mobile.webp) · [Neovim editor](docs/screenshots/editor.webp)
