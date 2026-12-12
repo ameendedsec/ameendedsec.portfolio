@@ -4063,10 +4063,6 @@ function zoomInto() {
 async function leave(href) {
   if (leaving) return;
   leaving = true;
-  if (startup) {
-    location.replace(href);
-    return;
-  }
   if (prefersStill() || !wall) {
     window.location.href = href;
     return;
@@ -4166,7 +4162,7 @@ document.addEventListener("keydown", (event) => {
 });
 
 window.addEventListener("pageshow", (event) => {
-  if (event.persisted && leaving) window.location.reload();
+  if (event.persisted && (startup || leaving)) window.location.reload();
 });
 
 document.documentElement.addEventListener("pointerleave", () => {
@@ -4237,13 +4233,7 @@ if (videoIntro?.open) {
   await new Promise((resolve) => videoIntro.addEventListener("close", resolve, { once: true }));
 }
 renderWall();
-if (startup && enterLink) {
-  await bootView();
-  if (!prefersStill()) await sleep(750);
-  leave(enterLink.href);
-} else {
-  bootView();
-}
+bootView();
 navigator.keyboard
   ?.getLayoutMap?.()
   .then((map) => {

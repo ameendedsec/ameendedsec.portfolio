@@ -74,10 +74,6 @@
   intro.addEventListener("animationend", (event) => {
     if (event.target === intro && event.animationName === "boot-fade") closeIntro();
   });
-  window.addEventListener("pageshow", (event) => {
-    if (event.persisted) location.reload();
-  });
-
   intro.showModal();
   video.muted = true;
   video.src = video.dataset.src;
