@@ -51,15 +51,6 @@
       "stack": ["HTML", "CSS", "JavaScript"],
       "shots": ["shots/explore-karnataka.webp"],
       "url": "https://github.com/ameendedsec/explorekarnataka"
-    },
-    {
-      "name": "Love Calculator",
-      "tag": "Frontend foundations · Learning project",
-      "desc": "A playful two-name calculator that displays a randomly generated score.",
-      "long": "This browser project takes two names, generates a whole-number score between 0 and 100, and updates the page with the result.",
-      "stack": ["HTML", "CSS", "JavaScript"],
-      "shots": ["shots/love-calculator.webp"],
-      "url": "https://github.com/ameendedsec/lvecalc"
     }
   ],
   "activity": [

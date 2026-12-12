@@ -106,54 +106,6 @@
     "",
     "[Visit](https://github.com/ameendedsec/explorekarnataka)"
    ]
-  },
-  {
-   "repo": "love-calculator",
-   "name": "Love Calculator",
-   "detail": "This browser project takes two names, generates a whole-number score between 0 and 100, and updates the page with the result.",
-   "url": "https://github.com/ameendedsec/lvecalc",
-   "description": "A playful two-name calculator that displays a randomly generated score.",
-   "tag": "Frontend foundations · Learning project",
-   "stars": 0,
-   "language": "CSS",
-   "pushed": "2026-11-06",
-   "forks": 0,
-   "watchers": 0,
-   "issues": 0,
-   "license": null,
-   "created": "2026-11-06",
-   "branch": "main",
-   "commits": 1,
-   "files": 3,
-   "counts": {},
-   "github": "https://github.com/ameendedsec/lvecalc",
-   "stack": [
-    "HTML",
-    "CSS",
-    "JavaScript"
-   ],
-   "images": [
-    {
-     "file": "shots/love-calculator.webp",
-     "source": "shots/love-calculator.webp",
-     "alt": "Love Calculator screenshot 1",
-     "xray": false
-    }
-   ],
-   "lines": [
-    "# Love Calculator",
-    "",
-    "\u0001IMG0\u0001",
-    "",
-    "### A playful two-name calculator that displays a randomly generated score.",
-    "",
-    "This browser project takes two names, generates a whole-number score between",
-    "0 and 100, and updates the page with the result.",
-    "",
-    "Built with HTML · CSS · JavaScript",
-    "",
-    "[Visit](https://github.com/ameendedsec/lvecalc)"
-   ]
   }
  ],
  "palettes": [
