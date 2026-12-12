@@ -450,10 +450,10 @@ function profileSpec(entry) {
   const out = entry.data.flatMap((item) => {
     const meta = [item.org, item.date, item.review ? "Owner review" : null].filter(Boolean);
     return [
-      { segments: [item.url ? [item.title, "", item.url] : [item.title, "t-key"]] },
+      { segments: [item.url ? [item.title, "", item.url] : item.title] },
       ...(meta.length ? [{ segments: [["  " + meta.join(" · "), "t-dim"]] }] : []),
       ...(item.detail ? [{ segments: [item.detail] }] : []),
-      { segments: [] },
+      ...(meta.length || item.detail ? [{ segments: [] }] : []),
     ];
   });
   return {

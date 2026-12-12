@@ -545,25 +545,81 @@
  ],
  "certifications": [
   {
-   "title": "Oracle Generative AI Professional",
-   "org": "Oracle",
-   "review": true
+   "title": "Oracle Cloud Infrastructure 2025 Certified Generative AI Professional",
+   "org": "Oracle University",
+   "date": "Oct 30, 2025"
+  },
+  {
+   "title": "Automation 360: AI, Agents & Business Workflow Automation",
+   "org": "REVA E-Club, REVA University",
+   "date": "Nov 19, 2026",
+   "detail": "Certificate of participation for a three-hour hands-on workshop powered by Microsoft in collaboration with Microsoft AI Innovators Hub."
+  },
+  {
+   "title": "One Million Prompters",
+   "org": "Dubai Future Foundation · Dubai Centre for Artificial Intelligence",
+   "detail": "Certificate of completion for the prompt engineering initiative."
+  },
+  {
+   "title": "Generative AI Mastermind",
+   "org": "Outskill",
+   "detail": "Certificate of completion."
   }
  ],
  "skills": [
   {
-   "title": "Web development",
-   "detail": "HTML, CSS, and JavaScript, used in Explore Karnataka and Love Calculator.",
-   "url": "#explore-karnataka"
+   "title": "Cybersecurity"
   },
   {
-   "title": "Frontend development and UI design",
-   "detail": "Contributed to a React and TypeScript interface for ChainShield AI 2.0, along with research and presentation.",
-   "url": "#chainshield-ai-2.0"
+   "title": "Generative AI"
   },
   {
-   "title": "Cybersecurity learning",
-   "detail": "Application security, network security, vulnerability assessment, Linux, information security, and security automation."
+   "title": "Front-End Development"
+  },
+  {
+   "title": "Nmap"
+  },
+  {
+   "title": "Prompt Engineering"
+  },
+  {
+   "title": "VMware"
+  },
+  {
+   "title": "Agents"
+  },
+  {
+   "title": "Vulnerability Assessment"
+  },
+  {
+   "title": "Cloud Infrastructure"
+  },
+  {
+   "title": "Kali Linux"
+  },
+  {
+   "title": "JavaScript"
+  },
+  {
+   "title": "User Interface Design"
+  },
+  {
+   "title": "C (Programming Language)"
+  },
+  {
+   "title": "HTML"
+  },
+  {
+   "title": "Technical Research"
+  },
+  {
+   "title": "Video Editing"
+  },
+  {
+   "title": "Artificial Intelligence (AI)"
+  },
+  {
+   "title": "Presentations"
   }
  ],
  "links": [
