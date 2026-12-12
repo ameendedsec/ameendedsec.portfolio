@@ -1,0 +1,135 @@
+.switch {
+  gap: 20px;
+}
+
+.boot-replay {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--dim);
+  cursor: pointer;
+}
+
+.boot-replay::after {
+  content: "";
+  position: absolute;
+  inset: -16px -8px;
+}
+
+.boot-replay:hover {
+  color: var(--ink);
+}
+
+.boot-intro {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: #030303;
+  color: #f0eee8;
+  --ink: #f0eee8;
+}
+
+.boot-intro::backdrop {
+  background: transparent;
+}
+
+.boot-intro video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.boot-skip {
+  position: absolute;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid #f0eee866;
+  background: #030303e6;
+  color: inherit;
+  font: 400 12px/1 "Plex Mono", monospace;
+  cursor: pointer;
+}
+
+.boot-skip:hover {
+  border-color: currentColor;
+}
+
+.boot-intro[data-revealing] {
+  animation: boot-fade 520ms ease-in-out both;
+}
+
+.boot-intro[data-revealing] video {
+  animation: boot-collapse 250ms cubic-bezier(.55, .09, .68, .53) both;
+}
+
+.boot-intro[data-revealing]::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #eee8dc 48%, #eee8dc 52%, transparent);
+  animation: boot-line 360ms 85ms ease-out both;
+  pointer-events: none;
+}
+
+.boot-intro[data-revealing] .boot-skip {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.is-boot-revealing .stage {
+  animation: boot-editor 520ms cubic-bezier(.22, 1, .36, 1) both;
+}
+
+@keyframes boot-fade {
+  0%, 27% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes boot-collapse {
+  from { transform: scaleY(1); opacity: 1; }
+  to { transform: scaleY(.012); opacity: 0; }
+}
+
+@keyframes boot-line {
+  0% { transform: scaleX(.1); opacity: 0; }
+  28% { opacity: .8; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+
+@keyframes boot-editor {
+  from { opacity: .55; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 700px) and (orientation: portrait) {
+  .boot-intro video {
+    object-fit: cover;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boot-intro[data-revealing],
+  .boot-intro[data-revealing] video,
+  .boot-intro[data-revealing]::after,
+  .is-boot-revealing .stage {
+    animation: none;
+  }
+}

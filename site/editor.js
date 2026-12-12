@@ -29,6 +29,8 @@ const tabFile = $(".tab-file");
 const tabToggle = $(".tab-toggle");
 const barHost = $(".bar");
 const cmdNode = $(".bar .cmd");
+const bootIntro = $(".boot-intro");
+const bootReplay = $(".boot-replay");
 
 const load = (url) =>
   fetch(url).then((response) => {
@@ -663,7 +665,12 @@ function run(text) {
   const arg = rest.join(" ");
   if (!name) return say("");
   if (/^q(a|all)?!?$/.test(name) || name === "wq" || name === "x") {
-    location.href = "../";
+    location.href = "../code-wall.html";
+    return;
+  }
+  if (name === "intro" && !arg) {
+    say("");
+    bootReplay.click();
     return;
   }
   if (name === "colorscheme" || name === "colo" || name === "theme") {
@@ -728,6 +735,7 @@ function commandKey(event) {
 }
 
 document.addEventListener("keydown", (event) => {
+  if (bootIntro.open) return;
   if (!event.repeat) watch?.pressKey(event.code, event.shiftKey);
   if (event.ctrlKey || event.metaKey || event.altKey || !booted) return;
   if (command !== null) {
@@ -742,7 +750,7 @@ document.addEventListener("keydown", (event) => {
     return;
   }
   const inBuffer = target && (target === buffer || buffer.contains(target));
-  if (event.key === "Tab" && !event.shiftKey) {
+  if (event.key === "Tab" && !event.shiftKey && target !== document.body && !target?.closest(".frame-top")) {
     event.preventDefault();
     if (inBuffer) wheel.focus();
     else buffer.focus({ preventScroll: true });

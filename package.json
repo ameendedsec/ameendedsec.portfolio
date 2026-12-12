@@ -1,15 +1,8 @@
 {
-  "name": "ameen-s-digital-underground",
+  "name": "ameendedsec-portfolio",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "node scripts/build-site.mjs"
-  },
-  "dependencies": {
-    "gsap": "3.14.2",
-    "three": "0.184.0"
-  },
-  "devDependencies": {
-    "esbuild": "0.27.7"
   }
 }
