@@ -104,6 +104,16 @@ const tileCanvas = document.querySelector(".tile");
 const machineCanvas = document.querySelector(".machine");
 const zoneNodes = [".brand", ".switch", ".enter", ".note", ".theme-key"].map((selector) => document.querySelector(selector));
 const enterLink = document.querySelector(".enter");
+const videoIntro = document.querySelector(".boot-intro");
+const startup = new URLSearchParams(location.search).has("startup");
+if (enterLink) {
+  const editorUrl = new URL(enterLink.href);
+  editorUrl.search = location.search;
+  editorUrl.searchParams.delete("startup");
+  editorUrl.searchParams.set("from-wall", "1");
+  editorUrl.hash = location.hash;
+  enterLink.href = editorUrl.href;
+}
 const themeKey = document.querySelector(".theme-key");
 const statusLine = document.querySelector(".status");
 const cmdLine = document.querySelector(".cmdline");
@@ -4053,6 +4063,10 @@ function zoomInto() {
 async function leave(href) {
   if (leaving) return;
   leaving = true;
+  if (startup) {
+    location.replace(href);
+    return;
+  }
   if (prefersStill() || !wall) {
     window.location.href = href;
     return;
@@ -4111,7 +4125,7 @@ enterLink?.addEventListener("click", (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
-  if (event.defaultPrevented) return;
+  if (event.defaultPrevented || videoIntro?.open) return;
   if (boot.active && event.key !== "Enter") finishBoot();
   const active = document.activeElement;
   const free = !active || active === document.body || active === document.documentElement;
@@ -4178,6 +4192,7 @@ document.addEventListener("visibilitychange", () => {
 });
 
 onWidthResize(() => {
+  if (!wall) return;
   cancelAnimationFrame(frame);
   frame = 0;
   closeNow();
@@ -4218,8 +4233,17 @@ visit = planVisit(wallData, wallText);
 useTheme(visit.theme);
 text = visit.files.flatMap((file) => file.lines.map((line) => line.trim())).filter(Boolean).join(" ");
 ({ codeText, codeKinds } = codeSource(visit.files));
+if (videoIntro?.open) {
+  await new Promise((resolve) => videoIntro.addEventListener("close", resolve, { once: true }));
+}
 renderWall();
-bootView();
+if (startup && enterLink) {
+  await bootView();
+  if (!prefersStill()) await sleep(750);
+  leave(enterLink.href);
+} else {
+  bootView();
+}
 navigator.keyboard
   ?.getLayoutMap?.()
   .then((map) => {

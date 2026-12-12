@@ -11,7 +11,7 @@ npm run build
 python3 -m http.server 8767 --directory dist
 ```
 
-Open `http://localhost:8767/`. The intro plays muted every time you open or reload the portfolio. The editor opens automatically when the video ends. Direct project links open the selected project after the intro. If reduced motion is enabled, the editor appears without the reveal animation. Use **Skip intro** or **Esc** to continue early. Click **intro** in the header or run **:intro** in the editor to replay.
+Open `http://localhost:8767/`. The intro video plays muted every time you open or reload the portfolio. The original Neovim code wall boots after the video, then the editor opens automatically. **Skip video** or **Esc** moves to the code wall early, and **Enter** there opens the editor immediately. Direct project links open the selected project after both intros. Reduced motion skips the animated code-wall reveal. Click **intro** in the header or run **:intro** in the editor to replay.
 
 Use **j/k** or the arrow keys to browse, **Enter** to open an item, and **:theme** to choose a color scheme.
 

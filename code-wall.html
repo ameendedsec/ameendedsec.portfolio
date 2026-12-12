@@ -8,6 +8,7 @@
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="./intros/shared/frame.css">
 <link rel="stylesheet" href="glimpse.css">
+<link rel="stylesheet" href="./site/boot.css">
 </head>
 <body>
 <main class="stage">
@@ -28,11 +29,16 @@
   <p class="status pane-status" aria-hidden="true"><span class="mode">NORMAL</span><span class="path"></span><span class="pos"></span></p>
   <p class="cmdline pane-cmd" aria-hidden="true"><span class="cmd"></span><span class="showcmd"></span></p>
 
-  <a class="enter" href="./site/" aria-label="Enter">enter ↩</a>
+  <a class="enter" href="./site/?from-wall=1" aria-label="Enter">enter ↩</a>
   <button class="theme-key" type="button" aria-label="Change theme"><span class="command-glyph" aria-hidden="true"></span>:theme</button>
   <p class="note" aria-hidden="true">// cybersecurity, digital systems, building things.</p>
   <nav class="sources sr-only" aria-label="Code shown on this page"></nav>
 </main>
+<dialog class="boot-intro" aria-label="Portfolio intro">
+  <video data-src="./site/assets/boot-animation.mp4" playsinline muted disablepictureinpicture aria-hidden="true"></video>
+  <button class="boot-skip" type="button" autofocus>Skip video <span aria-hidden="true">↗</span></button>
+</dialog>
+<script src="./site/boot.js"></script>
 <script type="module" src="glimpse.js"></script>
 </body>
 </html>

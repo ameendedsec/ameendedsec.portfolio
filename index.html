@@ -8,7 +8,13 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="./site/">
 <style>html { background: #030303; color: #f0eee8; color-scheme: dark; }</style>
-<script>location.replace("./site/" + location.search + location.hash);</script>
+<script>
+const intro = new URL("./code-wall.html", location.href);
+intro.search = location.search;
+intro.searchParams.set("startup", "1");
+intro.hash = location.hash;
+location.replace(intro);
+</script>
 <noscript><meta http-equiv="refresh" content="0; url=./site/"></noscript>
 </head>
 <body><a href="./site/">Open the portfolio</a></body>

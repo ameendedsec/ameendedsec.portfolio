@@ -29,7 +29,6 @@ const tabFile = $(".tab-file");
 const tabToggle = $(".tab-toggle");
 const barHost = $(".bar");
 const cmdNode = $(".bar .cmd");
-const bootIntro = $(".boot-intro");
 const bootReplay = $(".boot-replay");
 
 const load = (url) =>
@@ -735,7 +734,6 @@ function commandKey(event) {
 }
 
 document.addEventListener("keydown", (event) => {
-  if (bootIntro.open) return;
   if (!event.repeat) watch?.pressKey(event.code, event.shiftKey);
   if (event.ctrlKey || event.metaKey || event.altKey || !booted) return;
   if (command !== null) {
