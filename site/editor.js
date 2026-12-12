@@ -4,6 +4,7 @@ import { createBar } from "./bar.js";
 import { createWheel } from "./wheel.js";
 import { createTerminal } from "./terminal.js";
 import { createBlueprint } from "./blueprint.js";
+import { createPortrait } from "./portrait.js";
 import { createTips } from "./tip.js";
 import { createLightbox } from "./lightbox.js";
 
@@ -321,14 +322,7 @@ function aboutSpec() {
   return {
     cwd: "~",
     branch: null,
-    hero: (host) =>
-      createBlueprint(host, {
-        points: snapshot.contributions.total,
-        from: snapshot.contributions.from,
-        to: snapshot.contributions.to,
-        owner: about.name,
-        family: false,
-      }),
+    hero: (host) => createPortrait(host, content.about.lines[0].replace(/^# +/, "")),
     blocks: [
       {
         cmd: "whoami",
@@ -439,6 +433,12 @@ function activitySpec() {
   return {
     cwd: "~/activity",
     branch: null,
+    hero: (host) => createBlueprint(host, {
+      points: snapshot.contributions.total,
+      from: snapshot.contributions.from,
+      to: snapshot.contributions.to,
+      owner: about.name,
+    }),
     blocks: [
       { cmd: "fetch activity/", out: [fact("entries", list.length)] },
       { cmd: "cat activity.log", out },
@@ -592,7 +592,7 @@ function open(entry) {
   } else if (entry.kind === "activity") {
     winbar.textContent = "activity/";
     tabFile.textContent = "/activity/";
-    terminal.show(activitySpec());
+    hero = terminal.show(activitySpec());
     cleanup = () => terminal.destroy();
   } else if (entry.kind === "profile") {
     winbar.textContent = `fish — ~/profile · ${entry.title}`;
@@ -783,6 +783,7 @@ document.addEventListener("keydown", (event) => {
   }
   const inBuffer = target && (target === buffer || buffer.contains(target));
   if (event.key === "Tab" && !event.shiftKey && target !== document.body && !target?.closest(".frame-top")) {
+    if ((target === buffer && buffer.querySelector(".portrait")) || target.matches(".portrait-reveal")) return;
     event.preventDefault();
     if (inBuffer) wheel.focus();
     else buffer.focus({ preventScroll: true });

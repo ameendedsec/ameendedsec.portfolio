@@ -21,6 +21,9 @@ for (const key of ["achievements", "certifications", "skills"]) {
 assert.equal(themes.length, 8);
 assert.ok(wall.files.length > 0);
 assert.ok(existsSync(join(root, "site/assets/boot-animation.mp4")), "Missing boot video");
+for (const image of ["rahil.png", "hoodie.webp"]) {
+  assert.ok(existsSync(join(root, "site/assets", image)), `Missing portrait layer: ${image}`);
+}
 for (const theme of themes) assert.ok(existsSync(join(root, "site", theme.image)), `Missing theme image: ${theme.slug}`);
 for (const project of content.projects) {
   for (const shot of project.images) assert.ok(existsSync(join(root, "site", shot.file)), `Missing project image: ${shot.file}`);

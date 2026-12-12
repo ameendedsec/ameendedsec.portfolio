@@ -1450,6 +1450,154 @@ a.md-link:hover {
   height: 100%;
 }
 
+/* Portrait controls stay inside the same scrollable buffer as whoami. */
+.wave.portrait {
+  container-type: inline-size;
+  width: calc(100% - 4 * var(--cell-w));
+  height: auto;
+  max-height: 312px;
+  aspect-ratio: 1.7;
+  pointer-events: auto;
+  color: var(--ink);
+  border-block: 1px solid color-mix(in srgb, var(--dim) 33%, transparent);
+}
+
+.portrait button {
+  position: absolute;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  outline-offset: -2px;
+}
+
+.portrait-reveal {
+  inset: 0;
+  text-align: left;
+  touch-action: pan-y pinch-zoom;
+}
+
+.portrait-source {
+  position: absolute;
+  height: 100%;
+  right: 0;
+  top: 0;
+  mask-image: linear-gradient(90deg, transparent, #000 26%, #000 77%, transparent);
+}
+
+.portrait.is-ready .portrait-source,
+.portrait:not(.is-ready) :is(canvas, .portrait-hint),
+.portrait [data-playing="true"] .play,
+.portrait [data-playing="false"] .pause,
+.portrait .touch-hint {
+  display: none;
+}
+
+.portrait-type {
+  position: absolute;
+  display: grid;
+  gap: clamp(10px, 3cqw, 16px);
+  left: 3.5%;
+  top: 45%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.portrait-type strong {
+  display: block;
+  font: 900 min(10.1cqw, 59px)/0.89 "Archivo", system-ui, sans-serif;
+  font-variation-settings: "wdth" 68;
+  letter-spacing: -0.03em;
+  word-spacing: 0.12em;
+  white-space: pre;
+  text-transform: uppercase;
+  transform: scaleX(0.89);
+  transform-origin: left;
+}
+
+.portrait-role,
+.portrait-city,
+.portrait-hint {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: clamp(9px, 2.1cqw, 11px);
+  line-height: 1.2;
+}
+
+.portrait-role {
+  color: var(--accent);
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.portrait-role::before {
+  content: "";
+  width: 14px;
+  height: 0.91em;
+  background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 4px);
+  transform: skewX(-22deg);
+}
+
+.portrait-city i {
+  width: 13px;
+  height: 9px;
+  background: radial-gradient(circle, #32448d 1px, transparent 1.2px),
+    linear-gradient(#fb9b4b 33%, #fff 33% 66%, #449d6b 66%);
+}
+
+.portrait-hint {
+  position: absolute;
+  left: 3.5%;
+  bottom: 6%;
+  color: var(--chrome);
+}
+
+.portrait-hint svg,
+.portrait-play svg {
+  width: 14px;
+  height: 14px;
+  color: var(--accent);
+}
+
+.portrait-reveal:is(:hover, :focus-visible) .portrait-hint,
+.portrait-play:is(:hover, :focus-visible) svg {
+  color: var(--ink);
+}
+
+.portrait-play {
+  bottom: max(0px, 6% - 14px);
+  right: 0;
+  width: 42px;
+  height: 42px;
+}
+
+.portrait-play:not([hidden]) {
+  display: grid;
+  place-items: center;
+}
+
+@media (pointer: coarse) {
+  .portrait .touch-hint { display: inline; }
+  .portrait .hover-hint { display: none; }
+}
+
+@media (max-width: 700px) {
+  .buffer[data-kind="about"] .portrait {
+    width: 100%;
+    margin-left: 0;
+    aspect-ratio: 1.45;
+  }
+}
+
+@container (max-width: 400px) {
+  .portrait-role { letter-spacing: 0.03em; }
+  .portrait-type strong { font-size: 11cqw; }
+  .portrait-hint { gap: 4px; }
+}
+
 .wave-code {
   position: absolute;
   inset: 0 auto auto 0;
