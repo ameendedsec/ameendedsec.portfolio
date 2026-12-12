@@ -11,7 +11,7 @@ npm run build
 python3 -m http.server 8767 --directory dist
 ```
 
-Open `http://localhost:8767/`. The intro plays muted on the first visit in a browser session. Use **Skip intro** or **Esc** to continue early. Click **intro** in the header or run **:intro** in the editor to replay. Direct project links and visitors with reduced motion enabled go straight to the editor.
+Open `http://localhost:8767/`. The intro plays muted every time you open or reload the portfolio. The editor opens automatically when the video ends. Direct project links open the selected project after the intro. If reduced motion is enabled, the editor appears without the reveal animation. Use **Skip intro** or **Esc** to continue early. Click **intro** in the header or run **:intro** in the editor to replay.
 
 Use **j/k** or the arrow keys to browse, **Enter** to open an item, and **:theme** to choose a color scheme.
 

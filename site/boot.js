@@ -6,7 +6,6 @@
   const skip = intro.querySelector(".boot-skip");
   const replay = document.querySelector(".boot-replay");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  const sessionKey = "ameendedsec.boot-video";
   let revealTimer;
   let loadingTimer;
   let playAttempt = 0;
@@ -70,12 +69,14 @@
   replay.hidden = false;
   replay.addEventListener("click", playIntro);
 
-  if (location.hash || reduced.matches) return;
-  try {
-    if (sessionStorage.getItem(sessionKey)) return;
-    sessionStorage.setItem(sessionKey, "seen");
-  } catch {
-    // The intro still works when storage is disabled.
-  }
+  window.addEventListener("pageshow", (event) => {
+    if (!event.persisted) return;
+    if (intro.open) {
+      video.pause();
+      closeIntro();
+    }
+    playIntro();
+  });
+
   playIntro();
 })();
