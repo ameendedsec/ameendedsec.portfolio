@@ -1487,6 +1487,35 @@ a.md-link:hover {
   touch-action: pan-y pinch-zoom;
 }
 
+.portrait.is-ready .portrait-reveal {
+  background:
+    linear-gradient(90deg, var(--bg), transparent 55%),
+    radial-gradient(circle var(--portrait-halo) at var(--portrait-center) 45%,
+      color-mix(in srgb, var(--ink) 26%, var(--bg)), var(--bg));
+}
+
+.portrait-contours {
+  pointer-events: none;
+  mask-image: linear-gradient(90deg, transparent, #000 55%);
+  transform-origin: var(--portrait-center, 70%) 41%;
+  animation: portrait-contour-drift 12s ease-in-out infinite;
+  animation-play-state: paused;
+}
+
+.portrait[data-contours-playing] .portrait-contours {
+  animation-play-state: running;
+}
+
+@keyframes portrait-contour-drift {
+  0%, 100% { transform: scale(1); }
+  34% { transform: translate(-1.1%, 1.3%) scale(1.105, 1.06) rotate(-2deg); }
+  68% { transform: translate(1.2%, -1.4%) scale(1.035, 1.09) rotate(2deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portrait-contours { animation: none; }
+}
+
 .portrait-source {
   position: absolute;
   height: 100%;

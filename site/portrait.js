@@ -71,9 +71,9 @@ function silhouette(image, shape, isHood) {
   return ctx.canvas;
 }
 
-// Cache the contour field and both complete scenes. Interaction only needs
-// to composite the changed strips, even on devices without WebGL.
-function makeScenes(host, photo, hood) {
+// Cache the contours and cutouts separately so the background can move
+// while the portrait waits between reveals.
+function makeScenes(host, photo, hood, contours) {
   const w = host.clientWidth, h = host.clientHeight;
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const css = getComputedStyle(host);
@@ -83,38 +83,30 @@ function makeScenes(host, photo, hood) {
   // Reserve the left 40% for the name even on a very narrow phone.
   const cx = Math.max(w * 0.675, w * 0.4 + size * 0.42);
   const y = (h - size) * 0.38;
-  const backdrop = layer(w, h, dpr);
-  backdrop.fillStyle = bg;
-  backdrop.fillRect(0, 0, w, h);
-  const halo = backdrop.createRadialGradient(cx, h * 0.45, 0, cx, h * 0.45, h * 0.72);
-  halo.addColorStop(0, ink);
-  halo.addColorStop(1, bg);
-  backdrop.globalAlpha = 0.26;
-  backdrop.fillStyle = halo;
-  backdrop.fillRect(0, 0, w, h);
-  backdrop.lineWidth = 0.7;
-  backdrop.strokeStyle = ink;
-  for (let ring = 0; ring < 17; ring++) {
-    backdrop.globalAlpha = ring % 4 === 0 ? 0.19 : 0.095;
-    backdrop.beginPath();
-    for (let n = 0; n <= 240; n++) {
-      const a = n * Math.PI / 120;
-      const r = size * (0.215 + ring * 0.071 + 0.05 * Math.sin(a * 3 + ring * 0.27)
-        + 0.021 * Math.cos(a * 6 - 0.2 * ring) + 0.01 * Math.sin(a * 9));
-      backdrop.lineTo(cx + r * Math.cos(a), h * 0.41 + 1.13 * r * Math.sin(a));
+  host.style.setProperty("--portrait-center", `${cx / w * 100}%`);
+  host.style.setProperty("--portrait-halo", `${h * 0.72}px`);
+  contours.width = Math.round(w * dpr);
+  contours.height = Math.round(h * dpr);
+  const rings = contours.getContext("2d");
+  if (rings) {
+    rings.scale(dpr, dpr);
+    rings.lineWidth = 0.7;
+    rings.strokeStyle = ink;
+    for (let ring = 0; ring < 17; ring++) {
+      rings.globalAlpha = ring % 4 === 0 ? 0.19 : 0.095;
+      rings.beginPath();
+      for (let n = 0; n <= 240; n++) {
+        const a = n * Math.PI / 120;
+        const r = size * (0.215 + ring * 0.071 + 0.05 * Math.sin(a * 3 + ring * 0.27)
+          + 0.021 * Math.cos(a * 6 - 0.2 * ring) + 0.01 * Math.sin(a * 9));
+        rings.lineTo(cx + r * Math.cos(a), h * 0.41 + 1.13 * r * Math.sin(a));
+      }
+      rings.stroke();
     }
-    backdrop.stroke();
   }
-  backdrop.globalAlpha = 1;
-  const shade = backdrop.createLinearGradient(0, 0, w, 0);
-  shade.addColorStop(0, bg);
-  shade.addColorStop(0.55, bg + "00");
-  backdrop.fillStyle = shade;
-  backdrop.fillRect(0, 0, w, h);
 
   function compose(image, isHood) {
     const ctx = layer(w, h, dpr);
-    ctx.drawImage(backdrop.canvas, 0, 0, w, h);
     const scale = size / (isHood ? 220 : 800);
     const left = cx - scale * (isHood ? 190 : 400);
     const top = isHood ? y + 0.118 * size : y;
@@ -162,6 +154,7 @@ function makeScenes(host, photo, hood) {
 // fragments, without flickering over the rest of the image.
 function paint(ctx, scene, amount, brush, time) {
   const { w, h, cx, size, face, mask, ink, accent, dpr } = scene;
+  ctx.clearRect(0, 0, w, h);
   ctx.drawImage(amount === 1 ? mask : face, 0, 0, w, h);
   if ((amount === 1 || !amount) && !brush) return;
 
@@ -203,6 +196,7 @@ function paint(ctx, scene, amount, brush, time) {
   }
   ctx.save();
   ctx.clip(area);
+  ctx.clearRect(0, 0, w, h);
   ctx.drawImage(amount === 1 ? face : mask, 0, 0, w, h);
   ctx.restore();
   for (const [x, y] of edge) {
@@ -229,7 +223,8 @@ export function createPortrait(host, name) {
   host.innerHTML = `
     <button type="button" class="portrait-reveal">
       <img class="portrait-source" src="assets/rahil.png" alt="">
-      <canvas aria-hidden="true"></canvas>
+      <canvas class="portrait-contours" aria-hidden="true"></canvas>
+      <canvas class="portrait-image" aria-hidden="true"></canvas>
       <span class="portrait-type">
         <span class="portrait-role portrait-print">Cybersec</span>
         <strong class="portrait-print"></strong>
@@ -252,8 +247,9 @@ export function createPortrait(host, name) {
   const photo = host.querySelector("img");
   const reveal = host.querySelector(".portrait-reveal");
   const control = host.querySelector(".portrait-play");
-  const canvas = host.querySelector("canvas");
-  const ctx = canvas.getContext("2d", { alpha: false });
+  const canvas = host.querySelector(".portrait-image");
+  const contours = host.querySelector(".portrait-contours");
+  const ctx = canvas.getContext("2d");
   host.querySelector("strong").textContent = name.replace(" ", "\n");
   reveal.setAttribute("aria-label", `${name} — switch between photograph and hooded mask`);
   const hood = new Image();
@@ -270,7 +266,7 @@ export function createPortrait(host, name) {
 
   function resize() {
     if (!live || !cutout || !host.clientWidth || !host.clientHeight) return;
-    scene = makeScenes(host, cutout, hoodie);
+    scene = makeScenes(host, cutout, hoodie, contours);
     canvas.width = scene.face.width;
     canvas.height = scene.face.height;
     ctx.scale(scene.dpr, scene.dpr);
@@ -324,6 +320,7 @@ export function createPortrait(host, name) {
     cancelAnimationFrame(frame);
     clearTimeout(timer);
     frame = previous = 0;
+    host.toggleAttribute("data-contours-playing", visible && playing && !document.hidden);
     if (!visible || document.hidden || !scene) {
       brush = null;
       return;
