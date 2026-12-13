@@ -23,6 +23,7 @@ Press **:** and type a command, then press **Enter**.
 | Command | Opens or changes |
 | --- | --- |
 | `:e whoami` | Biography, portrait, links, and account summary |
+| `:e contact.md` | Contact links for LinkedIn and GitHub |
 | `:e chainshield-ai-2.0` | Team Stardust’s cold chain risk prototype |
 | `:e explore-karnataka` | Karnataka travel guide project |
 | `:e skills.md` | Skills profile |

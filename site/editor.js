@@ -157,6 +157,7 @@ const projectEntries = content.projects.map((project) => ({ id: project.repo, la
 const children = projectEntries.filter((entry) => entry.parent);
 const childrenOf = (id) => children.filter((entry) => entry.parent === id);
 const shipped = themes.filter((theme) => theme.included);
+const contactLinks = content.links || about.links.map(({ name, url }) => ({ label: name, url }));
 const profileFiles = [
   { id: "achievements", title: "Achievements", data: content.achievements || [] },
   { id: "certifications", title: "Certifications", data: content.certifications || [] },
@@ -164,6 +165,7 @@ const profileFiles = [
 ].map((entry) => ({ ...entry, kind: "profile", tile: entry.id, label: `${entry.id}.md` }));
 const entries = [
   { id: "about", label: "whoami", kind: "about", tile: "about" },
+  { id: "contact", label: "contact.md", kind: "contact", tile: "contact" },
   ...projectEntries.filter((entry) => !entry.parent),
   { id: "work", label: "work/", kind: "work", tile: "work" },
   ...profileFiles,
@@ -356,10 +358,31 @@ function aboutSpec() {
       { cmd: "ls links/", out: [{ segments: about.links.flatMap((link, k) => [...(k ? ["   "] : []), [link.name, "", link.url]]) }] },
       {
         cmd: "ls profile/",
-        out: profileFiles.map((entry) => ({ segments: [[entry.label, "", `#${entry.id}`]] })),
+        out: [
+          { segments: [["contact.md", "", "#contact"]] },
+          ...profileFiles.map((entry) => ({ segments: [[entry.label, "", `#${entry.id}`]] })),
+        ],
       },
       ...(stack ? [] : [calendarBlock()]),
     ],
+  };
+}
+
+function contactSpec() {
+  return {
+    cwd: "~",
+    branch: null,
+    blocks: [{
+      cmd: "cat contact.md",
+      out: [
+        { segments: [["Contact", "md-h md-h1"]] },
+        { segments: ["Rahil Ameen S · Bengaluru, India"] },
+        { segments: [" "] },
+        { segments: ["Want to talk about cybersecurity or a project? Reach out on LinkedIn or find my work on GitHub."] },
+        { segments: [" "] },
+        ...contactLinks.map(({ label, url }) => ({ segments: [[label, "", url]] })),
+      ],
+    }],
   };
 }
 
@@ -540,6 +563,7 @@ function moreSpec() {
 }
 
 function textOf(entry) {
+  if (entry.kind === "contact") return ["Contact", ...contactLinks.map(({ label, url }) => `${label} ${url}`)].join(" ");
   if (entry.kind === "profile") return entry.data.map((item) => [item.title, item.org, item.detail].filter(Boolean).join(" ")).join(" ");
   if (entry.kind === "work") return (content.work || []).map((item) => `${item.title} ${item.org || ""} ${item.desc || ""}`).join(" ");
   if (entry.kind === "activity") return (content.activity || []).map((item) => `${item.name} ${item.place} ${item.desc || ""}`).join(" ");
@@ -551,6 +575,7 @@ function textOf(entry) {
 }
 
 function barView(entry) {
+  if (entry.kind === "contact") return [["LINKS", fmt(contactLinks.length)]];
   if (entry.kind === "profile") return [["ITEMS", fmt(entry.data.length)]];
   if (entry.kind === "project") {
     const p = entry.data;
@@ -592,6 +617,11 @@ function open(entry) {
       terminal.destroy();
       hero = null;
     };
+  } else if (entry.kind === "contact") {
+    winbar.textContent = "fish — ~ · contact.md";
+    tabFile.textContent = "/contact.md";
+    terminal.show(contactSpec());
+    cleanup = () => terminal.destroy();
   } else if (entry.kind === "stack") {
     winbar.textContent = `fish — ~ · stack`;
     tabFile.textContent = "/stack/";
