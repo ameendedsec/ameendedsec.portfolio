@@ -330,7 +330,7 @@ function aboutSpec() {
       {
         cmd: "whoami",
         out: [
-          ...about.bio.map((line) => ({ segments: [line], className: "t-dim" })),
+          ...about.bio.map((line) => ({ segments: [line], className: "t-bio" })),
         ],
       },
       {

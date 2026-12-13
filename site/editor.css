@@ -1506,27 +1506,48 @@ a.md-link:hover {
 .portrait-type {
   position: absolute;
   display: grid;
-  gap: clamp(10px, 3cqw, 16px);
+  justify-items: start;
+  gap: clamp(7px, 2.1cqw, 13px);
   left: 3.5%;
   top: 45%;
-  transform: translateY(-50%);
+  transform: translateY(-50%) skewY(-5deg);
+  transform-origin: left center;
   pointer-events: none;
+}
+
+.portrait-print {
+  color: var(--ink);
+  text-transform: uppercase;
+}
+
+@supports (background-clip: text) {
+  .portrait-print {
+    color: transparent;
+    background:
+      repeating-linear-gradient(127deg,
+        transparent 0 1.3px, color-mix(in srgb, var(--bg) 88%, transparent) 1.3px 2px,
+        transparent 2px 3.3px),
+      repeating-linear-gradient(4deg,
+        var(--ink) 0 3px, color-mix(in srgb, var(--ink) 66%, var(--bg)) 3px 4px,
+        var(--ink) 4px 6px);
+    background-clip: text;
+  }
 }
 
 .portrait-type strong {
   display: block;
-  font: 900 min(10.1cqw, 59px)/0.89 "Archivo", system-ui, sans-serif;
+  font: 900 min(10.95cqw, 64px)/0.93 "Archivo", system-ui, sans-serif;
   font-variation-settings: "wdth" 68;
   letter-spacing: -0.03em;
   word-spacing: 0.12em;
   white-space: pre;
-  text-transform: uppercase;
-  transform: scaleX(0.89);
+  padding-right: 0.06em;
+  transform: skewX(-7deg) scaleX(0.86);
   transform-origin: left;
+  mask-image: repeating-linear-gradient(0deg,
+    #000 0 6px, #0006 6px 7px, #000 7px 16px, #0003 16px 17px, #000 17px 23px);
 }
 
-.portrait-role,
-.portrait-city,
 .portrait-hint {
   display: flex;
   align-items: center;
@@ -1535,25 +1556,25 @@ a.md-link:hover {
   line-height: 1.2;
 }
 
-.portrait-role {
-  color: var(--accent);
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
+.portrait-role,
+.portrait-city {
+  font: 860 clamp(10px, 2.8cqw, 15px)/1 "Archivo", system-ui, sans-serif;
+  letter-spacing: 0.09em;
+  transform: skewX(-7deg);
+  transform-origin: left;
 }
 
-.portrait-role::before {
-  content: "";
-  width: 14px;
-  height: 0.91em;
-  background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 4px);
-  transform: skewX(-22deg);
+.portrait-city {
+  font-size: clamp(9px, 2.4cqw, 13px);
 }
 
-.portrait-city i {
-  width: 13px;
-  height: 9px;
-  background: radial-gradient(circle, #32448d 1px, transparent 1.2px),
-    linear-gradient(#fb9b4b 33%, #fff 33% 66%, #449d6b 66%);
+.t-bio .tx {
+  max-width: 68ch;
+  line-height: 1.52;
+}
+
+.t-bio + .t-bio {
+  margin-top: 0.7em;
 }
 
 .portrait-hint {
@@ -1601,8 +1622,6 @@ a.md-link:hover {
 }
 
 @container (max-width: 400px) {
-  .portrait-role { letter-spacing: 0.03em; }
-  .portrait-type strong { font-size: 11cqw; }
   .portrait-hint { gap: 4px; }
 }
 

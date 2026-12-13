@@ -329,10 +329,11 @@ if (FETCH_GH) {
 }
 
 // ---------- 6. content.json & themes.json ----------
+const aboutParagraphs = [CONFIG.about.bio].flat().filter(Boolean);
 const aboutLines = [
   `# ${ID.name}`,
   "",
-  CONFIG.about.bio,
+  ...aboutParagraphs.flatMap((paragraph, index) => index ? ["", paragraph] : [paragraph]),
   ...(CONFIG.about.extra ? ["", CONFIG.about.extra] : []),
   "",
   ...CONFIG.links.filter((l) => !l.url.startsWith("mailto:")).map((l) => `[${l.label}](${l.url})`),
