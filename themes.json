@@ -1,7 +1,83 @@
 {
  "source": "built-in palettes",
- "snapshot": "2026-12-11",
+ "snapshot": "2026-12-13",
  "themes": [
+  {
+   "slug": "photocopy",
+   "name": "Photocopy",
+   "description": "Warm ivory and aged brass on ink",
+   "image": "assets/themes/photocopy.svg",
+   "palette": [
+    "#10100f",
+    "#c6baa4",
+    "#d4c9ad",
+    "#bf9274",
+    "#a7b1aa",
+    "#a7adb3",
+    "#bba478",
+    "#e7e3d8"
+   ],
+   "repo": "https://github.com/ameendedsec",
+   "included": true,
+   "source": "built-in palette"
+  },
+  {
+   "slug": "blueprint",
+   "name": "Blueprint",
+   "description": "Steel blue with cool paper highlights",
+   "image": "assets/themes/blueprint.svg",
+   "palette": [
+    "#111a20",
+    "#a6bdc8",
+    "#c6d4cf",
+    "#d2b69c",
+    "#a5c8d5",
+    "#bebfc9",
+    "#8fb3c4",
+    "#d8e2e7"
+   ],
+   "repo": "https://github.com/ameendedsec",
+   "included": true,
+   "source": "built-in palette"
+  },
+  {
+   "slug": "darkroom",
+   "name": "Darkroom",
+   "description": "Warm charcoal with dusty copper",
+   "image": "assets/themes/darkroom.svg",
+   "palette": [
+    "#191513",
+    "#d5aa91",
+    "#d9c8ac",
+    "#cdba94",
+    "#c0aca0",
+    "#baaeb5",
+    "#ce957d",
+    "#e7dbce"
+   ],
+   "repo": "https://github.com/ameendedsec",
+   "included": true,
+   "source": "built-in palette"
+  },
+  {
+   "slug": "newsprint",
+   "name": "Newsprint",
+   "description": "Black ink and muted red on warm stock",
+   "image": "assets/themes/newsprint.svg",
+   "palette": [
+    "#e8e2d4",
+    "#754336",
+    "#384d42",
+    "#5f4732",
+    "#314a58",
+    "#554a65",
+    "#854638",
+    "#262520"
+   ],
+   "repo": "https://github.com/ameendedsec",
+   "included": true,
+   "source": "built-in palette"
+  },
   {
    "slug": "blackmoney",
    "name": "Blackmoney",

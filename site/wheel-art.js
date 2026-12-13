@@ -1,7 +1,7 @@
 // Each thumbnail uses the active editor palette and leaves room for the
 // scroll wheel's own caption. Geometry is in a 150 × 94 pixel tile.
 export function paintWheelArt(g, kind, colors) {
-  if (!["skills", "certifications", "achievements", "stack", "work", "explore-karnataka"].includes(kind)) return;
+  if (!["about", "skills", "certifications", "achievements", "stack", "work", "explore-karnataka"].includes(kind)) return;
 
   const { ink, accent, paper } = colors;
   const stroke = (path, color = ink, alpha = 0.78, width = 1.4) => {
@@ -36,6 +36,18 @@ export function paintWheelArt(g, kind, colors) {
   g.lineCap = "round";
 
   switch (kind) {
+    case "about": {
+      const card = "M-37-22h68l6 6v38h-74Z";
+      const silhouette = "M-31 16v-4c0-4 4-7 9-9-3-3-5-7-5-11 0-5 3-9 8-9s9 4 9 9c0 4-2 8-5 11 5 2 9 5 9 9v4Z";
+      fill(card, accent, 0.08);
+      stroke(card);
+      fill(silhouette, accent, 0.14);
+      stroke(silhouette, accent, 0.94, 1.6);
+      stroke("M3-5l6 5-6 5 M13 5h10", accent, 0.96, 1.8);
+      stroke("M-32-1h32 M3 13h22", ink, 0.5, 1);
+      fill("M-48-2h4v4h-4Z M44-2h4v4h-4Z", accent, 0.72);
+      break;
+    }
     case "skills": {
       const chip = "M-22 -21H15L22 -14V21H-22Z";
       g.fillStyle = paper;

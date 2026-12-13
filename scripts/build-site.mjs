@@ -18,7 +18,9 @@ assert.equal(content.projects.length, config.projects.length);
 for (const key of ["achievements", "certifications", "skills"]) {
   assert.deepEqual(content[key] ?? [], config[key] ?? [], `Refresh ${key} with node scripts/build-data.mjs`);
 }
-assert.equal(themes.length, 8);
+assert.ok(themes.length > 0);
+assert.deepEqual(themes.map((theme) => theme.name), content.palettes.map((theme) => theme.name));
+assert.deepEqual(themes.map((theme) => theme.slug), wall.themes.map((theme) => theme.name));
 assert.ok(wall.files.length > 0);
 assert.ok(existsSync(join(root, "site/assets/boot-animation.mp4")), "Missing boot video");
 for (const image of ["rahil.png", "hoodie.webp"]) {

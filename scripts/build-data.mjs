@@ -2,6 +2,7 @@
 // Usage:
 //   node scripts/build-data.mjs                 # offline mode: applies portfolio.config.json using sample/existing GitHub stats
 //   node scripts/build-data.mjs --fetch-github  # online mode: also fetches live GitHub stats, calendar & code wall via `gh` CLI
+//   node scripts/build-data.mjs --themes-only   # refresh just the palette data and swatch artwork
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -9,6 +10,7 @@ import path from "node:path";
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const CONFIG = JSON.parse(fs.readFileSync(path.join(ROOT, "portfolio.config.json"), "utf8"));
 const FETCH_GH = process.argv.includes("--fetch-github");
+const THEMES_ONLY = process.argv.includes("--themes-only");
 
 const ID = CONFIG.identity;
 const OWNER = ID.github;
@@ -96,7 +98,7 @@ function syncIdentity() {
   write("site/editor.js", ed);
 }
 
-syncIdentity();
+if (!THEMES_ONLY) syncIdentity();
 
 // ---------- 2. Themes ----------
 const mixHex = (a, b, t) =>
@@ -110,7 +112,14 @@ const T = (name, description, light, bg, fg, accent, kw, str, num, fn, type, com
   accent,
   kinds: { keyword: kw, string: str, number: num, function: fn, type, comment, text: fg, ident: mixHex(fg, kw, 0.3), member: fn, punct: mixHex(fg, bg, 0.45) },
 });
+const PRINT_THEMES = [
+  T("Photocopy", "Warm ivory and aged brass on ink", false, "#10100f", "#e7e3d8", "#bba478", "#c6baa4", "#d4c9ad", "#bf9274", "#a7b1aa", "#a7adb3", "#918c80"),
+  T("Blueprint", "Steel blue with cool paper highlights", false, "#111a20", "#d8e2e7", "#8fb3c4", "#a6bdc8", "#c6d4cf", "#d2b69c", "#a5c8d5", "#bebfc9", "#899aa3"),
+  T("Darkroom", "Warm charcoal with dusty copper", false, "#191513", "#e7dbce", "#ce957d", "#d5aa91", "#d9c8ac", "#cdba94", "#c0aca0", "#baaeb5", "#ab9082"),
+  T("Newsprint", "Black ink and muted red on warm stock", true, "#e8e2d4", "#262520", "#854638", "#754336", "#384d42", "#5f4732", "#314a58", "#554a65", "#665e50"),
+].map((theme) => ({ ...theme, link: theme.accent }));
 const THEME_DEFS = [
+  ...PRINT_THEMES,
   T("Blackmoney", "Warm paper on near-black", false, "#0b0b0a", "#ebe6db", "#e7c58a", "#7fd1a0", "#e6c37a", "#f0885b", "#8fd0ee", "#c9a0e8", "#7a766a"),
   T("Paper", "Light, ink on cream", true, "#f6f2e9", "#1d1c1a", "#b4532a", "#2f6f4f", "#8a5a1a", "#b4532a", "#2c5d8a", "#5a4a8a", "#8c887c"),
   T("Sora", "Cool steel and teal", false, "#0b1015", "#d9e4ee", "#4cc9f0", "#4cc9f0", "#a9d6e5", "#ffa94d", "#9fb4ff", "#6ee7b7", "#56687a"),
@@ -138,6 +147,9 @@ const themes = palettes.map((t) => ({
   included: true,
   source: "built-in palette",
 }));
+const wallThemes = palettes.map((t) => ({ name: slug(t.name), light: t.light, source: "built-in palette", accent: t.accent, bg: t.bg, fg: t.fg, selection: t.accent, selectionText: t.bg, kinds: t.kinds, cursorline: t.cursorline }));
+const themeThumbs = Object.fromEntries(themes.map((t) => [t.slug, t.image]));
+const writeThemeIndex = () => write("themes.json", { source: "built-in palettes", snapshot: TODAY, themes });
 for (const t of palettes) {
   const k = t.kinds;
   const row = (y, w, c) => `<rect x="14" y="${y}" width="${w}" height="5" rx="2" fill="${c}" opacity=".9"/>`;
@@ -145,6 +157,12 @@ for (const t of palettes) {
     `site/assets/themes/${slug(t.name)}.svg`,
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100"><rect width="160" height="100" fill="${t.bg}"/><rect y="0" width="160" height="9" fill="${t.cursorline}"/>${row(18, 50, k.keyword)}${row(30, 90, k.string)}${row(42, 36, k.function)}${row(54, 70, t.fg)}${row(66, 28, k.number)}${row(78, 100, k.comment)}<rect x="130" y="30" width="16" height="16" rx="3" fill="${t.accent}"/></svg>`
   );
+}
+if (THEMES_ONLY) {
+  write("site/content.json", { ...readJson("site/content.json"), palettes, themeThumbs });
+  write("wall.json", { ...readJson("wall.json"), themes: wallThemes });
+  writeThemeIndex();
+  process.exit(0);
 }
 
 // ---------- 3. GitHub helpers (only used with --fetch-github) ----------
@@ -316,7 +334,6 @@ if (FETCH_GH) {
       files.push({ repo: full.split("/")[1], path: f.path, sha: f.sha, lang: LANG[f.path.split(".").pop()], firstLine: 1, url: `https://github.com/${full}/blob/${encodeURIComponent(revision)}/${f.path.split("/").map(encodeURIComponent).join("/")}`, lines: text.replace(/\t/g, "  ").split("\n").slice(0, 80).map((l) => l.replace(/\s+$/, "")) });
     }
   }
-  const wallThemes = palettes.map((t) => ({ name: slug(t.name), light: t.light, source: "built-in palette", accent: t.accent, bg: t.bg, fg: t.fg, selection: t.accent, selectionText: t.bg, kinds: t.kinds, cursorline: t.cursorline }));
   if (files.length) {
     write("wall.json", { files, themes: wallThemes });
     write("wall.txt", files.flatMap((f) => f.lines).filter(Boolean).join("\n"));
@@ -324,7 +341,7 @@ if (FETCH_GH) {
 } else {
   // Offline mode: update wall.json themes + keep existing/sample code wall
   const wall = readJson("wall.json");
-  wall.themes = palettes.map((t) => ({ name: slug(t.name), light: t.light, source: "built-in palette", accent: t.accent, bg: t.bg, fg: t.fg, selection: t.accent, selectionText: t.bg, kinds: t.kinds, cursorline: t.cursorline }));
+  wall.themes = wallThemes;
   write("wall.json", wall);
 }
 
@@ -339,7 +356,6 @@ const aboutLines = [
   ...CONFIG.links.filter((l) => !l.url.startsWith("mailto:")).map((l) => `[${l.label}](${l.url})`),
 ];
 const about = { repo: OWNER, lines: aboutLines };
-const themeThumbs = Object.fromEntries(themes.map((t) => [t.slug, `assets/themes/${t.slug}.svg`]));
 write("site/content.json", {
   owner: OWNER,
   fetchedAt: iso,
@@ -356,5 +372,5 @@ write("site/content.json", {
   links: CONFIG.links || [],
   more: MORE,
 });
-write("themes.json", { source: "built-in palettes", snapshot: TODAY, themes });
+writeThemeIndex();
 console.log(`done (${FETCH_GH ? "online" : "offline"}): ${projects.length} projects, ${themes.length} themes`);

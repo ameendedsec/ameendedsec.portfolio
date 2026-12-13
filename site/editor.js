@@ -88,7 +88,7 @@ const distance = (a, b) => {
 const chroma = (value) => Math.hypot(lab(value)[1], lab(value)[2]);
 const mix = (a, b, t) => `#${hex(a).map((v, n) => Math.round(v * (1 - t) + hex(b)[n] * t).toString(16).padStart(2, "0")).join("")}`;
 
-const DEFAULT_THEME = "blackmoney";
+const DEFAULT_THEME = "photocopy";
 const THEME_KEY = "ameendedsec.scheme";
 const WORM_KEY = "ameendedsec.worm";
 let currentTheme = DEFAULT_THEME;
@@ -127,7 +127,7 @@ function applyTheme(name, remember = false) {
     vars[`--color${n}`] = value;
   });
   const links = LINK_SLOTS.map((n) => theme.ansi?.[n]).filter((value) => value && contrast(value, theme.bg) >= 3 && distance(value, fg) >= 15);
-  vars["--link"] = links.sort((a, b) => chroma(b) - chroma(a))[0] || fg;
+  vars["--link"] = theme.link || links.sort((a, b) => chroma(b) - chroma(a))[0] || fg;
   for (const [name, value] of Object.entries(vars)) if (value) document.body.style.setProperty(name, value);
   document.documentElement.style.colorScheme = theme.light ? "light" : "dark";
   circuit?.setLightMode(theme.light);

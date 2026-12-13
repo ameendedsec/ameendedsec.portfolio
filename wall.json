@@ -273,6 +273,98 @@
  ],
  "themes": [
   {
+   "name": "photocopy",
+   "light": false,
+   "source": "built-in palette",
+   "accent": "#bba478",
+   "bg": "#10100f",
+   "fg": "#e7e3d8",
+   "selection": "#bba478",
+   "selectionText": "#10100f",
+   "kinds": {
+    "keyword": "#c6baa4",
+    "string": "#d4c9ad",
+    "number": "#bf9274",
+    "function": "#a7b1aa",
+    "type": "#a7adb3",
+    "comment": "#918c80",
+    "text": "#e7e3d8",
+    "ident": "#ddd7c8",
+    "member": "#a7b1aa",
+    "punct": "#86847e"
+   },
+   "cursorline": "#181817"
+  },
+  {
+   "name": "blueprint",
+   "light": false,
+   "source": "built-in palette",
+   "accent": "#8fb3c4",
+   "bg": "#111a20",
+   "fg": "#d8e2e7",
+   "selection": "#8fb3c4",
+   "selectionText": "#111a20",
+   "kinds": {
+    "keyword": "#a6bdc8",
+    "string": "#c6d4cf",
+    "number": "#d2b69c",
+    "function": "#a5c8d5",
+    "type": "#bebfc9",
+    "comment": "#899aa3",
+    "text": "#d8e2e7",
+    "ident": "#c9d7de",
+    "member": "#a5c8d5",
+    "punct": "#7e888d"
+   },
+   "cursorline": "#1a2730"
+  },
+  {
+   "name": "darkroom",
+   "light": false,
+   "source": "built-in palette",
+   "accent": "#ce957d",
+   "bg": "#191513",
+   "fg": "#e7dbce",
+   "selection": "#ce957d",
+   "selectionText": "#191513",
+   "kinds": {
+    "keyword": "#d5aa91",
+    "string": "#d9c8ac",
+    "number": "#cdba94",
+    "function": "#c0aca0",
+    "type": "#baaeb5",
+    "comment": "#ab9082",
+    "text": "#e7dbce",
+    "ident": "#e2ccbc",
+    "member": "#c0aca0",
+    "punct": "#8a827a"
+   },
+   "cursorline": "#26201d"
+  },
+  {
+   "name": "newsprint",
+   "light": true,
+   "source": "built-in palette",
+   "accent": "#854638",
+   "bg": "#e8e2d4",
+   "fg": "#262520",
+   "selection": "#854638",
+   "selectionText": "#e8e2d4",
+   "kinds": {
+    "keyword": "#754336",
+    "string": "#384d42",
+    "number": "#5f4732",
+    "function": "#314a58",
+    "type": "#554a65",
+    "comment": "#665e50",
+    "text": "#262520",
+    "ident": "#3e2e27",
+    "member": "#314a58",
+    "punct": "#7d7a71"
+   },
+   "cursorline": "#dfd9cc"
+  },
+  {
    "name": "blackmoney",
    "light": false,
    "source": "built-in palette",
