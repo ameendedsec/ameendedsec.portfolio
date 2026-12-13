@@ -12,7 +12,7 @@
     "bio": [
       "I’m Rahil Ameen S, a BCA cybersecurity student at REVA University in Bengaluru. When I use an app, I want to know what happens after I hit Enter. Where does the request go? What happens when the app gets something its developer didn’t expect?",
       "That curiosity got me into ethical hacking. I’m learning how Linux, networks, and web apps fit together. Capture the Flag challenges give me a place to follow clues, test my guesses, and figure out why something behaved the way it did.",
-      "I like building things, too. At SAP Hackfest, I helped design and build the frontend for ChainShield AI 2.0, a prototype that flags risks in temperature-sensitive shipments. That project made me think about how to explain a warning so someone can act on it."
+      "I like building things, too. At SAP Hackfest, our team Stardust built ChainShield AI 2.0, a prototype that flags risks in temperature-sensitive shipments. That project made me think about how to explain a warning so someone can act on it."
     ]
   },
   "links": [
@@ -52,7 +52,7 @@
       "desc": "A travel guide to Karnataka’s destinations, heritage, landscapes, and food.",
       "long": "The site organizes travel information by section and includes category filters and an image lightbox in its gallery.",
       "stack": ["HTML", "CSS", "JavaScript"],
-      "shots": ["shots/explore-karnataka.webp"],
+      "shots": [],
       "url": "https://github.com/ameendedsec/explorekarnataka"
     }
   ],

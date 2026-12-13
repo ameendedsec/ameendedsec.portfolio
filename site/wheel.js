@@ -1,3 +1,5 @@
+import { paintWheelArt } from "./wheel-art.js";
+
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const WHEEL = { radius: 520, step: 0.155, reach: 0.82, box: [150, 94], small: 0.64, tilt: 0.55, rim: 96, pad: 150, drag: 64, response: 0.34 };
 const INK = { seed: 4014, peaks: 0.62, reach: 48, single: 26, form: 2800, tail: 1.12, sway: 1400, swing: 0.3, reachOut: 1.6, cycles: 2.5 };
@@ -251,7 +253,7 @@ function paintInk(g, { body, hairs }, color, alpha = 0.92) {
   g.stroke(hairs);
 }
 
-function paintTile(kind, { colors, palettes, stack, wordmark }) {
+function paintTile(kind, { colors, palettes }) {
   const [w, h] = WHEEL.box;
   const canvas = document.createElement("canvas");
   canvas.width = w * 2;
@@ -276,29 +278,6 @@ function paintTile(kind, { colors, palettes, stack, wordmark }) {
     g.fillStyle = `rgba(${colors.ink},0.92)`;
     for (const d of MARK) g.fill(new Path2D(d));
     g.restore();
-  } else if (kind === "stack") {
-    const list = stack ? [...stack.languages, ...stack.tools, ...stack.site].filter((item) => item.icon?.path) : [];
-    const seen = new Set();
-    const icons = list.filter((item) => !seen.has(item.icon.slug) && seen.add(item.icon.slug)).slice(0, 18);
-    const size = 13;
-    const gap = 9;
-    const cols = 6;
-    const x0 = (w - (cols * size + (cols - 1) * gap)) / 2;
-    icons.forEach((item, k) => {
-      g.save();
-      g.translate(x0 + (k % cols) * (size + gap), 10 + Math.floor(k / cols) * (size + gap));
-      g.scale(size / (item.icon.box || 24), size / (item.icon.box || 24));
-      g.fillStyle = `rgba(${colors.ink},${k < (stack?.languages.length ?? 0) ? 0.95 : 0.7})`;
-      g.fill(new Path2D(item.icon.path));
-      g.restore();
-    });
-  } else if (kind === "work") {
-    g.fillStyle = `rgba(${colors.ink},0.85)`;
-    [[0.1, 0.86], [0.22, 0.6], [0.34, 0.78], [0.46, 0.42], [0.58, 0.7], [0.7, 0.5], [0.82, 0.3]].forEach(([y, len], k) => {
-      g.globalAlpha = 0.45 + 0.08 * k;
-      g.fillRect(8, 8 + y * (h - 24), (w - 16) * len, 2.4);
-    });
-    g.globalAlpha = 1;
   } else if (kind === "talks") {
     g.strokeStyle = `rgba(${colors.ink},0.5)`;
     g.lineWidth = 0.8;
@@ -323,11 +302,11 @@ function paintTile(kind, { colors, palettes, stack, wordmark }) {
       g.fillStyle = theme.fg;
       g.fillRect(k * sw + sw * 0.3, h * 0.3, Math.max(1, sw * 0.4), 2);
     });
-  }
+  } else paintWheelArt(g, kind, colors);
   return canvas.toDataURL("image/png");
 }
 
-export function createWheel(host, { items, days, palettes = [], stack = null, wordmark = null, initial = 0, onChange, onCommit, onPick }) {
+export function createWheel(host, { items, days, palettes = [], initial = 0, onChange, onCommit, onPick }) {
   const n = items.length;
   const layer = make("canvas", "wheel-ink");
   layer.setAttribute("aria-hidden", "true");
@@ -405,7 +384,7 @@ export function createWheel(host, { items, days, palettes = [], stack = null, wo
       paper: style.getPropertyValue("--bg").trim() || "#0c0b0d",
     };
     items.forEach((item, k) => {
-      if (item.tile) nodes[k].img.src = paintTile(item.tile, { colors, palettes, stack, wordmark });
+      if (item.tile) nodes[k].img.src = paintTile(item.tile, { colors, palettes });
     });
   }
 

@@ -10,7 +10,7 @@
    "",
    "That curiosity got me into ethical hacking. I’m learning how Linux, networks, and web apps fit together. Capture the Flag challenges give me a place to follow clues, test my guesses, and figure out why something behaved the way it did.",
    "",
-   "I like building things, too. At SAP Hackfest, I helped design and build the frontend for ChainShield AI 2.0, a prototype that flags risks in temperature-sensitive shipments. That project made me think about how to explain a warning so someone can act on it.",
+   "I like building things, too. At SAP Hackfest, our team Stardust built ChainShield AI 2.0, a prototype that flags risks in temperature-sensitive shipments. That project made me think about how to explain a warning so someone can act on it.",
    "",
    "[GitHub](https://github.com/ameendedsec)",
    "[LinkedIn](https://www.linkedin.com/in/rahil-ameen-s78664)"
@@ -86,18 +86,10 @@
     "CSS",
     "JavaScript"
    ],
-   "images": [
-    {
-     "file": "shots/explore-karnataka.webp",
-     "source": "shots/explore-karnataka.webp",
-     "alt": "Explore Karnataka screenshot 1",
-     "xray": false
-    }
-   ],
+   "images": [],
    "lines": [
     "# Explore Karnataka",
     "",
-    "\u0001IMG0\u0001",
     "",
     "### A travel guide to Karnataka’s destinations, heritage, landscapes, and food.",
     "",

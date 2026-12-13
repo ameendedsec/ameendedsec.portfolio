@@ -161,7 +161,7 @@ const profileFiles = [
   { id: "achievements", title: "Achievements", data: content.achievements || [] },
   { id: "certifications", title: "Certifications", data: content.certifications || [] },
   { id: "skills", title: "Skills", data: content.skills || [] },
-].map((entry) => ({ ...entry, kind: "profile", tile: "work", label: `${entry.id}.md` }));
+].map((entry) => ({ ...entry, kind: "profile", tile: entry.id, label: `${entry.id}.md` }));
 const entries = [
   { id: "about", label: "whoami", kind: "about", tile: "about" },
   ...projectEntries.filter((entry) => !entry.parent),
@@ -174,7 +174,9 @@ const entries = [
   ...children,
 ];
 const items = entries.filter((entry) => !entry.parent).map((entry) =>
-  entry.kind === "project" ? { entry, label: entry.label, src: entry.data.images[0]?.file, pushed: entry.data.pushed } : { entry, label: entry.label, tile: entry.tile },
+  entry.kind === "project"
+    ? { entry, label: entry.label, tile: entry.id === "explore-karnataka" ? entry.id : undefined, src: entry.data.images[0]?.file, pushed: entry.data.pushed }
+    : { entry, label: entry.label, tile: entry.tile },
 );
 
 const bar = createBar(barHost);
@@ -893,7 +895,6 @@ wheel = createWheel(wheelHost, {
   items,
   days,
   palettes: content.palettes,
-  stack,
   initial: Math.max(0, items.findIndex((item) => item.entry === initialItem)),
   onChange(item) {
     tabFile.textContent = `/${item.entry.kind === "project" ? item.entry.id : item.label}`;
