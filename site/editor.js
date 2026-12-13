@@ -5,6 +5,7 @@ import { createWheel } from "./wheel.js";
 import { createTerminal } from "./terminal.js";
 import { createBlueprint } from "./blueprint.js";
 import { createPortrait } from "./portrait.js";
+import { createCircuitBackground } from "./circuit-background.js";
 import { createTips } from "./tip.js";
 import { createLightbox } from "./lightbox.js";
 
@@ -91,6 +92,7 @@ let command = null;
 let watch = null;
 let wheel = null;
 let hero = null;
+let circuit = null;
 let typingBar = false;
 let typingTerm = false;
 
@@ -119,6 +121,7 @@ function applyTheme(name, remember = false) {
   vars["--link"] = links.sort((a, b) => chroma(b) - chroma(a))[0] || fg;
   for (const [name, value] of Object.entries(vars)) if (value) document.body.style.setProperty(name, value);
   document.documentElement.style.colorScheme = theme.light ? "light" : "dark";
+  circuit?.setLightMode(theme.light);
   currentTheme = key(name);
   hero?.recolor?.();
   watch?.recolor();
@@ -861,6 +864,7 @@ den.addEventListener("click", () => {
   } catch {}
 });
 watch = createWatch({ layer: $(".overlay"), deskHost: $(".desk"), eyeHost: $(".eye-host"), buffer, status: barHost, onState: (state) => bar.setState(state), family, den, wormOn });
+if (!bootReplay.hidden) circuit = createCircuitBackground($(".circuit-background"), barHost);
 let saved = null;
 try {
   saved = localStorage.getItem(THEME_KEY);

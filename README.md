@@ -17,6 +17,8 @@ Use **j/k** or the arrow keys to browse, **Enter** to open an item, and **:theme
 
 In **whoami**, move over the portrait or swipe across it to reveal the hood. Click, tap or press **Enter** on the portrait to switch the whole image. The lower-right control pauses and resumes the automatic reveal. Reduced motion starts on the photo with playback paused. The contribution chart is in **activity/**.
 
+The editor background draws a dot grid and tracks the pointer with boxes, rays, and viewport coordinates. Tap to show the effect on touch screens. With reduced motion enabled, the grid stays static.
+
 ## Content and deployment
 
 Edit `portfolio.config.json`, then run `node scripts/build-data.mjs --fetch-github` with an authenticated GitHub CLI to refresh the editor’s public data. Visitors use the committed snapshot.
