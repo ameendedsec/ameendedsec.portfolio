@@ -1,6 +1,7 @@
 MIT License
 
 Copyright (c) 2026 Pavan Joshi
+Copyright (c) 2026 Rahil Ameen S (portfolio adaptations)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -19,3 +20,13 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Attribution
+
+Pavan Joshi created the original Neovim portfolio template that served as the
+foundation and inspiration for this site.
+https://github.com/pavanjoshi914/dev-portfolio-template
+
+Rahil Ameen S curated and adapted the template for his portfolio, including
+the personal content, intro video integration, interactive portrait, ASCII
+waves, circuit background, illustrated wheel cards, and custom color schemes.
