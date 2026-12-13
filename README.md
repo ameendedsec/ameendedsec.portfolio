@@ -1,6 +1,6 @@
 # Rahil Ameen S’s Neovim portfolio
 
-A video boot sequence opens into a Neovim-style editor with a profile, projects, education, GitHub activity, and eight color schemes. Based on Pavan Joshi’s MIT-licensed portfolio template. [Upstream template](https://github.com/pavanjoshi914/dev-portfolio-template) · [License](LICENSE)
+A video boot sequence opens into a Neovim-style editor with a profile, projects, education, GitHub activity, and eight color schemes. · [License](LICENSE)
 
 ## Run locally
 
