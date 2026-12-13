@@ -108,7 +108,7 @@ function rgbOf(value, fallback) {
   return (color.match(/\d+/g) || [232, 233, 229]).slice(0, 3).join(", ");
 }
 
-export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState, family = null, den = null, wormOn = true }) {
+export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState, family = null, den = null, wormOn = true, quietArea = () => null }) {
   const g = layer.getContext("2d");
   const colors = { ink: "232, 233, 229", accent: "255, 47, 179", bg: "12, 11, 13", line: "26, 25, 26", worm: "108, 112, 224" };
   let width = 0;
@@ -732,7 +732,18 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
     const blind = Boolean(worm?.inner());
     if (!blind && now - focus.at < FOCUS_MS) targets.push({ x: focus.x, y: focus.y });
     if (!blind && finePointer.matches && pointer.x >= 0 && now - pointer.at < POINTER_MS) targets.push({ x: pointer.x, y: pointer.y });
+    const quiet = targets.length ? quietArea() : null;
+    g.save();
+    if (quiet) {
+      g.beginPath();
+      g.rect(0, 0, width, height);
+      g.rect(quiet.left, quiet.top, quiet.right - quiet.left, quiet.bottom - quiet.top);
+      g.clip("evenodd");
+    }
     for (const aimed of targets) {
+      const inQuietArea = quiet && aimed.x >= quiet.left && aimed.x <= quiet.right
+        && aimed.y >= quiet.top && aimed.y <= quiet.bottom;
+      const trackingAlpha = alpha * (inQuietArea ? 0.18 : 1);
       const target = lost > 0.01 ? { x: aimed.x + t.lost[0] * 70 * lost, y: aimed.y + t.lost[1] * 45 * lost } : aimed;
       const dx = target.x - p.x;
       const dy = target.y - p.y;
@@ -741,7 +752,7 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
       g.lineCap = "round";
       g.setLineDash([3, 4]);
       g.lineDashOffset = reduced.matches ? 0 : -now / 45;
-      g.strokeStyle = `rgba(${colors.accent}, ${(0.35 * alpha).toFixed(3)})`;
+      g.strokeStyle = `rgba(${colors.accent}, ${(0.35 * trackingAlpha).toFixed(3)})`;
       g.lineWidth = 1;
       g.beginPath();
       g.moveTo(p.x, p.y);
@@ -750,9 +761,10 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
       g.setLineDash([]);
       g.lineCap = "butt";
       g.lineWidth = 0.75;
-      g.strokeStyle = `rgba(${colors.ink}, ${(0.45 * alpha).toFixed(3)})`;
+      g.strokeStyle = `rgba(${colors.ink}, ${(0.45 * trackingAlpha).toFixed(3)})`;
       g.strokeRect(Math.round(target.x - 11) + 0.5, Math.round(target.y - 7) + 0.5, 22, 14);
     }
+    g.restore();
   }
 
   function stepEye(box, now, dt) {

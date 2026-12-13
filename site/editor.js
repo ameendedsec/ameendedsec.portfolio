@@ -33,6 +33,15 @@ const barHost = $(".bar");
 const cmdNode = $(".bar .cmd");
 const bootReplay = $(".boot-replay");
 
+function whoamiBounds() {
+  if (buffer.dataset.kind !== "about" || editor.classList.contains("is-tree-open")) return null;
+  const portrait = buffer.querySelector(".portrait");
+  if (!portrait) return null;
+  const { left, top, bottom } = buffer.getBoundingClientRect();
+  const card = portrait.getBoundingClientRect();
+  return { left, top, right: card.right, bottom, portraitBottom: Math.min(card.bottom, bottom) };
+}
+
 const load = (url) =>
   fetch(url).then((response) => {
     if (!response.ok) throw new Error(`${url}: ${response.status}`);
@@ -863,8 +872,8 @@ den.addEventListener("click", () => {
     else localStorage.removeItem(WORM_KEY);
   } catch {}
 });
-watch = createWatch({ layer: $(".overlay"), deskHost: $(".desk"), eyeHost: $(".eye-host"), buffer, status: barHost, onState: (state) => bar.setState(state), family, den, wormOn });
-if (!bootReplay.hidden) circuit = createCircuitBackground($(".circuit-background"), barHost);
+watch = createWatch({ layer: $(".overlay"), deskHost: $(".desk"), eyeHost: $(".eye-host"), buffer, status: barHost, onState: (state) => bar.setState(state), family, den, wormOn, quietArea: whoamiBounds });
+if (!bootReplay.hidden) circuit = createCircuitBackground($(".circuit-background"), barHost, whoamiBounds);
 let saved = null;
 try {
   saved = localStorage.getItem(THEME_KEY);

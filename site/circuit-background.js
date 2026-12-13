@@ -5,7 +5,7 @@ const clamp = (n, min, max) => Math.min(Math.max(n, min), max);
 const mix = (a, b, t) => a + (b - a) * t;
 const pixel = (value) => String(Math.round(value)).padStart(4, "0");
 
-export function createCircuitBackground(canvas, bounds) {
+export function createCircuitBackground(canvas, bounds, quietArea) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return { setLightMode() {} };
 
@@ -25,6 +25,7 @@ export function createCircuitBackground(canvas, bounds) {
   let dotFocus = null;
   let frame = 0;
   let previous = 0;
+  let trackingStrength = 1;
 
   function resize() {
     width = canvas.clientWidth;
@@ -68,7 +69,7 @@ export function createCircuitBackground(canvas, bounds) {
     }
   }
 
-  function drawDots(now, elapsed) {
+  function drawDots(now, elapsed, quiet) {
     const animate = !reduced.matches;
     if (dotTarget && now >= dotTarget.until) dotTarget = null;
     if (dotFocus) {
@@ -95,10 +96,14 @@ export function createCircuitBackground(canvas, bounds) {
         const falloff = Math.max(0, 1 - (dx * dx + dy * dy) / radiusSquared);
         lift = falloff * falloff * dotFocus.strength;
       }
+      const inQuietArea = quiet && dot.x >= quiet.left && dot.x <= quiet.right
+        && dot.y >= quiet.top && dot.y <= quiet.bottom;
+      const emphasis = inQuietArea ? 0.36 : 1;
+      lift *= emphasis;
       const size = dot.size + crest * 0.65 + lift * 1.55;
       const x = dot.x + cross * 0.9 + dx * lift * 0.052;
       const y = dot.y - wave * 1.85 + dy * lift * 0.052 - lift * 6.5;
-      ctx.globalAlpha = tone * (dot.opacity + crest * crest * 0.12 + lift * 0.31);
+      ctx.globalAlpha = tone * (dot.opacity + crest * crest * 0.12 + lift * 0.31) * emphasis;
       ctx.fillRect(x - size / 2, y - size / 2, size, size);
     }
     ctx.globalAlpha = 1;
@@ -169,7 +174,8 @@ export function createCircuitBackground(canvas, bounds) {
     ctx.fillStyle = lightMode ? PALETTE[0] : PALETTE[1];
     ctx.globalAlpha = lightMode ? 0.07 : 0.22;
     ctx.fillRect(0, 0, width, height);
-    drawDots(now, elapsed);
+    const quiet = quietArea();
+    drawDots(now, elapsed, quiet);
     ctx.strokeStyle = ctx.fillStyle = ink;
     ctx.lineWidth = 1;
     for (const anchor of anchors) {
@@ -180,11 +186,16 @@ export function createCircuitBackground(canvas, bounds) {
     if (!pointer || reduced.matches) return;
 
     const age = now - pointer.at;
-    const alpha = clamp((TRACK_MS - age) / 560, 0, 1);
-    if (alpha === 0) {
+    const ageFade = clamp((TRACK_MS - age) / 560, 0, 1);
+    if (ageFade === 0) {
       pointer = tracked = null;
       return;
     }
+    const inQuietArea = quiet && pointer.x >= quiet.left && pointer.x <= quiet.right
+      && pointer.y >= quiet.top && pointer.y <= quiet.bottom;
+    const strength = inQuietArea ? (pointer.y <= quiet.portraitBottom ? 0.05 : 0.2) : 1;
+    trackingStrength = mix(trackingStrength, strength, 1 - Math.exp(-elapsed / 85));
+    const alpha = ageFade * trackingStrength;
     const follow = 1 - Math.exp(-elapsed / 75);
     tracked ??= { x: snap(pointer.x), y: snap(pointer.y) };
     tracked.x = mix(tracked.x, snap(pointer.x), follow);
@@ -196,9 +207,17 @@ export function createCircuitBackground(canvas, bounds) {
     const wide = width >= 900;
     const onSide = tracked.x < gutter || tracked.x > width - gutter;
 
+    ctx.save();
+    if (quiet) {
+      ctx.beginPath();
+      ctx.rect(0, 0, width, height);
+      ctx.rect(quiet.left, quiet.top, quiet.right - quiet.left, quiet.bottom - quiet.top);
+      ctx.clip("evenodd");
+    }
     ray(tracked, nearest, alpha * (wide ? 0.30 : 0.17), now);
     if (wide && second) ray(tracked, second, alpha * 0.15, now);
     box(tracked.x + 0.5, tracked.y + 0.5, 20, 14, alpha * (onSide ? 0.78 : 0.32));
+    ctx.restore();
     readout(nearest, pointer, alpha * (wide ? 0.82 : 0.64));
     ctx.globalAlpha = 1;
   }
@@ -236,6 +255,7 @@ export function createCircuitBackground(canvas, bounds) {
     frame = 0;
     pointer = tracked = null;
     dotTarget = dotFocus = null;
+    trackingStrength = 1;
     previous = 0;
     if (!document.hidden) draw(performance.now());
     schedule();
