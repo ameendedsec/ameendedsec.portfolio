@@ -1,4 +1,5 @@
 import { prefersStill, onWidthResize, rng } from "./intros/shared/common.js";
+import { createAsciiWaves } from "./site/ascii-waves.js";
 
 const FONT_PX = 12;
 const CELL_W = 7.2;
@@ -100,6 +101,7 @@ const FINGERS = Object.fromEntries(
 const HAND_LINKS = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11], [11, 12], [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [17, 18], [18, 19], [19, 20], [0, 17]];
 
 const wallCanvas = document.querySelector(".wall");
+let asciiWaves = null;
 const tileCanvas = document.querySelector(".tile");
 const machineCanvas = document.querySelector(".machine");
 const zoneNodes = [".brand", ".switch", ".enter", ".note", ".theme-key"].map((selector) => document.querySelector(selector));
@@ -279,6 +281,7 @@ function useTheme(theme) {
   document.body.style.setProperty("--accent", `rgb(${visit.glow})`);
   document.body.style.setProperty("--line", `rgb(${visit.cursorline})`);
   document.body.style.setProperty("--insert", `rgb(${lift(theme.kinds.string || theme.accent, theme.light)})`);
+  asciiWaves?.setTheme(theme);
 }
 
 function tokenize(line, lang) {
@@ -704,8 +707,6 @@ function renderWall() {
   lastStep = 0;
   const context = wallCanvas.getContext("2d");
   context.setTransform(dpr, 0, 0, dpr, 0, 0);
-  context.fillStyle = BG;
-  context.fillRect(0, 0, width, height);
   context.font = `${FONT_PX}px "Plex Mono", monospace`;
   context.textBaseline = "alphabetic";
   unruly = measureUnruly(context);
@@ -937,8 +938,7 @@ function clipTo(context, c0, r0, c1, r1) {
   context.beginPath();
   context.rect(x0, y0, w, h);
   context.clip();
-  context.fillStyle = BG;
-  context.fillRect(x0, y0, w, h);
+  context.clearRect(x0, y0, w, h);
 }
 
 function repaint(c0, r0, c1, r1) {
@@ -4063,6 +4063,7 @@ function zoomInto() {
 async function leave(href) {
   if (leaving) return;
   leaving = true;
+  asciiWaves?.stop();
   if (prefersStill() || !wall) {
     window.location.href = href;
     return;
@@ -4233,6 +4234,7 @@ if (videoIntro?.open) {
   await new Promise((resolve) => videoIntro.addEventListener("close", resolve, { once: true }));
 }
 renderWall();
+asciiWaves = createAsciiWaves(document.querySelector(".ascii-waves"), visit.theme);
 bootView();
 navigator.keyboard
   ?.getLayoutMap?.()

@@ -7,6 +7,19 @@ body {
   --cell-h: 13px;
 }
 
+.ascii-waves {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transition: opacity 460ms ease;
+}
+
+.is-leaving .ascii-waves {
+  opacity: 0;
+}
+
 .wall {
   position: absolute;
   inset: 0;

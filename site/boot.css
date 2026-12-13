@@ -41,6 +41,10 @@
   background: transparent;
 }
 
+.boot-intro:focus {
+  outline: none;
+}
+
 .boot-intro video {
   display: block;
   width: 100%;
@@ -55,18 +59,37 @@
   bottom: max(20px, env(safe-area-inset-bottom));
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid #f0eee866;
-  background: #030303e6;
+  justify-content: center;
+  gap: 0;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid #f0eee880;
+  border-radius: 999px;
+  background: #030303ee;
   color: inherit;
   font: 400 12px/1 "Plex Mono", monospace;
   cursor: pointer;
+  white-space: nowrap;
+  transition: width 220ms cubic-bezier(.22, 1, .36, 1), gap 220ms ease, border-color 220ms ease;
 }
 
-.boot-skip:hover {
+.boot-skip span {
+  width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: width 220ms ease, opacity 160ms ease;
+}
+
+.boot-skip:is(:hover, :focus-visible, :active) {
+  width: 85px;
+  gap: 8px;
   border-color: currentColor;
+}
+
+.boot-skip:is(:hover, :focus-visible, :active) span {
+  width: 14px;
+  opacity: 1;
 }
 
 .boot-intro[data-revealing] {
@@ -126,6 +149,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .boot-skip,
+  .boot-skip span {
+    transition: none;
+  }
+
   .boot-intro[data-revealing],
   .boot-intro[data-revealing] video,
   .boot-intro[data-revealing]::after,

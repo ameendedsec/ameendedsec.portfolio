@@ -75,6 +75,7 @@
     if (event.target === intro && event.animationName === "boot-fade") closeIntro();
   });
   intro.showModal();
+  intro.focus({ preventScroll: true });
   video.muted = true;
   video.src = video.dataset.src;
   waitForPlayback();
