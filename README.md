@@ -17,7 +17,7 @@ Use **j/k** or the arrow keys to browse, **Enter** to open an item, and **:theme
 
 In **whoami**, move over the portrait or swipe across it to reveal the hood. Click, tap or press **Enter** on the portrait to switch the whole image. The lower-right control pauses and resumes the automatic reveal. Reduced motion starts on the photo with playback paused. The contribution chart is in **activity/**.
 
-The editor background draws a dot grid and tracks the pointer with boxes, rays, and viewport coordinates. Tap to show the effect on touch screens. With reduced motion enabled, the grid stays static.
+Waves move through the editor’s dot grid. Dots near the pointer grow and lift slightly, alongside tracking boxes, rays, and viewport coordinates. Tap to show the effect on touch screens. With reduced motion enabled, the grid stays static.
 
 ## Content and deployment
 
