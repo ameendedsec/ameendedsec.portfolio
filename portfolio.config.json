@@ -13,6 +13,12 @@
       "I’m Rahil Ameen S, a BCA cybersecurity student at REVA University in Bengaluru. When I use an app, I wonder what’s happening behind the screen. Where does a request go? What happens when the app gets something its developer didn’t expect?",
       "That curiosity got me into ethical hacking. I’m learning how Linux, networks, and web apps fit together. Capture the Flag challenges give me a place to follow clues, test my guesses, and figure out why something behaved the way it did.",
       "I like building things, too. At SAP Hackfest, our team Stardust built ChainShield AI 2.0, a prototype that flags risks in temperature-sensitive shipments. That project made me think about how to explain a warning so someone can act on it."
+    ],
+    "highlights": [
+      "BCA cybersecurity student at REVA University",
+      "Capture the Flag challenges",
+      "our team Stardust built ChainShield AI 2.0",
+      "SAP Hackfest"
     ]
   },
   "links": [
@@ -41,19 +47,41 @@
     {
       "name": "ChainShield AI 2.0",
       "tag": "SAP Hackfest · Supply chain risk intelligence",
-      "desc": "An offline-first decision-support prototype for temperature-sensitive pharmaceutical shipments.",
-      "long": "Team Stardust built ChainShield AI 2.0 for SAP Hackfest. Our offline demo follows three pharmaceutical shipments. A React interface presents risks identified by six deterministic modules coordinated through a Python API.",
+      "desc": "A human-in-the-loop decision support prototype for disrupted shipments of temperature-sensitive medicine.",
+      "long": "Team Stardust built ChainShield AI for SAP Hackfest Bengaluru 2026. It brings logistics, quality assurance, and inventory into one review so a recovery route can be judged against cold-chain evidence and hospital stock levels.",
       "stack": [
-        "React",
-        "TypeScript",
-        "Python",
+        "Next.js",
         "FastAPI",
-        "SQLite",
-        "JSON fixtures"
+        "PostgreSQL",
+        "SQLAlchemy",
+        "Alembic",
+        "SAP S/4HANA Cloud sandbox"
       ],
       "shots": [],
       "contribution": "I helped design and build the frontend, researched the workflow, and presented the prototype with Team Stardust.",
-      "outcome": "Team Stardust qualified for the SAP Hackfest grand finale through the REVA University regional selection."
+      "outcome": "Team Stardust qualified for the SAP Hackfest grand finale through the REVA University regional selection.",
+      "sections": [
+        {
+          "title": "The operational problem",
+          "text": "A delay can trigger a route change before quality teams check the lane or inventory teams see a hospital stockout coming. The interface brings route cost, transit time, lane certificates, product stability, and downstream stock into one decision."
+        },
+        {
+          "title": "From alert to review",
+          "text": "Six components divide the work across disruption sensing, quality evidence, routing, stock and shortage assessment, policy and audit, and human coordination. The workflow takes each disruption through parallel analysis, a policy gate, and explicit review by Logistics and QA, with Finance added for decisions above $25,000."
+        },
+        {
+          "title": "Evidence and guardrails",
+          "text": "Missing evidence stays UNKNOWN. Policy rules return PASS, FLAG, or BLOCK, and a blocked lane cannot be cleared by the AI. Prior cases can inform the reviewer. Each new decision needs its own evidence and audit record."
+        },
+        {
+          "title": "Three shipment decisions",
+          "text": "The synthetic demo holds an oncology biologic for missing quality evidence, flags an unverified insulin route, and proposes a buffer transfer for a vaccine shipment when the destination stock falls to a critical level."
+        },
+        {
+          "title": "Sandbox validation",
+          "text": "The team’s slide deck reports a successful read-only request to the SAP S/4HANA Cloud Freight Order API. The sandbox returned five freight orders, two marked execution-blocked. The prototype does not write to SAP or dispatch shipments. Its pharmaceutical triage examples use synthetic data."
+        }
+      ]
     },
     {
       "name": "Explore Karnataka",

@@ -5,9 +5,7 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const narrow = matchMedia("(max-width: 700px)");
 const fine = matchMedia("(pointer: fine)");
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const PACE = { key: [31, 43], enter: 48, line: 12, gap: 70 };
 const RUN = { every: 3800, hold: 8000 };
-const CAL = { key: [18, 18], day: 28, month: 350 };
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const PLAY = "M6 3 17 10 6 17Z";
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
@@ -45,7 +43,6 @@ function loadFilm(url, onProgress) {
   onProgress(film.progress);
   return { promise: film.promise, off: () => film.listeners.delete(onProgress) };
 }
-const between = (a, b) => a + Math.random() * (b - a);
 
 function make(tag, className, text) {
   const node = document.createElement(tag);
@@ -99,7 +96,7 @@ function fill(parent, segments) {
         link.rel = "noopener";
       }
       parent.append(link);
-    } else parent.append(make("span", className, text));
+    } else parent.append(make(className === "profile-highlight" ? "strong" : "span", className, text));
   }
 }
 
@@ -524,123 +521,185 @@ export function createTerminal(buffer, options) {
 
   document.addEventListener("visibilitychange", pace);
 
-  async function type(target, text, mine, pace = PACE.key) {
-    const line = target.closest(".ln, .t-code");
-    if (line && line.getBoundingClientRect().top >= buffer.getBoundingClientRect().bottom) {
-      if (mine !== token) return false;
-      target.textContent = text;
-      return true;
+  let printQueue = [];
+  let printing = 0;
+  let printReady = false;
+  let following = false;
+  let scrollGoal = 0;
+  let scrollFrame = 0;
+
+  function stopFollowing() {
+    following = false;
+    cancelAnimationFrame(scrollFrame);
+    scrollFrame = 0;
+  }
+  buffer.addEventListener("wheel", stopFollowing, { passive: true });
+  buffer.addEventListener("touchmove", stopFollowing, { passive: true });
+  buffer.addEventListener("keydown", (event) => {
+    if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", "j", "k", "d", "u", "g", "G"].includes(event.key)) {
+      stopFollowing();
     }
-    for (let n = 1; n <= text.length; n++) {
-      if (mine !== token) return false;
-      target.textContent = text.slice(0, n);
-      options.watch?.pressChar(text[n - 1]);
-      options.watch?.traceText(target);
-      await sleep(between(...pace));
-    }
-    return mine === token;
+  });
+
+  function keepVisible(node) {
+    if (!following || !node.isConnected) return;
+    const caret = Array.from(node.getClientRects()).at(-1);
+    if (!caret) return;
+    const bottom = buffer.getBoundingClientRect().bottom - 30;
+    const change = caret.bottom - bottom;
+    if (change <= 1) return;
+    scrollGoal = Math.min(buffer.scrollHeight - buffer.clientHeight, buffer.scrollTop + change);
+    if (!scrollFrame) scrollFrame = requestAnimationFrame(scrollTowardsCaret);
   }
 
-  async function calendar(cal, mine, instant) {
-    if (instant) {
-      cal.cells.forEach((cell) => cell.classList.add("is-on"));
-      if (cal.done) cal.live.replaceChildren(make("span", "t-done", cal.done));
-      else cal.args.replaceChildren(...monthParts(cal.steps.at(-1)).map(([text, cls]) => make("span", cls, text)));
-      return true;
-    }
-    let head = null;
-    for (const step of cal.steps) {
-      cal.args.replaceChildren();
-      cal.code.classList.add("is-typing");
-      let typed = true;
-      for (const [text, cls] of monthParts(step)) {
-        const part = make("span", cls);
-        cal.args.append(part);
-        typed = await type(part, text, mine, CAL.key);
-        if (!typed) break;
-      }
-      cal.code.classList.remove("is-typing");
-      if (!typed) return false;
-      for (let k = step.first; k <= step.last; k++) {
-        if (mine !== token) return false;
-        head?.classList.remove("is-head");
-        head = cal.cells[k];
-        head.classList.add("is-on", "is-head");
-        const rect = head.getBoundingClientRect();
-        if (rect.width) options.watch?.focus(rect.left + rect.width / 2, rect.top + rect.height / 2);
-        await sleep(CAL.day);
-      }
-      await sleep(CAL.month);
-    }
-    head?.classList.remove("is-head");
-    if (mine === token && cal.done) cal.live.replaceChildren(make("span", "t-done", cal.done));
-    return mine === token;
+  function scrollTowardsCaret() {
+    scrollFrame = 0;
+    if (!following) return;
+    const remaining = scrollGoal - buffer.scrollTop;
+    if (remaining < 1) return;
+    buffer.scrollTop += Math.max(1, remaining * .24);
+    if (scrollGoal - buffer.scrollTop > 1) scrollFrame = requestAnimationFrame(scrollTowardsCaret);
   }
 
-  async function play(spec, mine) {
-    const instant = spec.instant || reduced.matches;
-    if (!instant) onTyping?.(true);
+  async function print(node, mine, command) {
+    const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+    const parts = [];
+    while (walker.nextNode()) parts.push({ node: walker.currentNode, chars: Array.from(walker.currentNode.textContent) });
+    const length = parts.reduce((sum, part) => sum + part.chars.length, 0);
+    if (!length) {
+      node.classList.remove("is-print-queued");
+      return;
+    }
+
+    for (const part of parts) {
+      part.live = make("span", "");
+      part.rest = make("span", "print-rest", part.chars.join(""));
+      part.node.replaceWith(part.live, part.rest);
+    }
+    node.classList.remove("is-print-queued");
+    // Keep heading and prose wrapping stable by leaving the unwritten part in layout.
+    const step = Math.max(1, Math.ceil(length / (command ? 23 : 35)));
     try {
-      for (const block of spec.blocks) {
-        if (mine !== token) return;
-        buffer.append(row(prompt(spec.cwd, spec.branch), "t-prompt-row"));
-        const cmd = make("span", "t-cmd");
-        const line = row([["› ", "t-caret"]]);
-        line.firstChild.append(cmd);
-        buffer.append(line);
-        if (instant) {
-          cmd.textContent = block.cmd;
-          options.watch?.traceText(cmd);
-        } else {
-          await sleep(PACE.gap);
-          if (!(await type(cmd, block.cmd, mine))) return;
-          await sleep(PACE.enter);
-          if (mine !== token) return;
-          options.watch?.pressKey("Enter", false, true);
-        }
-        if (block.link) {
-          cmd.replaceChildren(block.cmd.slice(0, block.cmd.length - block.link.text.length));
-          fill(cmd, [[block.link.text, "", block.link.href]]);
-        }
-        for (const out of block.out || []) {
-          if (mine !== token) return;
-          const output = row(out.segments, out.className);
-          buffer.append(output);
-          if (instant) continue;
-          const wrote = output.textContent.trim() && options.watch?.traceText(output.firstChild);
-          if (wrote) {
-            output.animate([{ opacity: .45 }, { opacity: 1 }], { duration: 155, easing: "ease-out" });
+      for (let end = step; mine === token && !reduced.matches; end += step) {
+        let left = end;
+        let caret;
+        let key;
+        for (const part of parts) {
+          const count = Math.max(0, Math.min(left, part.chars.length));
+          if (part.count !== count) {
+            part.count = count;
+            part.live.textContent = part.chars.slice(0, count).join("");
+            part.rest.textContent = part.chars.slice(count).join("");
           }
-          await sleep(wrote ? 38 : PACE.line);
+          if (count) {
+            caret = part.live;
+            key = part.chars[count - 1];
+          }
+          left -= part.chars.length;
         }
-        if (block.mount && mine === token) {
-          const host = make("div", "t-mount");
-          buffer.append(host);
-          mounts.push(block.mount(host));
+        if (caret) {
+          keepVisible(caret);
+          options.watch?.traceText(caret);
+          if (key) options.watch?.pressChar(key);
         }
-        if (block.calendar && mine === token) {
-          const cal = buildCalendar(block.calendar);
-          buffer.append(cal.code, cal.block);
-          if (!(await calendar(cal, mine, instant))) return;
-        }
-        if (block.viewer && mine === token) {
-          buffer.append(viewer.figure);
-          showShot(0);
-          restart(false);
+        if (end >= length) break;
+        await sleep(command ? 24 : 19);
+      }
+    } finally {
+      for (const part of parts) {
+        part.live.replaceWith(part.node);
+        part.rest.remove();
+      }
+    }
+    if (mine === token && !reduced.matches) {
+      options.watch?.traceText(node);
+      if (command) options.watch?.pressKey("Enter", false, true);
+    }
+  }
+
+  async function printNext() {
+    if (!printReady || !printQueue.length || printing === token) return;
+    const mine = token;
+    printing = mine;
+    onTyping?.(true);
+    try {
+      await sleep(70);
+      while (mine === token && printQueue.length) {
+        const { node, command } = printQueue.shift();
+        if (node.isConnected && (following || command)) await print(node, mine, command);
+        else node.classList.remove("is-print-queued");
+      }
+    } finally {
+      if (mine === token) {
+        printing = 0;
+        onTyping?.(false);
+      }
+    }
+  }
+
+  function addPrint(node, command = false) {
+    if (reduced.matches || !node?.textContent.trim()) return;
+    node.classList.add("is-print-queued");
+    printQueue.push({ node, command });
+  }
+
+  function showOutput(spec, mine) {
+    let projected = 0;
+    spec.blocks.forEach((block, i) => {
+      buffer.append(row(prompt(spec.cwd, spec.branch), "t-prompt-row"));
+      const cmd = make("span", "t-cmd", block.cmd);
+      const line = row([["› ", "t-caret"]]);
+      line.firstChild.append(cmd);
+      buffer.append(line);
+      if (block.link) {
+        cmd.replaceChildren(block.cmd.slice(0, block.cmd.length - block.link.text.length));
+        fill(cmd, [[block.link.text, "", block.link.href]]);
+      } else if (i === 0) addPrint(cmd, true);
+      for (const out of block.out || []) {
+        const output = row(out.segments, out.className);
+        buffer.append(output);
+        const notable = output.matches(".reading-row, .t-bio, .profile-event, .skill-group") || output.querySelector(".md-h");
+        if (notable && projected < 5 && !output.querySelector("a, button")) {
+          addPrint(output.firstChild);
+          projected++;
         }
       }
-      if (mine !== token) return;
-      const idle = row(prompt(spec.cwd, spec.branch), "t-prompt-row");
-      const cursor = row([["› ", "t-caret"], ["", "t-cursor"]], "t-idle");
-      buffer.append(idle, cursor);
-    } finally {
-      if (mine === token) onTyping?.(false);
-    }
+      if (block.mount) {
+        const host = make("div", "t-mount");
+        buffer.append(host);
+        mounts.push(block.mount(host, () => {
+          if (mine !== token || !block.printIntro) return;
+          const copy = host.querySelectorAll(
+            ":scope > .file-heading, :scope > .file-lede, .lab-card > strong, " +
+            ".evidence-section > h3, .case-note > h3"
+          );
+          for (const node of Array.from(copy).slice(0, 5)) addPrint(node);
+          printNext();
+        }));
+      }
+      if (block.calendar) {
+        const cal = buildCalendar(block.calendar);
+        buffer.append(cal.code, cal.block);
+        cal.cells.forEach((cell) => cell.classList.add("is-on"));
+        if (cal.done) cal.live.replaceChildren(make("span", "t-done", cal.done));
+        else cal.args.replaceChildren(...monthParts(cal.steps.at(-1)).map(([text, cls]) => make("span", cls, text)));
+      }
+      if (block.viewer && viewer) {
+        buffer.append(viewer.figure);
+        showShot(0);
+        restart(false);
+      }
+    });
+    buffer.append(row(prompt(spec.cwd, spec.branch), "t-prompt-row"), row([["› ", "t-caret"], ["", "t-cursor"]], "t-idle"));
   }
 
   return {
-    show(spec) {
+    show(spec, defer = false) {
       const mine = ++token;
+      stopFollowing();
+      following = !reduced.matches;
+      printQueue = [];
+      printReady = false;
       stopViewer();
       unmount();
       hero?.destroy();
@@ -653,8 +712,14 @@ export function createTerminal(buffer, options) {
         hero = spec.hero(host);
       }
       for (const out of spec.head || []) buffer.append(row(out.segments, out.className));
-      play(spec, mine);
+      showOutput(spec, mine);
+      printReady = !defer;
+      printNext();
       return hero;
+    },
+    startPrinting() {
+      printReady = true;
+      printNext();
     },
     zoom() {
       return viewer?.visible ? zoom(viewer) : false;
@@ -670,6 +735,9 @@ export function createTerminal(buffer, options) {
     },
     destroy() {
       token++;
+      stopFollowing();
+      printQueue = [];
+      printReady = false;
       onTyping?.(false);
       stopViewer();
       unmount();

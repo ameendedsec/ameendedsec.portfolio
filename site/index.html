@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rahil Ameen S | AMEEN_OS Cybersecurity Portfolio</title>
+<title>Rahil Ameen S | Cybersecurity Portfolio</title>
 <meta name="description" content="Explore Rahil’s cybersecurity projects, Team Stardust’s ChainShield AI prototype, and his work as a BCA student in Bengaluru.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Rahil Ameen S | Cybersecurity Portfolio">
@@ -19,6 +19,7 @@
 <link rel="preload" href="../assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../intros/shared/frame.css">
 <link rel="preload" href="assets/rahil.webp" as="image">
+<link rel="preload" href="assets/hoodie.webp" as="image">
 <link rel="stylesheet" href="editor.css">
 <link rel="stylesheet" href="boot.css">
 <link rel="stylesheet" href="lab.css">
@@ -27,11 +28,17 @@
 <script id="editor-data" type="application/json"><!-- EDITOR DATA --></script>
 </head>
 <body>
-<div class="editor-pending" role="status"><span class="sr-only">Opening the Neovim editor</span></div>
+<div class="editor-pending" role="status">
+  <span class="sr-only">Opening the Neovim editor</span>
+  <picture aria-hidden="true">
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/editor-loading-still.png">
+    <img src="assets/editor-loading.gif" alt="" width="400" height="400">
+  </picture>
+</div>
 <canvas class="circuit-background" aria-hidden="true"></canvas>
 <main class="stage">
   <header class="frame-top">
-    <a class="brand" href="#about" data-tip="back to whoami"><svg viewBox="0 0 88 80" aria-hidden="true"><path d="M8 16L36 40L8 64L18 74L54 40L18 6Z"/><path d="M52 62H84V74H52Z"/></svg><span>ameendedsec</span><b class="os-mark">AMEEN_OS</b></a>
+    <a class="brand" href="#about" data-tip="back to whoami"><svg viewBox="0 0 88 80" aria-hidden="true"><path d="M8 16L36 40L8 64L18 74L54 40L18 6Z"/><path d="M52 62H84V74H52Z"/></svg><span>ameendedsec</span></a>
     <nav class="switch" aria-label="Portfolio controls">
       <a class="lab-shortcut" href="#lab" aria-label="lab"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 2h6M8 2v6L3 16q-1 2 1 2h12q2 0 1-2l-5-8V2M6 12h8"/></svg>lab</a>
       <a class="quicklook" href="./recruiter/">Professional Mode<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg></a>

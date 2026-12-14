@@ -35,9 +35,6 @@
       wall.hash = location.hash;
       location.assign(wall);
     });
-    window.addEventListener("pageshow", (event) => {
-      if (event.persisted) startIntro();
-    });
     return;
   }
 

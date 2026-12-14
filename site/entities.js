@@ -19,6 +19,7 @@ export function mountEntities(host, system, help) {
     const keys = create("p", "Use j/k or ↑/↓ to preview files and Enter to open. Tab reaches links and controls. Back and Forward revisit opened files.");
     host.append(commands, keys);
   }
+  if (!help) host.append(create("p", "Use the three built-in assistants for lab hints, case evidence, and a guided walkthrough.", "file-lede"));
   for (const [name, role, description, url, label] of entityInfo) {
     const section = create("section", "", "case-note");
     const link = create("a", label, "inspection-link");

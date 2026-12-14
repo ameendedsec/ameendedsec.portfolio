@@ -106,6 +106,7 @@ const WORM_KEY = "ameendedsec.worm";
 let currentTheme = DEFAULT_THEME;
 let openEntry = null;
 let booted = false;
+let editorVisible = false;
 let cleanup = null;
 let typingToken = 0;
 let clearTimer = 0;
@@ -374,6 +375,24 @@ function calendarBlock() {
   return { cmd: `node calendar.mjs ${snapshot.contributions.from.slice(0, 4)}`, calendar: { days, months: months && months.from === snapshot.contributions.from && months.to === snapshot.contributions.to ? months.months : [], done: `// done · ${new Set(days.map((day) => day.date.slice(0, 7))).size} months · ${fmt(snapshot.contributions.total)} contributions` } };
 }
 
+function highlightProfile(line) {
+  const segments = [];
+  let remaining = line;
+  const phrases = content.about.highlights || [];
+  while (remaining) {
+    const match = phrases.map((phrase) => ({ phrase, at: remaining.indexOf(phrase) }))
+      .filter(({ at }) => at >= 0).sort((a, b) => a.at - b.at)[0];
+    if (!match) {
+      segments.push(remaining);
+      break;
+    }
+    if (match.at > 0) segments.push(remaining.slice(0, match.at));
+    segments.push([match.phrase, "profile-highlight"]);
+    remaining = remaining.slice(match.at + match.phrase.length);
+  }
+  return segments;
+}
+
 function aboutSpec() {
   return {
     cwd: "~",
@@ -383,7 +402,7 @@ function aboutSpec() {
       {
         cmd: "whoami",
         out: [
-          ...about.bio.map((line) => ({ segments: [line], className: "t-bio" })),
+          ...about.bio.map((line) => ({ segments: highlightProfile(line), className: "t-bio" })),
         ],
       },
       ...(snapshot ? [{
@@ -442,7 +461,7 @@ function stackSpec() {
       { cmd: "stack --languages", out: lang },
       {
         cmd: "stack --tools",
-        out: [tools(stack.tools), { segments: ["numbers: repos with evidence (files, topics, names)"], className: "t-dim" }],
+        out: [tools(stack.tools), { segments: ["counts show how many listed projects use each tool"], className: "t-dim" }],
       },
       ...(stack.ai?.length ? [{ cmd: "stack --ai-tools", out: [tools(stack.ai), { segments: ["listed by the owner"], className: "t-dim" }] }] : []),
       { cmd: "stack --site", out: stack.site.map((tool) => ({ className: "t-site", segments: [{ icon: tool.icon, letter: tool.name }, [tool.name], [tool.via, "t-dim"]] })) },
@@ -483,7 +502,7 @@ const WHEN_W = 24;
 function workSpec() {
   const list = content.work || [];
   const out = list.flatMap((item) => [
-    { segments: [[item.when.padEnd(WHEN_W), "t-dim work-date"], item.url ? [item.title, "", item.url] : [item.title, "t-key"], ...(item.org ? [["  @ " + item.org, "t-dim"]] : []), ...(item.where ? [["  · " + item.where, "t-dim"]] : [])] },
+    { segments: [[item.when.padEnd(WHEN_W), "t-dim work-date"], item.url ? [item.title, "profile-highlight", item.url] : [item.title, "profile-highlight"], ...(item.org ? [["  @ " + item.org, "t-dim"]] : []), ...(item.where ? [["  · " + item.where, "t-dim"]] : [])], className: "profile-event" },
     { segments: [[" ".repeat(WHEN_W), "work-indent"], [item.desc || ""]], className: "work-description" },
   ]);
   return {
@@ -499,7 +518,7 @@ function workSpec() {
 function activitySpec() {
   const list = content.activity || [];
   const out = list.flatMap((item) => [
-    { segments: [[item.name, "t-key"], ["  · " + item.place, "t-dim"]] },
+    { segments: [[item.name, "profile-highlight"], ["  · " + item.place, "t-dim"]], className: "profile-event" },
     { segments: [["  "], [item.desc]], className: "t-hang" },
   ]);
   return {
@@ -528,10 +547,11 @@ function activitySpec() {
 function profileSpec(entry) {
   const out = entry.data.flatMap((item, index) => {
     const meta = [item.org, item.date].filter(Boolean);
+    const titleStyle = entry.id === "achievements" ? "profile-highlight" : "";
     return [
       ...(item.group && item.group !== entry.data[index - 1]?.group
         ? [{ segments: [[item.group, "md-h"]], className: "skill-group" }] : []),
-      { segments: [item.url ? [item.title, "", item.url] : item.title] },
+      { segments: [[item.title, titleStyle, item.url]] },
       ...(meta.length ? [{ segments: [["  " + meta.join(" · "), "t-dim"]] }] : []),
       ...(item.detail ? [{ segments: [item.detail] }] : []),
       ...(meta.length || item.detail ? [{ segments: [] }] : []),
@@ -607,15 +627,18 @@ function moreSpec() {
 }
 
 function systemSpec(entry) {
-  let mount;
-  if (entry.id === "evidence") mount = (host) => mountEvidence(host, evidence);
-  else if (entry.id === "entities" || entry.id === "help") mount = (host) => mountEntities(host, system, entry.id === "help");
-  else if (entry.id === "why-security") mount = (host) => mountNote(host, about.bio);
-  else mount = (host) => {
+  function mount(host, ready) {
+    if (entry.id === "evidence" || ["entities", "help", "why-security"].includes(entry.id)) {
+      const cleanup = entry.id === "evidence" ? mountEvidence(host, evidence)
+        : entry.id === "why-security" ? mountNote(host, about.bio)
+        : mountEntities(host, system, entry.id === "help");
+      ready();
+      return cleanup;
+    }
     let disposed = false;
     let cleanup;
     import("./lab.js").then(({ mountLab }) => {
-      if (!disposed) cleanup = mountLab(host, entry.caseId, system);
+      if (!disposed) cleanup = mountLab(host, entry.caseId, system, ready);
     }).catch(() => {
       if (!disposed) host.textContent = "Lab unavailable. Reopen lab/ to retry.";
     });
@@ -623,8 +646,8 @@ function systemSpec(entry) {
       disposed = true;
       cleanup?.();
     };
-  };
-  return { cwd: "~/AMEEN_OS", branch: null, instant: true, blocks: [{ cmd: `open ${entry.label}`, mount }] };
+  }
+  return { cwd: "~/portfolio", branch: null, blocks: [{ cmd: `open ${entry.label}`, mount, printIntro: true }] };
 }
 
 function barView(entry) {
@@ -649,6 +672,7 @@ function barView(entry) {
   return snapshot ? [["REPOS", fmt(snapshot.stars.repositoryCount)], ["STARS", fmt(snapshot.stars.total)], ["FOLLOWERS", fmt(snapshot.followers)]] : [];
 }
 
+const showFile = (spec) => terminal.show(spec, !editorVisible);
 let fileTransition;
 function open(entry) {
   if (entry === openEntry) return;
@@ -672,20 +696,20 @@ function open(entry) {
   system.mode(entry.id === "lab" || entry.caseId ? "lab" : "editor");
   bar.setView(barView(entry));
   if (entry.kind === "system") {
-    winbar.textContent = "fish — ~/AMEEN_OS/" + entry.label;
+    winbar.textContent = "fish — ~/portfolio/" + entry.label;
     tabFile.textContent = "/" + entry.label;
-    terminal.show(systemSpec(entry));
+    showFile(systemSpec(entry));
     cleanup = () => terminal.destroy();
   } else if (entry.kind === "project") {
     const project = entry.data;
     winbar.textContent = `fish — ~/Projects/${project.repo}`;
     tabFile.textContent = `/${project.repo}`;
-    terminal.show(projectSpec(project));
+    showFile(projectSpec(project));
     cleanup = () => terminal.destroy();
   } else if (entry.kind === "about") {
     winbar.textContent = `fish — ~ · ${about.name}`;
     tabFile.textContent = "/whoami";
-    hero = terminal.show(aboutSpec());
+    hero = showFile(aboutSpec());
     cleanup = () => {
       terminal.destroy();
       hero = null;
@@ -693,39 +717,39 @@ function open(entry) {
   } else if (entry.kind === "contact") {
     winbar.textContent = "fish — ~ · contact.md";
     tabFile.textContent = "/contact.md";
-    terminal.show(contactSpec());
+    showFile(contactSpec());
     cleanup = () => terminal.destroy();
   } else if (entry.kind === "stack") {
     winbar.textContent = `fish — ~ · stack`;
     tabFile.textContent = "/stack/";
-    terminal.show(stackSpec());
+    showFile(stackSpec());
     cleanup = () => terminal.destroy();
   } else if (entry.kind === "work") {
     const orgs = (content.work || []).map((w) => w.org).filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).slice(0, 4);
     winbar.textContent = orgs.length ? `work/ — ${orgs.join(" · ")}` : "work/";
     tabFile.textContent = "/work/";
-    terminal.show(workSpec());
+    showFile(workSpec());
     cleanup = () => terminal.destroy();
   } else if (entry.kind === "activity") {
     winbar.textContent = "activity/";
     tabFile.textContent = "/activity/";
-    hero = terminal.show(activitySpec());
+    hero = showFile(activitySpec());
     cleanup = () => terminal.destroy();
   } else if (entry.kind === "profile") {
     winbar.textContent = `fish — ~/profile · ${entry.title}`;
     tabFile.textContent = `/${entry.label}`;
-    terminal.show(profileSpec(entry));
+    showFile(profileSpec(entry));
     cleanup = () => terminal.destroy();
   } else if (entry.kind === "more") {
     winbar.textContent = `more/ — ${childrenOf("more").length} projects`;
     tabFile.textContent = "/more/";
-    terminal.show(moreSpec());
+    showFile(moreSpec());
     cleanup = () => terminal.destroy();
   } else if (entry.kind === "themes") {
     const included = themes.filter((theme) => theme.included).length;
     winbar.textContent = `themes/ — ${themes.length} themes · ${included} built-in`;
     tabFile.textContent = "/themes/";
-    terminal.show(themesSpec());
+    showFile(themesSpec());
     cleanup = () => terminal.destroy();
   }
 }
@@ -1046,8 +1070,19 @@ if (!openEntry) {
   open(item.entry);
 }
 
-document.documentElement.classList.remove("editor-loading");
-document.documentElement.classList.add("editor-ready");
+async function revealEditor() {
+  const prepared = hero?.prepared;
+  if (prepared) {
+    let limit;
+    await Promise.race([prepared, new Promise((resolve) => { limit = setTimeout(resolve, 1550); })]);
+    clearTimeout(limit);
+  }
+  editorVisible = true;
+  document.documentElement.classList.remove("editor-loading");
+  document.documentElement.classList.add("editor-ready");
+  terminal.startPrinting();
+}
+revealEditor();
 
 window.addEventListener("hashchange", () => {
   const entry = entryFromHash();

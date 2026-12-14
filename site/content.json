@@ -1,6 +1,6 @@
 {
  "owner": "ameendedsec",
- "fetchedAt": "2026-12-11T18:02:50.422Z",
+ "fetchedAt": "2026-12-14T18:13:25.542Z",
  "about": {
   "repo": "ameendedsec",
   "lines": [
@@ -14,18 +14,46 @@
    "",
    "[GitHub](https://github.com/ameendedsec)",
    "[LinkedIn](https://www.linkedin.com/in/rahil-ameen-s78664)"
+  ],
+  "highlights": [
+   "BCA cybersecurity student at REVA University",
+   "Capture the Flag challenges",
+   "our team Stardust built ChainShield AI 2.0",
+   "SAP Hackfest"
   ]
  },
  "projects": [
   {
    "repo": "chainshield-ai-2.0",
    "name": "ChainShield AI 2.0",
-   "detail": "Team Stardust built ChainShield AI 2.0 for SAP Hackfest. Our offline demo follows three pharmaceutical shipments. A React interface presents risks identified by six deterministic modules coordinated through a Python API.",
+   "detail": "Team Stardust built ChainShield AI for SAP Hackfest Bengaluru 2026. It brings logistics, quality assurance, and inventory into one review so a recovery route can be judged against cold-chain evidence and hospital stock levels.",
+   "sections": [
+    {
+     "title": "The operational problem",
+     "text": "A delay can trigger a route change before quality teams check the lane or inventory teams see a hospital stockout coming. The interface brings route cost, transit time, lane certificates, product stability, and downstream stock into one decision."
+    },
+    {
+     "title": "From alert to review",
+     "text": "Six components divide the work across disruption sensing, quality evidence, routing, stock and shortage assessment, policy and audit, and human coordination. The workflow takes each disruption through parallel analysis, a policy gate, and explicit review by Logistics and QA, with Finance added for decisions above $25,000."
+    },
+    {
+     "title": "Evidence and guardrails",
+     "text": "Missing evidence stays UNKNOWN. Policy rules return PASS, FLAG, or BLOCK, and a blocked lane cannot be cleared by the AI. Prior cases can inform the reviewer. Each new decision needs its own evidence and audit record."
+    },
+    {
+     "title": "Three shipment decisions",
+     "text": "The synthetic demo holds an oncology biologic for missing quality evidence, flags an unverified insulin route, and proposes a buffer transfer for a vaccine shipment when the destination stock falls to a critical level."
+    },
+    {
+     "title": "Sandbox validation",
+     "text": "The team’s slide deck reports a successful read-only request to the SAP S/4HANA Cloud Freight Order API. The sandbox returned five freight orders, two marked execution-blocked. The prototype does not write to SAP or dispatch shipments. Its pharmaceutical triage examples use synthetic data."
+    }
+   ],
    "url": null,
-   "description": "An offline-first decision-support prototype for temperature-sensitive pharmaceutical shipments.",
+   "description": "A human-in-the-loop decision support prototype for disrupted shipments of temperature-sensitive medicine.",
    "tag": "SAP Hackfest · Supply chain risk intelligence",
    "stars": null,
-   "language": "React",
+   "language": "Next.js",
    "pushed": null,
    "forks": null,
    "watchers": null,
@@ -35,32 +63,35 @@
    "branch": "main",
    "commits": null,
    "files": null,
+   "contribution": "I helped design and build the frontend, researched the workflow, and presented the prototype with Team Stardust.",
+   "outcome": "Team Stardust qualified for the SAP Hackfest grand finale through the REVA University regional selection.",
    "counts": {},
    "github": null,
    "stack": [
-    "React",
-    "TypeScript",
-    "Python",
+    "Next.js",
     "FastAPI",
-    "SQLite",
-    "JSON fixtures"
+    "PostgreSQL",
+    "SQLAlchemy",
+    "Alembic",
+    "SAP S/4HANA Cloud sandbox"
    ],
    "images": [],
    "lines": [
     "# ChainShield AI 2.0",
     "",
-    "### An offline-first decision-support prototype for temperature-sensitive pharmaceutical shipments.",
     "",
-    "Team Stardust built ChainShield AI 2.0 for SAP Hackfest. Our offline demo follows three pharmaceutical shipments. A React interface presents risks identified by six deterministic modules coordinated through a Python API.",
+    "### A human-in-the-loop decision support prototype for disrupted shipments of temperature-sensitive medicine.",
     "",
+    "Team Stardust built ChainShield AI for SAP Hackfest Bengaluru 2026. It",
+    "brings logistics, quality assurance, and inventory into one review so a",
+    "recovery route can be judged against cold-chain evidence and hospital stock",
+    "levels.",
     "I helped design and build the frontend, researched the workflow, and presented the prototype with Team Stardust.",
-    "",
     "Team Stardust qualified for the SAP Hackfest grand finale through the REVA University regional selection.",
     "",
-    "Built with React · TypeScript · Python · FastAPI · SQLite · JSON fixtures"
-   ],
-   "contribution": "I helped design and build the frontend, researched the workflow, and presented the prototype with Team Stardust.",
-   "outcome": "Team Stardust qualified for the SAP Hackfest grand finale through the REVA University regional selection."
+    "Built with Next.js · FastAPI · PostgreSQL · SQLAlchemy · Alembic · SAP S/4HANA Cloud sandbox",
+    ""
+   ]
   },
   {
    "repo": "explore-karnataka",
@@ -69,17 +100,18 @@
    "url": "https://github.com/ameendedsec/explorekarnataka",
    "description": "A travel guide to Karnataka’s destinations, heritage, landscapes, and food.",
    "tag": "Web experience · Regional travel guide",
-   "stars": 0,
+   "stars": null,
    "language": "HTML",
-   "pushed": "2026-11-06",
-   "forks": 0,
-   "watchers": 0,
-   "issues": 0,
+   "pushed": null,
+   "forks": null,
+   "watchers": null,
+   "issues": null,
    "license": null,
-   "created": "2026-11-06",
+   "created": null,
    "branch": "main",
-   "commits": 2,
-   "files": 4,
+   "commits": null,
+   "files": null,
+   "liveUrl": "https://ameendedsec.github.io/explorekarnataka/",
    "counts": {},
    "github": "https://github.com/ameendedsec/explorekarnataka",
    "stack": [
@@ -113,6 +145,7 @@
    "lines": [
     "# Explore Karnataka",
     "",
+    "\u0001IMG0\u0001",
     "",
     "### A travel guide to Karnataka’s destinations, heritage, landscapes, and food.",
     "",
@@ -121,10 +154,13 @@
     "",
     "Built with HTML · CSS · JavaScript",
     "",
-    "[Visit](https://github.com/ameendedsec/explorekarnataka)",
-    "[Live site](https://ameendedsec.github.io/explorekarnataka/)"
-   ],
-   "liveUrl": "https://ameendedsec.github.io/explorekarnataka/"
+    "\u0001IMG1\u0001",
+    "",
+    "\u0001IMG2\u0001",
+    "",
+    "[Live site](https://ameendedsec.github.io/explorekarnataka/)",
+    "[Visit](https://github.com/ameendedsec/explorekarnataka)"
+   ]
   }
  ],
  "palettes": [

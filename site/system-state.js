@@ -1,4 +1,5 @@
-const progressKey = "ameen-os:lab-progress";
+const progressKey = "ameendedsec.lab-progress";
+const legacyProgressKey = "ameen-os:lab-progress";
 const cases = ["route-trace", "web-response", "chainshield-demo"];
 
 export function createSystemState() {
@@ -6,7 +7,7 @@ export function createSystemState() {
   const events = new EventTarget();
   let completed = [];
   try {
-    const stored = JSON.parse(localStorage.getItem(progressKey));
+    const stored = JSON.parse(localStorage.getItem(progressKey) ?? localStorage.getItem(legacyProgressKey));
     if (Array.isArray(stored)) completed = cases.filter((id) => stored.includes(id));
   } catch {}
   let state = {

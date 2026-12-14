@@ -74,7 +74,8 @@ export function mountCaseFile(host, project, system) {
   host.className += " system-view case-file";
   host.append(element("h2", "file-heading", "Case notes"));
   for (const [label, text] of [
-    ["Mission", project.detail],
+    ["Overview", project.detail],
+    ...(project.sections || []).map(({ title, text }) => [title, text]),
     ["My contribution", project.contribution],
     ["Outcome", project.outcome],
     ["Stack", project.stack.join(" · ")],
@@ -96,7 +97,7 @@ export function mountCaseFile(host, project, system) {
   button.setAttribute("aria-expanded", "false");
   region.append(element("h3", "file-label", "Evidence register"));
   if (project.github) region.append(anchor("Project repository", project.github));
-  else region.append(element("p", "", "The shipment example uses illustrative data. The hackfest result is listed in the portfolio."));
+  else region.append(element("p", "", "The SAP Hackfest presentation documents the prototype and its sandbox test. The interactive shipment example uses illustrative data."));
   if (project.images.length) {
     const list = element("ul", "artifact-list");
     for (const image of project.images) {

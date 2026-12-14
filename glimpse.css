@@ -333,18 +333,6 @@ body {
   }
 }
 
-.brand .os-mark {
-  color: var(--accent, #bba478);
-  font-weight: 400;
-  font-size: 10px;
-  letter-spacing: .05em;
-}
-.brand .os-mark::before { content: "/ "; color: var(--dim); }
-@media (max-width: 700px) {
-  .brand .os-mark { position: absolute; left: 21px; top: 15px; }
-  .brand .os-mark::before { content: none; }
-}
-
 .dive {
   position: absolute;
   inset: 0;

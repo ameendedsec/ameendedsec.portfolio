@@ -47,6 +47,7 @@ export function professionalProfile(config, content) {
           <h3>${esc(project.name)}</h3>
           <p>${esc(project.description)}</p>
           <p>${esc(project.contribution || project.detail)}</p>
+          ${project.sections?.length ? `<p>${esc(project.sections.find((section) => section.title === "Sandbox validation")?.text)}</p>` : ""}
           ${project.outcome ? `<p class="outcome">${esc(project.outcome)}</p>` : ""}
           <ul class="stack" aria-label="Technologies">${project.stack.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>
           <div class="case-links">${link(project.liveUrl ? "Live site" : "Open case file", project.liveUrl || `../?from-wall=1#${project.repo}`, "solid")}

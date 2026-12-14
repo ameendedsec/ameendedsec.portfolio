@@ -58,6 +58,13 @@ function versionAsset(file, asset) {
 }
 versionAsset("site/portrait.js", "assets/rahil.webp");
 versionAsset("site/index.html", "assets/rahil.webp");
+versionAsset("site/portrait.js", "assets/hoodie.webp");
+versionAsset("site/index.html", "assets/hoodie.webp");
+versionAsset("site/index.html", "assets/editor-loading.gif");
+versionAsset("site/index.html", "assets/editor-loading-still.png");
+for (const asset of ["rahil.webp", "hoodie.webp", "editor-loading.gif"]) {
+  versionAsset("code-wall.html", "./site/assets/" + asset);
+}
 versionAsset("site/watch.js", "./worm.js");
 versionAsset("glimpse.js", "./site/ascii-waves.js");
 versionAsset("glimpse.js", "./intros/shared/common.js");

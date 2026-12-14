@@ -58,7 +58,7 @@ function syncIdentity() {
   // Neovim code wall
   let idx = read("code-wall.html");
   idx = idx
-    .replace(/<title>[^<]*<\/title>/, `<title>${esc(ID.name)} | AMEEN_OS Cybersecurity Portfolio</title>`)
+    .replace(/<title>[^<]*<\/title>/, `<title>${esc(ID.name)} | Cybersecurity Portfolio</title>`)
     .replace(/(<a class="brand"[^>]*>.*?<span>)[^<]*(<\/span><\/a>)/s, `$1${domain}$2`)
     .replace(/<a href="https:\/\/github\.com\/[^"]*" rel="me">github<\/a>/, `<a href="${ghUrl}" rel="me">github</a>`)
     .replace(/<h1 class="sr-only">[^<]*<\/h1>/, `<h1 class="sr-only">${domain} — ${tagline}</h1>`)
@@ -68,7 +68,7 @@ function syncIdentity() {
   // site/index.html
   let sIdx = read("site/index.html");
   sIdx = sIdx
-    .replace(/<title>[^<]*<\/title>/, `<title>${esc(ID.name)} | AMEEN_OS Cybersecurity Portfolio</title>`)
+    .replace(/<title>[^<]*<\/title>/, `<title>${esc(ID.name)} | Cybersecurity Portfolio</title>`)
     .replace(/(<a class="brand"[^>]*>.*?<span>)[^<]*(<\/span><\/a>)/s, `$1${domain}$2`)
     .replace(/<a href="https:\/\/github\.com\/[^"]*" rel="me">github<\/a>/, `<a href="${ghUrl}" rel="me">github</a>`)
     .replace(/<h1 class="sr-only">[^<]*<\/h1>/, `<h1 class="sr-only">${domain} — projects, education, activity and themes.</h1>`)
@@ -228,6 +228,7 @@ const projects = CONFIG.projects.map((p) => {
     repo: id,
     name: p.name,
     detail: p.long || null,
+    ...(p.sections?.length ? { sections: p.sections } : {}),
     url: p.url || null,
     description: p.desc,
     tag: p.tag || null,
@@ -270,6 +271,12 @@ async function icon(name) {
   return out;
 }
 
+const projectToolCounts = new Map();
+for (const project of CONFIG.projects) {
+  for (const name of new Set(project.stack)) projectToolCounts.set(name, (projectToolCounts.get(name) || 0) + 1);
+}
+const projectTools = [...projectToolCounts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 18);
+
 if (FETCH_GH) {
   const owned = gh("--paginate", `users/${OWNER}/repos?per_page=100&type=owner`).filter((r) => !r.private && !r.fork);
   const langBytes = new Map();
@@ -287,10 +294,8 @@ if (FETCH_GH) {
   for (const l of [...langBytes.values()].sort((a, b) => b.bytes - a.bytes).slice(0, 12)) {
     languages.push({ ...l, share: l.bytes / totalBytes, icon: await icon(l.name) });
   }
-  const toolCount = new Map();
-  for (const p of CONFIG.projects) for (const s of p.stack || []) toolCount.set(s, (toolCount.get(s) || 0) + 1);
   const tools = [];
-  for (const [name, repos] of [...toolCount].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 18)) {
+  for (const [name, repos] of projectTools) {
     tools.push({ name, repos, via: ["projects"], icon: await icon(name) });
   }
   const site = [];
@@ -341,7 +346,11 @@ if (FETCH_GH) {
     write("wall.txt", files.flatMap((f) => f.lines).filter(Boolean).join("\n"));
   }
 } else {
-  // Offline mode: update wall.json themes + keep existing/sample code wall
+  // Keep cached public language statistics and sync the local project stack.
+  const stack = readJson("site/stack.json");
+  const cachedIcons = new Map(stack.tools.map(({ name, icon }) => [name, icon]));
+  stack.tools = projectTools.map(([name, repos]) => ({ name, repos, via: ["projects"], icon: cachedIcons.get(name) || null }));
+  write("site/stack.json", stack);
   const wall = readJson("wall.json");
   wall.themes = wallThemes;
   write("wall.json", wall);
@@ -357,7 +366,7 @@ const aboutLines = [
   "",
   ...CONFIG.links.filter((l) => !l.url.startsWith("mailto:")).map((l) => `[${l.label}](${l.url})`),
 ];
-const about = { repo: OWNER, lines: aboutLines };
+const about = { repo: OWNER, lines: aboutLines, highlights: CONFIG.about.highlights || [] };
 write("site/content.json", {
   owner: OWNER,
   fetchedAt: iso,

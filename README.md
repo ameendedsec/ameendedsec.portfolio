@@ -1,4 +1,4 @@
-# AMEEN_OS · Rahil Ameen S
+# Rahil Ameen S · Neovim Portfolio
 
 A portfolio for a cybersecurity student at REVA University in Bengaluru. It opens like a terminal session and organizes projects, skills, certifications, and achievements as files in a Neovim inspired editor.
 
@@ -8,10 +8,10 @@ A portfolio for a cybersecurity student at REVA University in Bengaluru. It open
 
 ## Explore the portfolio
 
-1. AMEEN_OS opens with the original boot clip. Select the skip icon or press **Esc** to go straight to the code wall.
+1. The portfolio opens with the original boot clip. Select the skip icon or press **Esc** to go straight to the code wall.
 2. Move the pointer or drag across the code wall to disturb the ASCII waves. Hold **Enter** or press and hold the control on a touch screen to dive into the editor. Release early to rewind the eye and zoom.
 3. Scroll or drag the project wheel to browse. Use **↑/↓** or **j/k** with the wheel focused, then press **Enter** to open a file. On mobile, tap **Browse files** to open the wheel. Back and Forward revisit files you open.
-4. In **whoami**, switch between Photo, Contour, Halftone, and Trace. In Photo, move or swipe across the portrait to reveal the hood. Click, tap, or press **Enter** with the portrait focused to switch the full image. The pause control stops the automatic reveal and moving contour lines.
+4. In **whoami**, move or swipe across the portrait to reveal the hood. Click, tap, or press **Enter** with the portrait focused to switch the full image. The pause control stops the automatic reveal and moving contour lines.
 5. Open **Professional Mode** for an illustrated, printable profile. In **lab/**, plot packet routes, mark findings in a sample response, and scrub a shipment timeline. **evidence.md** records the sources linked to the case files.
 6. Open **themes/** or type `:theme` to browse palettes. Type `:intro` to replay the opening.
 
@@ -95,7 +95,7 @@ The site runs as static files in the browser. The ASCII waves and circuit backgr
 | `site/boot.js`, `site/boot.css` | Editor video, Professional Mode portrait intro, and Skip |
 | `site/editor.js`, `site/terminal.js` | File navigation, routing, command handling, and rendered output |
 | `site/wheel.js`, `site/wheel-art.js` | Scroll wheel interaction and theme aware illustrations |
-| `site/portrait.js` | Four portrait treatments, hood reveal, and contour playback |
+| `site/portrait.js` | Interactive photo, hood reveal, and background playback |
 | `site/lab.js`, `site/labs/` | Deterministic local investigations and learning feedback |
 | `site/evidence.js`, `site/entities.js`, `site/system-state.js` | Evidence records, optional guides, and lab progress |
 | `site/recruiter/`, `scripts/build-quicklook.mjs` | Generated, printable Professional Mode with no runtime JavaScript |

@@ -77,10 +77,9 @@ test("Professional Mode plays its portrait intro and opens from all previous rou
   await expect(contact.getByRole("link", { name: "GitHub", exact: true })).toHaveAttribute("href", "https://github.com/ameendedsec");
   await expect(page.getByRole("link", { name: /resume|résumé/i })).toHaveCount(0);
   await page.getByRole("link", { name: /Neovim editor/ }).click();
-  await expect(page.getByRole("link", { name: /Hold Enter to open/ })).toBeVisible();
-  await page.keyboard.down("Enter");
+  await expect(page).toHaveURL(/\/site\/#about$/);
   await expect(page.locator(".portrait.is-ready")).toBeVisible();
-  await page.keyboard.up("Enter");
+  await expect(page.locator(".boot-intro")).toHaveCount(0);
   await command(page, "professional");
   await expect(page).toHaveURL(new RegExp(quicklook + "$"));
   for (const url of ["/#recruiter", "/site/#recruiter", "/code-wall.html#recruiter"]) {
@@ -108,7 +107,7 @@ test("evidence distinguishes source links from portfolio listings and EYE inspec
   await expect(page.locator("[data-k=eye]")).not.toHaveText("inspecting");
 });
 
-test("the four portrait treatments preserve the original photograph without WebGL", async ({ page }) => {
+test("the single interactive portrait preserves the original photograph without WebGL", async ({ page }) => {
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (type, ...args) {
@@ -119,10 +118,8 @@ test("the four portrait treatments preserve the original photograph without WebG
   const portrait = page.locator(".portrait.is-ready");
   await expect(portrait.locator("img")).toHaveAttribute("src", /assets\/rahil\.webp/);
   await expect(portrait).not.toHaveAttribute("data-contours-playing", "");
-  for (const mode of ["Contour", "Halftone", "Trace", "Photo"]) {
-    await page.getByRole("button", { name: mode, exact: true }).press("Enter");
-    await expect(portrait).toHaveAttribute("data-portrait-mode", mode.toLowerCase());
-  }
+  await expect(portrait.getByRole("group", { name: "Portrait treatments" })).toHaveCount(0);
+  await expect(portrait.getByRole("button", { name: /switch between photograph and hooded mask/ })).toBeEnabled();
   await expect(page.getByRole("button", { name: "Play portrait animation" })).toBeVisible();
 });
 
@@ -244,12 +241,11 @@ test.describe("touch", () => {
     await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   });
 
-  test("lab, portrait treatments, and Professional Mode fit a narrow touch screen", async ({ page }) => {
+  test("lab, the interactive portrait, and Professional Mode fit a narrow touch screen", async ({ page }) => {
     const fits = () => page.evaluate(() => document.documentElement.scrollWidth === innerWidth);
     await page.goto(editor);
     await expect(page.locator(".portrait.is-ready")).toBeVisible();
-    await page.getByRole("button", { name: "Trace", exact: true }).tap();
-    await expect(page.locator(".portrait")).toHaveAttribute("data-portrait-mode", "trace");
+    await page.getByRole("button", { name: /switch between photograph and hooded mask/ }).tap();
     expect(await fits()).toBe(true);
     await page.getByRole("link", { name: "lab", exact: true }).tap();
     await page.getByRole("link", { name: /ChainShield Incident/ }).tap();
@@ -378,7 +374,7 @@ test("on a short desktop, EYE traces typing and the desk responds to input", asy
   await expect(page.locator(".enter")).toBeVisible();
 });
 
-test("project output and instant cards share the laser while the eye runs ASCII", async ({ page }) => {
+test("project output and system cards print while the eye runs ASCII", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.addInitScript(() => {
@@ -410,10 +406,42 @@ test("project output and instant cards share the laser while the eye runs ASCII"
   await expect.poll(() => page.evaluate(() => window.eyeSamples.hits.has("project output"))).toBe(true);
   const initial = await page.evaluate(() => [...window.eyeSamples.matrix]);
   expect(initial.length).toBeGreaterThan(0);
-  expect(initial.every((line) => /^[A-F0-9 #%<>\[\]{}=+*/:;]+$/.test(line))).toBe(true);
+  expect(initial.every((line) => /^[A-Za-z0-9 @#$%&!?<>\[\]{}=+*/:;]+$/.test(line))).toBe(true);
   await expect.poll(() => page.evaluate((rows) => [...window.eyeSamples.matrix].some((line) => !rows.includes(line)), initial)).toBe(true);
 
   await page.getByRole("link", { name: "lab", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Investigation Lab" })).toBeVisible();
   await expect.poll(() => page.evaluate(() => window.eyeSamples.hits.has("open lab/"))).toBe(true);
+  for (const [file, heading] of [["evidence", "Evidence"], ["entities", "System entities"]]) {
+    await page.evaluate((name) => { location.hash = name; }, file);
+    const title = page.getByRole("heading", { name: heading, exact: true });
+    await expect(title).toBeVisible();
+    await expect.poll(() => page.evaluate(() => window.eyeSamples.hits.has(
+      document.querySelector(".buffer .t-cmd").textContent
+    ))).toBe(true);
+  }
+});
+
+test("the hourglass covers initial preparation and the phone follows the printed text", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 680 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  let releasePortrait;
+  const gate = new Promise((resolve) => { releasePortrait = resolve; });
+  await page.route("**/assets/rahil.webp?*", async (route) => {
+    await gate;
+    await route.continue();
+  });
+  const loader = page.locator(".editor-pending img");
+  try {
+    await page.goto(editor, { waitUntil: "domcontentloaded" });
+    await expect(loader).toBeVisible();
+    await expect.poll(() => loader.evaluate((node) => node.complete && node.naturalWidth === 400)).toBe(true);
+    await expect(page.locator(".editor-ready")).toHaveCount(0);
+  } finally {
+    releasePortrait();
+  }
+  await expect(page.locator(".portrait.is-ready")).toBeVisible();
+  await expect(loader).toBeHidden();
+  await expect.poll(() => page.locator(".buffer").evaluate((node) => node.scrollTop)).toBeGreaterThan(80);
+  await expect(page.locator(".profile-highlight").first()).toContainText("REVA University");
 });

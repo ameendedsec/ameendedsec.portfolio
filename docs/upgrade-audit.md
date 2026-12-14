@@ -1,4 +1,4 @@
-# AMEEN_OS upgrade audit
+# Neovim portfolio upgrade audit
 
 ## Baseline
 
@@ -48,8 +48,8 @@ The first private build introduced Quicklook, evidence views, portrait treatment
 
 | File | Change |
 | --- | --- |
-| `index.html` | AMEEN_OS title and direct recruiter hash routing |
-| `code-wall.html`, `glimpse.css`, `glimpse.js` | AMEEN_OS mark, Quicklook access, and handoff from the original portrait overlay |
+| `index.html` | Neovim portfolio title and direct recruiter hash routing |
+| `code-wall.html`, `glimpse.css`, `glimpse.js` | Neovim portfolio mark, Quicklook access, and handoff from the original portrait overlay |
 | `site/index.html`, `site/editor.js`, `site/editor.css` | Header shortcuts, new editor files and commands, case mounts, navigation integration, and portrait controls |
 | `site/boot.js`, `site/boot.css` | Playback replaced by an original portrait composition and reduced-motion presentation |
 | `site/portrait.js` | Existing Canvas layers plus treatments and a photo fallback when the hood layer fails |
@@ -59,7 +59,7 @@ The first private build introduced Quicklook, evidence views, portrait treatment
 | `site/lab.js`, `site/lab.css`, `site/labs/*.json` | Three deterministic simulations and their sample data, with HTML controls and text equivalents |
 | `site/recruiter/index.html`, `site/recruiter/quicklook.css`, `site/recruiter/portrait.webp`, `assets/fonts/archivo-quicklook.woff` | Static Quicklook layout, small portrait derivative, and a subset of the existing licensed Archivo font |
 | `scripts/build-quicklook.mjs`, `scripts/build-site.mjs`, `scripts/build-data.mjs` | Generate Quicklook, validate lab files, version changed assets, and preserve the identity metadata |
-| `tests/ameen-os.spec.mjs`, `tests/navigation.spec.mjs`, `playwright.config.mjs` | Feature coverage, updated intro regression, and explicit reduced-motion browser configuration |
+| `tests/editor.spec.mjs`, `tests/navigation.spec.mjs`, `playwright.config.mjs` | Feature coverage, updated intro regression, and explicit reduced-motion browser configuration |
 | `README.md`, `docs/content-review.md`, `docs/screenshots/upgrade-*` | Navigation, pending evidence, and review captures |
 
 ### Build, content, and performance

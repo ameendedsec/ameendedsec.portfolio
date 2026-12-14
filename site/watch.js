@@ -32,7 +32,7 @@ const FINE_H = GLYPH_PX * 1.08;
 const FOCUS_MS = 1400;
 const TRACE_MS = 920;
 const MATRIX_STEP_MS = 115;
-const MATRIX_GLYPHS = "00110110ABCDEF0123456789#%<>[]{}=+*/:;";
+const MATRIX_GLYPHS = "01ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz23456789@#$%&<>[]{}=+*/:;?!";
 const POINTER_MS = 2500;
 const DESK_IDLE_MS = 2200;
 const PHONE_IDLE_MS = 6000;
@@ -209,7 +209,7 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
   function place(scale, box, withMouse) {
     const pitchX = 21.6 * scale;
     const pitchY = 26 * scale;
-    const home = box.top + box.height * 0.5 - 0.5 * pitchY;
+    const home = box.top + box.height * 0.46 - 0.5 * pitchY;
     const keys = new Map();
     KEY_CODES.forEach((row, k) => row.forEach((code, n) => keys.set(code, { x: (KEY_STAGGER[k] + n) * pitchX, y: home + (k - 2) * pitchY })));
     keys.set("Space", { x: 6.4 * pitchX, y: home + 2 * pitchY, wide: 5.6 * pitchX });
@@ -269,8 +269,8 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
     }
     for (const [ch, base] of Object.entries(US_SHIFTED)) if (!chars.has(ch)) chars.set(ch, { code: flat[US_KEYS.indexOf(base)], shift: true });
     const needW = (withMouse ? 470 : 380) + 40;
-    const needH = 164;
-    const scale = clamp(Math.min(rect.width / needW, rect.height / needH), 0.28, 1.05);
+    const needH = 148;
+    const scale = clamp(Math.min(rect.width / needW, rect.height / needH), 0.38, 1.22);
     kb = { ...place(scale, rect, withMouse), labels, chars, glow: new Map(), clicks: [0, 0] };
     hands = [makeHand(0), makeHand(1)];
   }
@@ -549,7 +549,7 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
     for (const [code, key] of kb.keys) {
       const at = kb.glow.get(code);
       const glow = at === undefined ? 0 : clamp(1 - (now - at) / 260, 0, 1);
-      g.fillStyle = `rgba(${glow > 0 ? colors.accent : colors.ink}, ${((0.2 + 0.75 * glow) * vis).toFixed(3)})`;
+      g.fillStyle = `rgba(${glow > 0 ? colors.accent : colors.ink}, ${((0.36 + 0.59 * glow) * vis).toFixed(3)})`;
       if (key.wide) g.fillRect(Math.round(key.x - key.wide / 2), Math.round(key.y) - (glow > 0 ? 1 : 0), Math.round(key.wide), glow > 0 ? 2 : 1);
       else g.fillText(kb.labels.get(code) || "", key.x, key.y + 1 + 12 * kb.scale * (EM_TOP - 0.5));
     }
@@ -716,15 +716,16 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
   // stays in the terminal. Reuse the raster until the next matrix step.
   function paintMatrix(cols, rows, step, tone) {
     letters.fillStyle = `rgb(${tone})`;
+    const cycle = 29;
     const trails = Array.from({ length: cols }, (_, col) => ({
       shift: Math.floor((step + (col * 7) % 19) / (1 + col % 3)),
-      offset: (col * 11) % 29,
-      length: 6 + (col * 3) % 12,
+      offset: (col * 11) % cycle,
+      length: 9 + (col * 3) % 15,
     }));
-    const cycle = 29;
     const heads = [];
     for (let row = 0; row < rows; row++) {
       let line = "";
+      let background = "";
       const y = row * FINE_H + GLYPH_PX * EM_TOP;
       for (let col = 0; col < cols; col++) {
         const { shift, offset, length } = trails[col];
@@ -733,10 +734,14 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
         const hash = Math.imul(col + 1, 374761393) ^ Math.imul(worldRow, 668265263);
         const glyph = MATRIX_GLYPHS[(hash >>> 0) % MATRIX_GLYPHS.length];
         line += distance <= length ? glyph : " ";
+        background += distance > length ? glyph : " ";
         if (distance === 0) heads.push([glyph, col * FINE_W, y]);
       }
+      letters.globalAlpha = .46;
+      letters.fillText(background, 0, y);
+      letters.globalAlpha = 1;
       letters.fillText(line, 0, y);
-      letters.fillText(line, .28, y);
+      letters.fillText(line, .27, y);
     }
     letters.fillStyle = `rgb(${colors.accent})`;
     for (const [glyph, x, y] of heads) letters.fillText(glyph, x, y);
@@ -799,18 +804,53 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
       g.drawImage(iris.canvas, x0 + 1.4 * lost * Math.sin(now / 90), y0 + 1.1 * lost * Math.cos(now / 110), w, h);
       g.globalAlpha = 1;
     }
+    drawEyeAnatomy(box);
     if (t.openNow > .6) drawTrack(box, now);
+  }
+
+  function drawEyeAnatomy(box) {
+    const { openNow, pupil } = eye;
+    const { cx, cy, w, h } = box;
+    const lid = new Path2D();
+    const half = w * .47;
+    lid.moveTo(cx - half, cy);
+    for (let i = 0; i <= 24; i++) {
+      const u = i / 12 - 1;
+      lid.lineTo(cx + u * half, cy - h * EYE.upper * openNow * (1 - u * u) ** .8);
+    }
+    for (let i = 24; i >= 0; i--) {
+      const u = i / 12 - 1;
+      lid.lineTo(cx + u * half, cy + h * EYE.lower * openNow * (1 - u * u) ** 1.15);
+    }
+    lid.closePath();
+
+    g.save();
+    g.clip(lid);
+    g.lineWidth = Math.max(.55, w * .005);
+    g.strokeStyle = `rgba(${colors.accent}, ${.58 * openNow})`;
+    g.beginPath();
+    g.arc(pupil.x, pupil.y, pupil.ri * .94, 0, 2 * Math.PI);
+    g.stroke();
+    g.beginPath();
+    g.arc(pupil.x, pupil.y, pupil.rp, 0, 2 * Math.PI);
+    g.fillStyle = `rgb(${colors.bg})`;
+    g.fill();
+    g.strokeStyle = `rgba(${colors.ink}, ${.72 * openNow})`;
+    g.stroke();
+    g.beginPath();
+    g.arc(pupil.x - pupil.rp * .32, pupil.y - pupil.rp * .38, Math.max(.8, pupil.rp * .22), 0, 2 * Math.PI);
+    g.fillStyle = `rgba(${colors.ink}, ${.88 * openNow})`;
+    g.fill();
+    g.restore();
+    g.lineWidth = .65;
+    g.strokeStyle = `rgba(${colors.ink}, ${.48 * openNow})`;
+    g.stroke(lid);
   }
 
   function drawTrack(box, now) {
     const t = eye;
     const p = t.pupil;
     const alpha = clamp((t.openNow - 0.6) / 0.3, 0, 1);
-    const s = p.rp + 4;
-    g.lineWidth = 0.75;
-    g.font = `8px "Plex Mono", monospace`;
-    g.strokeStyle = `rgba(${colors.ink}, ${(0.7 * alpha).toFixed(3)})`;
-    g.strokeRect(Math.round(p.x - s) + 0.5, Math.round(p.y - s) + 0.5, Math.round(2 * s), Math.round(2 * s));
     const lost = worm ? worm.infection(now) : 0;
     // Keep the readout clear of the reading column and the mobile header.
     if (!narrow.matches && box.w > 130) {

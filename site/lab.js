@@ -391,7 +391,7 @@ const scenarios = {
   "chainshield-demo": shipmentIncident,
 };
 
-export function mountLab(host, id, system) {
+export function mountLab(host, id, system, onReady) {
   host.className += " system-view lab";
   const events = new AbortController();
   const { signal } = events;
@@ -426,11 +426,12 @@ export function mountLab(host, id, system) {
         secret.href = "#why-security";
         footer.append(" ", secret);
       }
-      host.replaceChildren(element("p", "file-label", "AMEEN_OS / LOCAL SCENARIOS"),
+      host.replaceChildren(element("p", "file-label", "LOCAL SCENARIOS"),
         element("h2", "file-heading", "Investigation Lab"),
         element("p", "file-lede", "Follow a route, review a response, or reconstruct a shipment incident. Each case uses local sample data and can be reset."),
         index, footer);
     }
+    onReady?.();
   }).catch(() => {
     if (!signal.aborted) loading.textContent = "This case could not load. Reopen lab/ to try again.";
   });

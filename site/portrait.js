@@ -225,8 +225,6 @@ export function createPortrait(host, name) {
       <img class="portrait-source" src="assets/rahil.webp" alt="">
       <canvas class="portrait-contours" aria-hidden="true"></canvas>
       <canvas class="portrait-image" aria-hidden="true"></canvas>
-      <span class="portrait-print" aria-hidden="true"></span>
-      <span class="portrait-trace" aria-hidden="true"><span>PHOTO / SOURCE</span></span>
       <span class="portrait-type">
         <strong class="portrait-name"></strong>
         <span class="portrait-caption">Cybersec / Bengaluru</span>
@@ -239,12 +237,6 @@ export function createPortrait(host, name) {
         <span class="touch-hint">Swipe to reveal</span>
       </span>
     </button>
-    <div class="portrait-modes" role="group" aria-label="Portrait treatments" hidden>
-      <button type="button" data-mode="photo" aria-pressed="true">Photo</button>
-      <button type="button" data-mode="contour" aria-pressed="false">Contour</button>
-      <button type="button" data-mode="halftone" aria-pressed="false">Halftone</button>
-      <button type="button" data-mode="trace" aria-pressed="false">Trace</button>
-    </div>
     <button type="button" class="portrait-play" hidden>
       <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
         <path class="play" d="M4 2L14 8L4 14Z"/>
@@ -254,10 +246,6 @@ export function createPortrait(host, name) {
   const photo = host.querySelector("img");
   const reveal = host.querySelector(".portrait-reveal");
   const control = host.querySelector(".portrait-play");
-  const modes = host.querySelector(".portrait-modes");
-  const modeButtons = [...modes.querySelectorAll("button")];
-  let mode = "photo";
-  host.dataset.portraitMode = mode;
   const canvas = host.querySelector(".portrait-image");
   const contours = host.querySelector(".portrait-contours");
   const ctx = canvas.getContext("2d");
@@ -351,32 +339,12 @@ export function createPortrait(host, name) {
     sync();
   }
 
-  function changeMode(next) {
-    mode = next;
-    host.dataset.portraitMode = mode;
-    reveal.setAttribute("aria-disabled", String(mode !== "photo"));
-    reveal.setAttribute("aria-label", mode === "photo"
-      ? `${name} — switch between photograph and hooded mask`
-      : `${name} — ${mode} treatment`);
-    for (const button of modeButtons) button.setAttribute("aria-pressed", String(button.dataset.mode === mode));
-    amount = 0;
-    setPlayback(mode === "photo" && !reduced.matches);
-    control.hidden = mode !== "photo";
-  }
-
   function move(event) {
     if (!scene || !event.isPrimary) return;
     const rect = canvas.getBoundingClientRect();
     const x = event.clientX - rect.left, y = event.clientY - rect.top;
     if (down && Math.hypot(x - down.x, y - down.y) > 6) dragged = true;
     if (event.pointerType === "touch" && !dragged) return;
-    if (mode !== "photo") {
-      if (!reduced.matches) {
-        host.style.setProperty("--layer-x", `${Math.min(2.5, Math.max(-2.5, (x / rect.width - .5) * 5))}px`);
-        host.style.setProperty("--layer-y", `${Math.min(2.5, Math.max(-2.5, (y / rect.height - .5) * 5))}px`);
-      }
-      return;
-    }
     if (reduced.matches && !playing) return;
     if (x < scene.cx - scene.size * 0.57 || x > scene.w || y < 0 || y > scene.h) {
       leave();
@@ -393,8 +361,6 @@ export function createPortrait(host, name) {
   }
 
   function leave() {
-    host.style.removeProperty("--layer-x");
-    host.style.removeProperty("--layer-y");
     if (brush) brush.moved = Math.min(brush.moved, performance.now() - 600);
   }
 
@@ -405,11 +371,6 @@ export function createPortrait(host, name) {
     resize();
     host.classList.add("is-ready");
     control.hidden = false;
-    modes.hidden = false;
-    modes.addEventListener("click", (event) => {
-      const button = event.target.closest("[data-mode]");
-      if (button) changeMode(button.dataset.mode);
-    }, options);
     setPlayback(playing);
     hold = 3000;
     reveal.addEventListener("pointerdown", (event) => {
@@ -422,7 +383,7 @@ export function createPortrait(host, name) {
     reveal.addEventListener("pointercancel", leave, options);
     reveal.addEventListener("pointerup", () => { down = null; }, options);
     reveal.addEventListener("click", (event) => {
-      if (mode !== "photo" || (event.detail && dragged)) return;
+      if (event.detail && dragged) return;
       brush = null;
       transition(1 - target, 640);
       if (reduced.matches && !playing) {
@@ -434,7 +395,7 @@ export function createPortrait(host, name) {
     control.addEventListener("click", () => setPlayback(!playing), options);
     reduced.addEventListener("change", () => {
       amount = 0;
-      setPlayback(mode === "photo" && !reduced.matches);
+      setPlayback(!reduced.matches);
     }, options);
     document.addEventListener("visibilitychange", sync, options);
     sizes.observe(host);
@@ -448,11 +409,12 @@ export function createPortrait(host, name) {
     visible = entry.isIntersecting;
     sync();
   });
-  Promise.all([photo.decode(), hood.decode().catch(() => null)]).then(ready).catch(() => {
+  const prepared = Promise.all([photo.decode(), hood.decode().catch(() => null)]).then(ready).catch(() => {
     reveal.disabled = true;
   });
 
   return {
+    prepared,
     recolor: resize,
     destroy() {
       live = false;

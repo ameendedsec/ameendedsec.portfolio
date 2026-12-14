@@ -27,24 +27,16 @@
  ],
  "tools": [
   {
+   "name": "Alembic",
+   "repos": 1,
+   "via": [
+    "projects"
+   ],
+   "icon": null
+  },
+  {
    "name": "CSS",
-   "repos": 2,
-   "via": [
-    "projects"
-   ],
-   "icon": null
-  },
-  {
-   "name": "HTML",
-   "repos": 2,
-   "via": [
-    "projects"
-   ],
-   "icon": null
-  },
-  {
-   "name": "JavaScript",
-   "repos": 2,
+   "repos": 1,
    "via": [
     "projects"
    ],
@@ -59,7 +51,7 @@
    "icon": null
   },
   {
-   "name": "JSON fixtures",
+   "name": "HTML",
    "repos": 1,
    "via": [
     "projects"
@@ -67,7 +59,7 @@
    "icon": null
   },
   {
-   "name": "Python",
+   "name": "JavaScript",
    "repos": 1,
    "via": [
     "projects"
@@ -75,7 +67,7 @@
    "icon": null
   },
   {
-   "name": "React",
+   "name": "Next.js",
    "repos": 1,
    "via": [
     "projects"
@@ -83,7 +75,7 @@
    "icon": null
   },
   {
-   "name": "SQLite",
+   "name": "PostgreSQL",
    "repos": 1,
    "via": [
     "projects"
@@ -91,7 +83,15 @@
    "icon": null
   },
   {
-   "name": "TypeScript",
+   "name": "SAP S/4HANA Cloud sandbox",
+   "repos": 1,
+   "via": [
+    "projects"
+   ],
+   "icon": null
+  },
+  {
+   "name": "SQLAlchemy",
    "repos": 1,
    "via": [
     "projects"
