@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -42,5 +43,22 @@ mkdirSync(target);
 for (const name of ["LICENSE", "index.html", "code-wall.html", "favicon.svg", "glimpse.css", "glimpse.js", "github-snapshot.json", "themes.json", "wall.json", "wall.txt", "assets", "intros", "site"]) {
   cpSync(join(root, name), join(target, name), { recursive: true });
 }
+
+// Version the portrait dependencies first so their hashes reach the editor
+// entry points. This keeps a cached script and a newer stylesheet in sync.
+function versionAsset(file, asset) {
+  const path = join(target, "site", file);
+  const source = readFileSync(path, "utf8");
+  const ref = `"${asset}"`;
+  assert.ok(source.includes(ref), `Missing ${asset} in ${file}`);
+  const bytes = readFileSync(join(target, "site", asset));
+  const hash = createHash("sha256").update(bytes).digest("hex").slice(0, 12);
+  writeFileSync(path, source.replaceAll(ref, `"${asset}?v=${hash}"`));
+}
+versionAsset("editor.css", "assets/letterprint.png");
+versionAsset("editor.js", "./portrait.js");
+versionAsset("index.html", "editor.css");
+versionAsset("index.html", "editor.js");
+
 writeFileSync(join(target, ".nojekyll"), "");
 console.log("Static portfolio packaged in dist/");
