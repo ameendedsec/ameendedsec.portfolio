@@ -5,7 +5,7 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const narrow = matchMedia("(max-width: 700px)");
 const fine = matchMedia("(pointer: fine)");
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const PACE = { key: [16, 25], enter: 95, line: 12, gap: 140 };
+const PACE = { key: [31, 43], enter: 48, line: 12, gap: 70 };
 const RUN = { every: 3800, hold: 8000 };
 const CAL = { key: [18, 18], day: 28, month: 350 };
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -525,12 +525,21 @@ export function createTerminal(buffer, options) {
   document.addEventListener("visibilitychange", pace);
 
   async function type(target, text, mine, pace = PACE.key) {
+    const line = target.closest(".ln, .t-code");
+    if (line && line.getBoundingClientRect().top >= buffer.getBoundingClientRect().bottom) {
+      if (mine !== token) return false;
+      target.textContent = text;
+      return true;
+    }
     for (let n = 1; n <= text.length; n++) {
       if (mine !== token) return false;
       target.textContent = text.slice(0, n);
       options.watch?.pressChar(text[n - 1]);
       const rect = target.getBoundingClientRect();
-      if (rect.width) options.watch?.focus(rect.right + 3, rect.top + rect.height / 2);
+      const visible = buffer.getBoundingClientRect();
+      if (rect.width && rect.top >= visible.top && rect.bottom <= visible.bottom) {
+        options.watch?.focus(rect.right + 3, rect.top + rect.height / 2, true);
+      }
       await sleep(between(...pace));
     }
     return mine === token;
@@ -589,7 +598,7 @@ export function createTerminal(buffer, options) {
           if (!(await type(cmd, block.cmd, mine))) return;
           await sleep(PACE.enter);
           if (mine !== token) return;
-          options.watch?.pressKey("Enter");
+          options.watch?.pressKey("Enter", false, true);
         }
         if (block.link) {
           cmd.replaceChildren(block.cmd.slice(0, block.cmd.length - block.link.text.length));
@@ -597,8 +606,23 @@ export function createTerminal(buffer, options) {
         }
         for (const out of block.out || []) {
           if (mine !== token) return;
-          buffer.append(row(out.segments, out.className));
-          if (!instant) await sleep(PACE.line);
+          const line = row(out.segments, out.className);
+          buffer.append(line);
+          if (instant) continue;
+          if (block.trace) {
+            const rect = line.getBoundingClientRect();
+            const pane = buffer.getBoundingClientRect();
+            if (rect.bottom <= pane.bottom) {
+              line.animate([{ opacity: .35 }, { opacity: 1 }], { duration: 180, easing: "ease-out" });
+              const last = document.createRange();
+              last.selectNodeContents(line.firstChild);
+              const end = Array.from(last.getClientRects()).at(-1);
+              if (end?.width) options.watch?.focus(end.right + 2, end.top + end.height * .5, true);
+              await sleep(62);
+              continue;
+            }
+          }
+          await sleep(PACE.line);
         }
         if (block.mount && mine === token) {
           const host = make("div", "t-mount");

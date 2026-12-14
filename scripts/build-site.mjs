@@ -67,6 +67,20 @@ versionAsset("site/wheel.js", "./wheel-art.js");
 for (const module of ["portrait", "wheel", "watch", "circuit-background", "bar", "terminal", "system-state", "evidence", "entities", "lab"]) {
   versionAsset("site/editor.js", `./${module}.js`);
 }
+const editorPage = join(target, "site/index.html");
+const editorData = JSON.stringify([content, { themes }, readJSON("site/stack.json"), readJSON("site/months.json"), snapshot])
+  .replaceAll("<", "\\u003c");
+const editorTemplate = readFileSync(editorPage, "utf8");
+assert.ok(editorTemplate.includes("<!-- EDITOR DATA -->"));
+const editorSource = readFileSync(join(target, "site/editor.js"), "utf8");
+const preloadImports = new Set(Array.from(
+  editorSource.matchAll(/^import .+ from "(\.\/[a-z-]+\.js(?:\?v=[a-f0-9]+)?)";$/gm),
+  ([, url]) => url
+));
+const editorPreloads = Array.from(preloadImports, (url) => `<link rel="modulepreload" href="${url}">`).join("\n");
+writeFileSync(editorPage, editorTemplate
+  .replace("<!-- EDITOR PRELOADS -->", () => editorPreloads)
+  .replace("<!-- EDITOR DATA -->", () => editorData));
 versionAsset("site/editor.js", "content.json");
 versionAsset("site/index.html", "editor.css");
 versionAsset("site/index.html", "editor.js");

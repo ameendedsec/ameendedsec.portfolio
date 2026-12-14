@@ -156,3 +156,19 @@
 }
 .boot-intro:has(video) { background: #030303; }
 .boot-intro[data-revealing] video { opacity: 0; transition: opacity 230ms ease; }
+
+/* The browser keeps the outgoing frame visible while loading the next page. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-group(root) {
+    animation-duration: 260ms;
+    animation-timing-function: cubic-bezier(.2,.7,.2,1);
+  }
+  ::view-transition-old(root) { animation: route-out 230ms ease-out both; }
+  ::view-transition-new(root) { animation: route-in 280ms ease-out both; }
+  @keyframes route-out { to { opacity: 0; } }
+  @keyframes route-in { from { opacity: 0; } }
+  .boot-intro[data-revealing] .boot-skip { opacity: 0; }
+}
+.boot-intro[data-revealing] { background: transparent; }
+.boot-intro[data-revealing]::backdrop { background: transparent; }

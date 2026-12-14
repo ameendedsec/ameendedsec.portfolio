@@ -48,9 +48,18 @@ const load = (url) =>
     if (!response.ok) throw new Error(`${url}: ${response.status}`);
     return response.json();
   });
-let snapshot = null;
-const statsReady = load("../github-snapshot.json").then((data) => { snapshot = data; }).catch(() => {});
-const [content, themeData, stack, months] = await Promise.all([load("content.json"), load("../themes.json"), load("stack.json").catch(() => null), load("months.json").catch(() => null)]);
+// The production build embeds the small local dataset with the document.
+const suppliedData = document.querySelector("#editor-data")?.textContent.trim();
+const [content, themeData, stack, months, embeddedSnapshot] = suppliedData?.startsWith("[")
+  ? JSON.parse(suppliedData)
+  : await Promise.all([
+      load("content.json"), load("../themes.json"),
+      load("stack.json").catch(() => null), load("months.json").catch(() => null),
+    ]);
+let snapshot = embeddedSnapshot || null;
+const statsReady = snapshot ? Promise.resolve() : load("../github-snapshot.json")
+  .then((data) => { snapshot = data; })
+  .catch(() => {});
 const themes = themeData.themes;
 const palettes = new Map(content.palettes.map((theme) => [key(theme.name), theme]));
 const contributionDays = () => snapshot?.contributions?.days || [];
@@ -244,13 +253,13 @@ async function typeCmd(text, pace = 11) {
         cmdNode.textContent = text.slice(0, n);
         watch?.pressChar(text[n - 1]);
         const rect = cmdNode.getBoundingClientRect();
-        if (rect.width) watch?.focus(rect.right + 4, rect.top + rect.height / 2);
+        if (rect.width) watch?.focus(rect.right + 4, rect.top + rect.height / 2, true);
         await sleep(pace);
       }
     }
     await sleep(160);
     if (token !== typingToken) return;
-    watch?.pressKey("Enter");
+    watch?.pressKey("Enter", false, true);
   } finally {
     if (token === typingToken) {
       typingBar = false;
@@ -374,6 +383,7 @@ function aboutSpec() {
     blocks: [
       {
         cmd: "whoami",
+        trace: true,
         out: [
           ...about.bio.map((line) => ({ segments: [line], className: "t-bio" })),
         ],
@@ -532,7 +542,7 @@ function profileSpec(entry) {
   return {
     cwd: "~/profile",
     branch: null,
-    blocks: [{ cmd: `cat ${entry.label}`, out }],
+    blocks: [{ cmd: `cat ${entry.label}`, trace: true, out }],
   };
 }
 
@@ -654,8 +664,17 @@ function barView(entry) {
   return snapshot ? [["REPOS", fmt(snapshot.stars.repositoryCount)], ["STARS", fmt(snapshot.stars.total)], ["FOLLOWERS", fmt(snapshot.followers)]] : [];
 }
 
+let fileTransition;
 function open(entry) {
   if (entry === openEntry) return;
+  watch?.clearFocus();
+  if (openEntry && !reduced.matches) {
+    fileTransition?.cancel();
+    fileTransition = buffer.animate(
+      [{ opacity: .5, transform: "translateY(4px)" }, { opacity: 1, transform: "none" }],
+      { duration: 190, easing: "ease-out" }
+    );
+  }
   if (cleanup) cleanup();
   cleanup = null;
   hero = null;
@@ -820,7 +839,7 @@ function run(text) {
   const arg = rest.join(" ");
   if (!name) return say("");
   if (/^q(a|all)?!?$/.test(name) || name === "wq" || name === "x") {
-    location.href = "../code-wall.html";
+    location.assign("../code-wall.html?return=1");
     return;
   }
   if (["recruiter", "professional"].includes(name) ||
@@ -978,7 +997,7 @@ den.addEventListener("click", () => {
     else localStorage.removeItem(WORM_KEY);
   } catch {}
 });
-watch = createWatch({ layer: $(".overlay"), deskHost: $(".desk"), eyeHost: $(".eye-host"), buffer, status: barHost, onState: (state) => bar.setState(state), family, den, wormOn, quietArea: readingBounds });
+watch = createWatch({ layer: $(".overlay"), deskHost: $(".desk"), eyeHost: document.querySelectorAll(".eye-host"), buffer, status: barHost, onState: (state) => bar.setState(state), family, den, wormOn, quietArea: readingBounds });
 circuit = createCircuitBackground($(".circuit-background"), barHost, readingBounds);
 let saved = null;
 try {
@@ -1009,7 +1028,7 @@ wheel = createWheel(wheelHost, {
     if (!booted) return;
     open(child?.parent === item.entry.id ? child : item.entry);
     const center = wheel.centerOf();
-    if (center) watch?.focus(center.x, center.y);
+    if (center && document.documentElement.classList.contains("editor-ready")) watch?.focus(center.x, center.y);
   },
   onPick(item) {
     rememberFile(item.entry);
@@ -1027,7 +1046,6 @@ if (moreAt >= 0)
   triptych(childrenOf("more").map((entry) => entry.data.images[0]?.file).filter(Boolean))
     .then((src) => wheel.setSrc(moreAt, src))
     .catch(() => {});
-if (!reduced.matches) typeCmd(":e ~/Projects", 18);
 wheelHost.classList.add("is-in");
 wheel.form();
 booted = true;

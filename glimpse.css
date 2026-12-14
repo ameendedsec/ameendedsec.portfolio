@@ -399,7 +399,8 @@ body {
   .enter, .theme-key { transition: none; }
 }
 
-.enter[data-loading] { visibility: hidden; }
+.enter[data-loading],
+body:has(.boot-intro[open]) .enter { visibility: hidden; }
 
 @media (max-height: 560px) {
   .stage { min-height: 0; }

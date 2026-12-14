@@ -92,6 +92,18 @@ test.describe("mobile", () => {
   });
 
   test("file drawer and profile work with failed GitHub statistics", async ({ page }) => {
+    await page.route(`**${editor}`, async (route) => {
+      const response = await route.fetch();
+      const html = await response.text();
+      // Exercise the fallback used when a build has no embedded snapshot.
+      const body = html.replace(/(<script id="editor-data" type="application\/json">)(.*?)(<\/script>)/s,
+        (_, start, json, end) => {
+          const data = JSON.parse(json);
+          data.pop();
+          return start + JSON.stringify(data).replaceAll("<", "\\u003c") + end;
+        });
+      await route.fulfill({ response, body });
+    });
     await page.route("**/github-snapshot.json", (route) => route.abort());
     await page.goto(editor);
     await expect(page.locator(".portrait.is-ready")).toBeVisible();

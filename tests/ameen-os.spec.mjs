@@ -342,3 +342,38 @@ test.describe("touch animation", () => {
     await expect(page).toHaveURL(/#about$/);
   });
 });
+
+test("on a short desktop, EYE traces typing and the desk responds to input", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => {
+    const events = window.deskEvents = { keys: 0, mouse: 0, laser: 0 };
+    const drawText = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function (text, x, y, ...rest) {
+      if (this.canvas.matches(".overlay")) {
+        const desk = document.querySelector(".desk").getBoundingClientRect();
+        if (/^X /.test(text)) events.mouse++;
+        if (text === "f" && desk.top < y && y < desk.bottom) events.keys++;
+      }
+      return drawText.call(this, text, x, y, ...rest);
+    };
+    const lineTo = CanvasRenderingContext2D.prototype.lineTo;
+    CanvasRenderingContext2D.prototype.lineTo = function (x, y) {
+      if (this.canvas.matches(".overlay") && this.lineWidth === 1) {
+        const buffer = document.querySelector(".buffer").getBoundingClientRect();
+        if (x > buffer.left && x < buffer.right && y > buffer.top && y < buffer.bottom) events.laser++;
+      }
+      return lineTo.call(this, x, y);
+    };
+  });
+  await page.goto(editor);
+  await expect(page.locator(".t-cmd").first()).toHaveText("whoami");
+  await expect.poll(() => page.evaluate(() => window.deskEvents.laser)).toBeGreaterThan(0);
+  await page.keyboard.press("f");
+  await expect.poll(() => page.evaluate(() => window.deskEvents.keys)).toBeGreaterThan(0);
+  await page.mouse.move(720, 320);
+  await expect.poll(() => page.evaluate(() => window.deskEvents.mouse)).toBeGreaterThan(0);
+  await command(page, "q");
+  await expect(page).toHaveURL(/code-wall\.html\?return=1$/);
+  await expect(page.locator(".enter")).toBeVisible();
+});

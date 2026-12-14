@@ -22,8 +22,12 @@
 <link rel="stylesheet" href="editor.css">
 <link rel="stylesheet" href="boot.css">
 <link rel="stylesheet" href="lab.css">
+<link rel="modulepreload" href="editor.js">
+<!-- EDITOR PRELOADS -->
+<script id="editor-data" type="application/json"><!-- EDITOR DATA --></script>
 </head>
 <body>
+<div class="editor-pending" role="status"><span class="sr-only">Opening the Neovim editor</span></div>
 <canvas class="circuit-background" aria-hidden="true"></canvas>
 <main class="stage">
   <header class="frame-top">
@@ -66,6 +70,7 @@
       <p class="col"><span class="label">GHOST</span><span class="value" data-k="ghost">idle</span></p>
     </div>
     <button class="den" type="button" aria-label="worm" aria-pressed="false" data-tip="wake the worm"></button>
+    <div class="eye-host eye-dock" aria-hidden="true"></div>
     <p class="bar-graph" aria-hidden="true"><span class="label span">GITHUB ACTIVITY</span><span class="value end"></span><canvas></canvas></p>
   </div>
   <div class="desk" aria-hidden="true"></div>

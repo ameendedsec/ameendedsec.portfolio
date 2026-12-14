@@ -3990,6 +3990,7 @@ function renderEntry(p) {
     return;
   }
   if (!dive) {
+    if (boot.active) finishBoot();
     asciiWaves?.pause();
     diveCanvas.hidden = false;
   }
@@ -4067,8 +4068,7 @@ function leave() {
   leaving = true;
   asciiWaves?.stop();
   document.documentElement.classList.add("is-leaving");
-  // Give the completed frame one paint before the document handoff.
-  setTimeout(() => location.assign(enterLink.href), prefersStill() ? 0 : 150);
+  location.assign(enterLink.href);
 }
 
 themeKey?.addEventListener("click", (event) => {
@@ -4079,12 +4079,11 @@ themeKey?.addEventListener("click", (event) => {
 
 if (enterLink) {
   bindHoldEntry(enterLink, {
-    canEnter: () => !bootIntro?.open && !picker && !leaving,
+    canEnter: () => Boolean(wall) && !bootIntro?.open && !picker && !leaving,
     render: renderEntry,
     reduced: prefersStill,
     enter: leave,
   });
-  delete enterLink.dataset.loading;
 }
 
 document.addEventListener("keydown", (event) => {
@@ -4190,12 +4189,22 @@ visit = planVisit(wallData, wallText);
 useTheme(visit.theme);
 text = visit.files.flatMap((file) => file.lines.map((line) => line.trim())).filter(Boolean).join(" ");
 ({ codeText, codeKinds } = codeSource(visit.files));
+renderWall();
+if (enterLink) delete enterLink.dataset.loading;
+const returning = new URLSearchParams(location.search).has("return");
+if (returning) finishBoot();
+else if (bootIntro?.open && !bootIntro.hasAttribute("data-revealing")) {
+  bootIntro.addEventListener("boot-handoff", bootView, { once: true });
+  // Older browsers and reduced motion can close without a fade.
+  bootIntro.addEventListener("close", () => {
+    if (!bootIntro.hasAttribute("data-revealing")) bootView();
+  }, { once: true });
+} else bootView();
+
 if (bootIntro?.open) {
   await new Promise((resolve) => bootIntro.addEventListener("close", resolve, { once: true }));
 }
-renderWall();
 asciiWaves = createAsciiWaves(document.querySelector(".ascii-waves"), visit.theme);
-bootView();
 navigator.keyboard
   ?.getLayoutMap?.()
   .then((map) => {

@@ -120,7 +120,8 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
   let kb = null;
   let hands = [];
   const pointer = { x: -1, y: -1, at: -Infinity, drift: [0, 0], down: 0, button: -1 };
-  const focus = { x: 0, y: 0, at: -Infinity };
+  const focus = { x: 0, y: 0, at: -Infinity, writing: false };
+  let eyeBounds = null;
   const desk = { vis: spring(0, 0.3, 1), mouse: spring(0, 0.28, 1), ox: spring(0, 0.18, 1), oy: spring(0, 0.18, 1), lastAt: -Infinity, mode: "keys" };
   let lastTouch = performance.now();
   const ghost = { x: -1, y: -1, at: -Infinity };
@@ -234,13 +235,20 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
   }
 
   function layout() {
+    const visibleEye = Array.from(eyeHost, (node) => node.getBoundingClientRect()).find((rect) => rect.width >= 60 && rect.height >= 36);
+    eyeBounds = visibleEye ? {
+      cx: visibleEye.left + visibleEye.width / 2,
+      cy: visibleEye.top + visibleEye.height / 2,
+      w: visibleEye.width,
+      h: visibleEye.height,
+    } : null;
     const rect = deskHost.getBoundingClientRect();
     if (!rect.width || !rect.height) {
       kb = null;
       hands = [];
       return;
     }
-    const withMouse = finePointer.matches;
+    const withMouse = matchMedia("(any-pointer: fine)").matches;
     const flat = KEY_CODES.flat();
     const labels = new Map();
     flat.forEach((code, n) => labels.set(code, labelFor(code, n)));
@@ -259,8 +267,8 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
     }
     for (const [ch, base] of Object.entries(US_SHIFTED)) if (!chars.has(ch)) chars.set(ch, { code: flat[US_KEYS.indexOf(base)], shift: true });
     const needW = (withMouse ? 470 : 380) + 40;
-    const needH = 190;
-    const scale = clamp(Math.min(rect.width / needW, rect.height / needH), 0.5, 1.15);
+    const needH = 164;
+    const scale = clamp(Math.min(rect.width / needW, rect.height / needH), 0.28, 1.05);
     kb = { ...place(scale, rect, withMouse), labels, chars, glow: new Map(), clicks: [0, 0] };
     hands = [makeHand(0), makeHand(1)];
   }
@@ -335,13 +343,16 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
     wake();
   }
 
-  function pressKey(code, shift = false) {
+  function pressKey(code, shift = false, automatic = false) {
     externalAt = performance.now();
-    press(code, shift);
+    if (!automatic || externalAt - pointer.at >= 480) press(code, shift);
   }
 
   function pressChar(ch, own = false) {
-    if (!own) externalAt = performance.now();
+    if (!own) {
+      externalAt = performance.now();
+      if (externalAt - pointer.at < 480) return;
+    }
     const hit = kb?.chars.get(ch);
     if (hit) press(hit.code, hit.shift);
   }
@@ -373,7 +384,7 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
       kb.clicks[0] = performance.now() + 160;
     }
     caret = { range: chars[0].range, before: true };
-    setFocus(first.left, first.top + first.height / 2);
+    setFocus(first.left, first.top + first.height / 2, true);
     desk.lastAt = performance.now();
     wake();
     await sleep(420);
@@ -385,7 +396,7 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
       flashes.push({ range: c.range, ch: c.ch, at: performance.now() });
       caret = { range: c.range, before: false };
       const r = c.range.getBoundingClientRect();
-      setFocus(r.right + 2, r.top + r.height / 2);
+      setFocus(r.right + 2, r.top + r.height / 2, true);
       typedAt = performance.now();
       await sleep(between(70, 150) + (Math.random() < 0.12 ? between(200, 420) : 0));
     }
@@ -417,9 +428,11 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
     return true;
   }
 
-  function setFocus(x, y) {
+  function setFocus(x, y, writing = false) {
     focus.x = x;
     focus.y = y;
+    focus.writing = writing;
+    if (writing && eye.state === "closed") eye.lid.value = .73;
     focus.at = performance.now();
     wake();
   }
@@ -533,7 +546,7 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
     g.strokeStyle = `rgba(${colors.ink}, ${(0.28 * vis).toFixed(3)})`;
     g.strokeRect(Math.round(box[0]) + 0.5, Math.round(box[1]) + 0.5, Math.round(box[2] - box[0]), Math.round(box[3] - box[1]));
     g.font = `8px "Plex Mono", monospace`;
-    if (side && desk.mouse.value > .35) return;
+    if (kb.scale < .55 || (side && desk.mouse.value > .35)) return;
     const lx = side === 0 ? box[0] - 42 : box[2] + 6;
     g.fillStyle = `rgba(${colors.ink}, ${(0.7 * vis).toFixed(3)})`;
     g.fillText(label, Math.round(lx), Math.round(box[1] - 5));
@@ -580,6 +593,7 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
   function drawDesk(now, dt) {
     if (!kb) return false;
     const active = now - desk.lastAt < DESK_IDLE_MS;
+    if (!active && desk.vis.value <= .001) return false;
     desk.vis.target = active ? 1 : 0;
     desk.mouse.target = kb.mouse && desk.mode === "mouse" && active ? 1 : 0;
     let moving = !advance(desk.vis, dt);
@@ -587,7 +601,9 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
     pointer.drift = pointer.drift.map((v) => v * Math.pow(0.02, dt));
     desk.ox.target = clamp(pointer.drift[0], -28, 28) * kb.scale;
     desk.oy.target = clamp(pointer.drift[1], -16, 16) * kb.scale;
-    if (!advance(desk.ox, dt) || !advance(desk.oy, dt)) moving = true;
+    const settledX = advance(desk.ox, dt);
+    const settledY = advance(desk.oy, dt);
+    if (!settledX || !settledY) moving = true;
     if (stepHands(now, dt)) moving = true;
     const vis = desk.vis.value;
     if (vis < 0.01) return moving || active;
@@ -604,12 +620,6 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
     }
     drawHandShape(points, vis, now, desk.mouse.value > 0.5 ? null : right.tips, `R ${(points[0][0] / width).toFixed(3)}`, 1);
     return moving || active;
-  }
-
-  function eyeBox() {
-    const rect = eyeHost.getBoundingClientRect();
-    if (rect.width < 60 || rect.height < 36) return null;
-    return { cx: rect.left + rect.width / 2, cy: rect.top + rect.height / 2, w: rect.width, h: rect.height };
   }
 
   function eyeRect(box) {
@@ -745,41 +755,36 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
       g.fillText(label, box.cx, box.cy + box.h * .5 + 14);
       g.restore();
     }
-    const targets = [];
-    const blind = Boolean(worm?.inner());
-    if (!blind && now - focus.at < FOCUS_MS) targets.push({ x: focus.x, y: focus.y });
-    if (!blind && finePointer.matches && pointer.x >= 0 && now - pointer.at < POINTER_MS) targets.push({ x: pointer.x, y: pointer.y });
-    const quiet = targets.length ? quietArea() : null;
+    if (worm?.inner()) return;
+    const focusAge = now - focus.at;
+    const mouseJustMoved = now - pointer.at < 180;
+    const writing = focus.writing && focusAge < 940 && !mouseJustMoved;
+    const observer = pointer.x >= 0 && now - pointer.at < POINTER_MS;
+    const target = writing || (focusAge < FOCUS_MS && !observer) ? focus : observer ? pointer : null;
+    if (!target) return;
+
+    const quiet = quietArea();
+    const inReadingColumn = quiet && target.x >= quiet.left && target.x <= quiet.right
+      && target.y >= quiet.top && target.y <= quiet.bottom;
+    const strength = writing
+      ? .85 * (1 - clamp((focusAge - 320) / 620, 0, 1))
+      : (inReadingColumn ? .22 : .5) * (1 - clamp((now - target.at - 900) / 1600, 0, 1));
+    const x = target.x + t.lost[0] * 70 * lost;
+    const y = target.y + t.lost[1] * 45 * lost;
     g.save();
-    if (quiet) {
-      g.beginPath();
-      g.rect(0, 0, width, height);
-      g.rect(quiet.left, quiet.top, quiet.right - quiet.left, quiet.bottom - quiet.top);
-      g.clip("evenodd");
-    }
-    for (const aimed of targets) {
-      const inQuietArea = quiet && aimed.x >= quiet.left && aimed.x <= quiet.right
-        && aimed.y >= quiet.top && aimed.y <= quiet.bottom;
-      const trackingAlpha = alpha * (inQuietArea ? 0.18 : 1);
-      const target = lost > 0.01 ? { x: aimed.x + t.lost[0] * 70 * lost, y: aimed.y + t.lost[1] * 45 * lost } : aimed;
-      const dx = target.x - p.x;
-      const dy = target.y - p.y;
-      const len = Math.hypot(dx, dy) || 1;
-      const k = Math.min(dx ? (11 * len) / Math.abs(dx) : Infinity, dy ? (7 * len) / Math.abs(dy) : Infinity, len);
-      g.lineCap = "round";
-      g.setLineDash([3, 4]);
-      g.lineDashOffset = reduced.matches ? 0 : -now / 45;
-      g.strokeStyle = `rgba(${colors.accent}, ${(0.35 * trackingAlpha).toFixed(3)})`;
-      g.lineWidth = 1;
-      g.beginPath();
-      g.moveTo(p.x, p.y);
-      g.lineTo(target.x - (dx / len) * k, target.y - (dy / len) * k);
-      g.stroke();
-      g.setLineDash([]);
-      g.lineCap = "butt";
-      g.lineWidth = 0.75;
-      g.strokeStyle = `rgba(${colors.ink}, ${(0.45 * trackingAlpha).toFixed(3)})`;
-      g.strokeRect(Math.round(target.x - 11) + 0.5, Math.round(target.y - 7) + 0.5, 22, 14);
+    g.lineWidth = writing ? 1 : .8;
+    g.strokeStyle = `rgba(${colors.accent}, ${(strength * alpha).toFixed(3)})`;
+    if (!writing) g.setLineDash([3, 5]);
+    g.beginPath();
+    g.moveTo(p.x, p.y);
+    g.lineTo(x, y);
+    g.stroke();
+    g.setLineDash([]);
+    if (writing) {
+      g.fillStyle = g.strokeStyle;
+      g.fillRect(x, y - 5, 1.5, 10);
+    } else {
+      g.strokeRect(Math.round(x - 6) + .5, Math.round(y - 5) + .5, 12, 10);
     }
     g.restore();
   }
@@ -792,7 +797,7 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
       t.lostAt = now + between(160, 620);
     }
     const phone = !finePointer.matches;
-    const wanted = box && (!phone || now - lastTouch > PHONE_IDLE_MS || summoned) && now >= t.reopenAt;
+    const wanted = box && (!phone || now - focus.at < FOCUS_MS || now - lastTouch > PHONE_IDLE_MS || summoned) && now >= t.reopenAt;
     if (wanted && (t.state === "closed" || t.state === "closing")) {
       t.state = "opening";
       t.lid.target = 1;
@@ -849,7 +854,7 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
     }
     last = now;
     g.clearRect(0, 0, width, height);
-    const box = eyeBox();
+    const box = eyeBounds;
     const eyeBusy = stepEye(box, now, dt);
     const wormBusy = worm ? worm.step(now, eyeRect(box), box) : false;
     const redBusy = stepRed(dt, now) || Boolean(summoned && !summoned.started);
@@ -922,18 +927,23 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
     lastTouch = performance.now();
     wake();
   };
+  const onScroll = () => {
+    if (focus.writing) focus.at = -Infinity;
+    onTouch();
+  };
   const onLeave = () => {
     pointer.at = -Infinity;
   };
   window.addEventListener("pointermove", onMove, { passive: true });
   window.addEventListener("pointerdown", onDown, { passive: true });
   window.addEventListener("touchstart", onTouch, { passive: true });
-  window.addEventListener("scroll", onTouch, { passive: true, capture: true });
+  buffer.addEventListener("scroll", onScroll, { passive: true });
   document.documentElement.addEventListener("pointerleave", onLeave);
   window.addEventListener("resize", resize);
   document.addEventListener("visibilitychange", wake);
-  const resizeObserver = new ResizeObserver(() => layout());
+  const resizeObserver = new ResizeObserver(layout);
   resizeObserver.observe(deskHost);
+  for (const host of eyeHost) resizeObserver.observe(host);
   navigator.keyboard
     ?.getLayoutMap?.()
     .then((map) => {
@@ -950,6 +960,7 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
     pressKey,
     pressChar,
     focus: setFocus,
+    clearFocus() { focus.at = -Infinity; },
     setText,
     recolor,
     setWorm(on) {
@@ -967,6 +978,9 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
       window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("touchstart", onTouch);
       window.removeEventListener("resize", resize);
+      buffer.removeEventListener("scroll", onScroll);
+      document.removeEventListener("visibilitychange", wake);
+      document.documentElement.removeEventListener("pointerleave", onLeave);
     },
   };
 }

@@ -23,10 +23,18 @@
 
     // Prevent a flash of the plain HTML fallback during the route change.
     document.documentElement.classList.add("editor-loading");
-    setTimeout(() => document.documentElement.classList.remove("editor-loading"), 3000);
+    const restoreSummary = () => document.documentElement.classList.remove("editor-loading");
+    setTimeout(restoreSummary, 2400);
+    window.addEventListener("error", (event) => {
+      if (event.target?.matches?.('script[type="module"]') || event.filename?.includes("editor.js")) restoreSummary();
+    }, true);
     url.searchParams.delete("from-wall");
     history.replaceState(history.state, "", url);
-    document.addEventListener("replay-intro", startIntro);
+    document.addEventListener("replay-intro", () => {
+      const wall = new URL("../code-wall.html?startup=1", location.href);
+      wall.hash = location.hash;
+      location.assign(wall);
+    });
     window.addEventListener("pageshow", (event) => {
       if (event.persisted) startIntro();
     });
@@ -61,20 +69,22 @@
     document.querySelector(professional ? "#dossier" : ".enter")?.focus({ preventScroll: true });
   }
 
-  function handoff() {
+  function handoff(interactive = false) {
+    if (intro.hasAttribute("data-revealing")) return;
     clearTimeout(timer);
     if (reduced.matches) {
       closeIntro();
       return;
     }
     intro.dataset.revealing = "";
-    timer = setTimeout(closeIntro, 240);
+    intro.dispatchEvent(new Event("boot-handoff"));
+    timer = setTimeout(closeIntro, interactive === true ? 180 : 240);
   }
 
-  skip.addEventListener("click", closeIntro);
+  skip.addEventListener("click", () => handoff(true));
   intro.addEventListener("cancel", (event) => {
     event.preventDefault();
-    closeIntro();
+    handoff(true);
   });
   if (video && reduced.matches) return;
   intro.showModal();
@@ -82,16 +92,19 @@
   intro.focus({ preventScroll: true });
   if (video) {
     function waitForPlayback() {
+      if (intro.hasAttribute("data-revealing")) return;
       clearTimeout(timer);
       timer = setTimeout(handoff, 4500);
     }
-    video.addEventListener("playing", () => clearTimeout(timer));
+    video.addEventListener("playing", () => {
+      if (!intro.hasAttribute("data-revealing")) clearTimeout(timer);
+    });
     video.addEventListener("waiting", waitForPlayback);
     video.addEventListener("ended", handoff, { once: true });
     video.addEventListener("error", handoff, { once: true });
     video.src = video.dataset.src;
     waitForPlayback();
-    video.play().catch(handoff);
+    video.play().catch(() => handoff());
   } else if (photo) {
     photo.addEventListener("error", () => { intro.dataset.photoUnavailable = ""; }, { once: true });
     photo.src = photo.dataset.src;
