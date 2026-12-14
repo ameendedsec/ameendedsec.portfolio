@@ -502,19 +502,36 @@ function themesSpec() {
   };
 }
 
-const WHEN_W = 24;
 function workSpec() {
   const list = content.work || [];
-  const out = list.flatMap((item) => [
-    { segments: [[item.when.padEnd(WHEN_W), "t-dim work-date"], item.url ? [item.title, "profile-highlight", item.url] : [item.title, "profile-highlight"], ...(item.org ? [["  @ " + item.org, "t-dim"]] : []), ...(item.where ? [["  · " + item.where, "t-dim"]] : [])], className: "profile-event" },
-    { segments: [[" ".repeat(WHEN_W), "work-indent"], [item.desc || ""]], className: "work-description" },
-  ]);
   return {
     cwd: "~/work",
     branch: null,
     blocks: [
       { cmd: "fetch work/", out: [fact("entries", list.length)] },
-      { cmd: "git log --format='%ad  %s' work/", out },
+      {
+        cmd: "git log --format='%ad  %s' work/",
+        mount(host) {
+          const history = make("ol", "work-history");
+          for (const item of list) {
+            const entry = make("li", "work-entry");
+            const details = make("div", "work-details");
+            const title = make("h2", "work-title");
+            if (item.url) {
+              const link = make("a", "md-link", item.title);
+              link.href = item.url;
+              title.append(link);
+            } else title.textContent = item.title;
+            details.append(title);
+            const source = [item.org, item.where].filter(Boolean).join(" · ");
+            if (source) details.append(make("p", "work-source", source));
+            if (item.desc) details.append(make("p", "work-description", item.desc));
+            entry.append(make("span", "work-date", item.when), details);
+            history.append(entry);
+          }
+          host.append(history);
+        },
+      },
     ],
   };
 }

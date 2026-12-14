@@ -76,7 +76,7 @@ test("Professional Mode plays its portrait intro and opens from all previous rou
   await expect(contact.getByRole("link", { name: "LinkedIn" })).toHaveAttribute("href", "https://www.linkedin.com/in/rahil-ameen-s78664");
   await expect(contact.getByRole("link", { name: "GitHub", exact: true })).toHaveAttribute("href", "https://github.com/ameendedsec");
   await expect(page.getByRole("link", { name: /resume|résumé/i })).toHaveCount(0);
-  await page.getByRole("link", { name: /Neovim editor/ }).click();
+  await page.getByRole("link", { name: /Terminal Mode/ }).click();
   await expect(page).toHaveURL(/\/site\/#about$/);
   await expect(page.locator(".portrait.is-ready")).toBeVisible();
   await expect(page.locator(".boot-intro")).toHaveCount(0);
@@ -207,7 +207,7 @@ test("Professional Mode is readable and printable without JavaScript", async ({ 
   await expect(page.getByRole("heading", { name: "Rahil Ameen S" })).toBeVisible();
   await page.emulateMedia({ media: "print" });
   await expect(page.getByRole("heading", { name: "Selected work" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Neovim editor/ })).toBeHidden();
+  await expect(page.getByRole("link", { name: /Terminal Mode/ })).toBeHidden();
   await context.close();
 });
 
@@ -474,4 +474,43 @@ test("the Stack file types one character at a time and scans individual GitHub b
   await expect.poll(() => page.locator(".t-cal > i.is-on").count(), { timeout: 24_000 }).toBeGreaterThan(0);
   expect(await page.locator(".t-cal > i.is-on").count()).toBeLessThan(total);
   await expect(page.locator(".t-cal > i.is-head")).toHaveCount(1);
+});
+
+test("work keeps dates and prose aligned on a narrow screen", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto(editor + "#work");
+  const entries = page.locator(".work-entry");
+  await expect(entries).toHaveCount(2);
+  await expect(entries.first().locator(".work-date")).toHaveText("2026 – present");
+  await expect(entries.first().getByRole("heading")).toHaveText("BCA · Cybersecurity");
+  await expect(entries.last().getByRole("link", { name: /ChainShield/ })).toHaveAttribute("href", "#chainshield-ai-2.0");
+  const layout = await page.locator(".buffer").evaluate((buffer) => {
+    const date = buffer.querySelector(".work-date").getBoundingClientRect();
+    const description = buffer.querySelector(".work-description").getBoundingClientRect();
+    return {
+      fits: buffer.scrollWidth <= buffer.clientWidth,
+      stacks: description.top > date.bottom && Math.abs(date.left - description.left) < 1,
+    };
+  });
+  expect(layout).toEqual({ fits: true, stacks: true });
+});
+
+test("Professional Mode shows responsive previews that open each original certificate image", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(quicklook + "?intro=0#credentials");
+  const photos = page.locator(".certificate-photo img");
+  await expect(photos).toHaveCount(2);
+  for (const photo of await photos.all()) {
+    await photo.scrollIntoViewIfNeeded();
+    await expect.poll(() => photo.evaluate((image) => image.complete && image.naturalWidth >= 600)).toBe(true);
+  }
+  for (const label of [/View full certificate for Oracle Cloud Infrastructure/, /View full certificate for One Million Prompters/]) {
+    const heading = page.getByRole("link", { name: label });
+    const href = await heading.evaluate((node) => node.href);
+    const image = await page.request.get(href);
+    expect(image.ok()).toBe(true);
+    expect(image.headers()["content-type"]).toContain("image/webp");
+    await image.dispose();
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

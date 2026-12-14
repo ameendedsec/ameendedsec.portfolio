@@ -1,6 +1,6 @@
 {
  "owner": "ameendedsec",
- "fetchedAt": "2026-12-14T18:13:25.542Z",
+ "fetchedAt": "2026-12-14T18:50:12.002Z",
  "about": {
   "repo": "ameendedsec",
   "lines": [
@@ -712,7 +712,13 @@
   {
    "title": "Oracle Cloud Infrastructure 2025 Certified Generative AI Professional",
    "org": "Oracle University",
-   "date": "Oct 30, 2025"
+   "date": "Oct 30, 2025",
+   "photo": {
+    "file": "certificates/oracle-generative-ai.webp",
+    "thumbnail": "certificates/oracle-generative-ai-preview.webp",
+    "width": 1440,
+    "height": 1113
+   }
   },
   {
    "title": "Automation 360: AI, Agents & Business Workflow Automation",
@@ -723,7 +729,13 @@
   {
    "title": "One Million Prompters",
    "org": "Dubai Future Foundation · Dubai Centre for Artificial Intelligence",
-   "detail": "Certificate of completion for the prompt engineering initiative."
+   "detail": "Certificate of completion for the prompt engineering initiative.",
+   "photo": {
+    "file": "certificates/one-million-prompters.webp",
+    "thumbnail": "certificates/one-million-prompters-preview.webp",
+    "width": 1440,
+    "height": 1019
+   }
   },
   {
    "title": "Generative AI Mastermind",

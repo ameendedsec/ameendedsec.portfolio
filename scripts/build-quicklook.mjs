@@ -19,11 +19,28 @@ function projectArt(project) {
   return image ? `<figure class="project-art travel-art"><img src="../${esc(image.file)}" alt="${esc(image.alt)}" loading="lazy"><figcaption>HAMPI · TRAVEL ILLUSTRATION</figcaption></figure>` : "";
 }
 
+function credential(item, photo) {
+  const details = list([item.issuer, item.date]);
+  return `<div class="credential${photo ? " has-certificate" : ""}">
+    <dt>${esc(item.title)}</dt>
+    <dd>${esc(details)}</dd>
+    ${photo ? `<dd class="certificate-photo">
+      <a href="${esc(photo.file)}" target="_blank" rel="noopener" aria-label="${esc(`View full certificate for ${item.title}`)}">
+        <img src="${esc(photo.thumbnail)}" alt="${esc(`${item.title} certificate awarded to Rahil Ameen S`)}"
+          width="${photo.width}" height="${photo.height}" loading="lazy" decoding="async">
+        <span aria-hidden="true">View certificate ↗</span>
+      </a>
+    </dd>` : ""}
+    ${item.evidenceUrl ? `<dd>${link(item.sourceLabel, item.evidenceUrl)}</dd>` : ""}
+  </div>`;
+}
+
 export function professionalProfile(config, content) {
   const { identity, links, work, skills } = config;
   const education = work.filter((entry) => entry.kind === "education");
   const groupedSkills = Map.groupBy(skills, (item) => item.group || "Skills");
   const evidence = collectEvidence(content).filter((item) => item.type !== "project");
+  const photos = new Map((config.certifications || []).map(({ title, photo }) => [title, photo]));
   const linkByLabel = new Map(links.map(({ label, url }) => [label, url]));
   return `<section class="intro" aria-labelledby="name">
     <div class="identity">
@@ -65,10 +82,10 @@ export function professionalProfile(config, content) {
       ${[...groupedSkills].map(([group, items]) => `<section><h3>${esc(group)}</h3><ul>${items.map((item) => `<li>${esc(item.title)}</li>`).join("")}</ul></section>`).join("")}
     </div>
   </section>
-  <section class="portfolio-section credentials" aria-labelledby="credentials-title">
+  <section class="portfolio-section credentials" id="credentials" aria-labelledby="credentials-title">
     <header class="section-head"><p class="eyebrow">TRAINING &amp; RECOGNITION</p><h2 id="credentials-title">Credentials</h2></header>
     <dl class="credential-list">
-      ${evidence.map((item) => `<div><dt>${esc(item.title)}</dt><dd>${esc(list([item.issuer, item.date]))}</dd>${item.evidenceUrl ? `<dd>${link(item.sourceLabel, item.evidenceUrl)}</dd>` : ""}</div>`).join("")}
+      ${evidence.map((item) => credential(item, photos.get(item.title))).join("")}
     </dl>
     <a class="plain-link" href="../?from-wall=1#evidence">View evidence register ↗</a>
   </section>

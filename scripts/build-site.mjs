@@ -110,12 +110,24 @@ versionAsset("code-wall.html", "./site/boot.js");
 versionAsset("code-wall.html", "glimpse.css");
 versionAsset("code-wall.html", "glimpse.js");
 
+const photos = (config.certifications ?? []).filter((item) => !item.review && item.photo).map((item) => item.photo);
+for (const photo of photos) {
+  assert.ok(Number.isInteger(photo.width) && photo.width > 0 && Number.isInteger(photo.height) && photo.height > 0,
+    `Missing dimensions for ${photo.file}`);
+  for (const path of [photo.file, photo.thumbnail]) {
+    assert.match(path, /^certificates\/[a-z0-9-]+\.webp$/);
+    assert.ok(existsSync(join(root, "site/recruiter", path)), `Missing certificate asset ${path}`);
+  }
+}
 const quicklookFile = join(target, "site/recruiter/index.html");
 const quicklookTemplate = readFileSync(quicklookFile, "utf8");
 writeFileSync(quicklookFile, quicklookTemplate.replace("<!-- PROFESSIONAL PROFILE -->", () => professionalProfile(config, content)));
 versionAsset("site/recruiter/quicklook.css", "../../assets/fonts/archivo-quicklook.woff");
 versionAsset("site/recruiter/index.html", "quicklook.css");
 versionAsset("site/recruiter/index.html", "portrait.webp");
+for (const asset of new Set(photos.flatMap((photo) => [photo.file, photo.thumbnail]))) {
+  versionAsset("site/recruiter/index.html", asset);
+}
 versionAsset("site/recruiter/index.html", "../boot.css");
 versionAsset("site/recruiter/index.html", "../boot.js");
 

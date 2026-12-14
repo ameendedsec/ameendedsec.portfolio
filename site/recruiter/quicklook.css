@@ -102,6 +102,41 @@ h3 { font-size: clamp(1.22rem, 2.25vw, 2rem); line-height: 1.09; letter-spacing:
 .credential-list div { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0,.8fr); gap: .5rem; padding: .76rem 0; border-top: 1px solid var(--rule); }
 .credential-list dt { font-weight: 650; }
 .credential-list dd { font-size: .86rem; }
+.credential-list .has-certificate {
+  grid-template-columns: minmax(0, 1fr) minmax(11rem, 16rem);
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  gap: .35rem 1.5rem;
+  padding-block: 1rem;
+}
+.has-certificate dt, .has-certificate dd:not(.certificate-photo) { grid-column: 1; }
+.certificate-photo {
+  grid-area: 1 / 2 / span 2;
+  width: min(100%, 16rem);
+  justify-self: end;
+  margin: 0;
+}
+.certificate-photo a {
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  color: var(--olive);
+  background: #fbfaf6;
+  font-weight: 710;
+  text-decoration: none;
+}
+.certificate-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #fff;
+}
+.certificate-photo span {
+  display: block;
+  padding: .36rem .6rem;
+  border-top: 1px solid var(--rule);
+}
+.certificate-photo a:hover span { text-decoration: underline; }
 .credentials > a { margin-top: .35rem; }
 .contact-panel { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 1.5rem; padding: clamp(1.5rem, 4vw, 3.25rem); background: var(--darker); color: #f3f5ec; }
 .contact-panel .eyebrow { color: #b9c9bd; margin-bottom: .45rem; }
@@ -123,6 +158,10 @@ h3 { font-size: clamp(1.22rem, 2.25vw, 2rem); line-height: 1.09; letter-spacing:
   .project-art { min-height: 184px; }
   .contact-panel, .credential-list div { grid-template-columns: minmax(0,1fr); gap: .36rem; }
   .contact-panel nav { margin-top: .55rem; }
+}
+@media (max-width: 580px) {
+  .credential-list .has-certificate { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
+  .certificate-photo { grid-area: auto; justify-self: start; margin-top: .3rem; }
 }
 @media (max-width: 420px) {
   .intro { grid-template-columns: minmax(0,1fr) 96px; padding-top: 2rem; gap: .8rem; }
@@ -148,6 +187,10 @@ h3 { font-size: clamp(1.22rem, 2.25vw, 2rem); line-height: 1.09; letter-spacing:
   h2 { font-size: 18pt; }
   body { font-size: 10.5pt; }
   .project { display: block; break-inside: avoid; }
+  .credential { break-inside: avoid; }
+  .credential-list .has-certificate { grid-template-columns: minmax(0, 1fr) 8rem; }
+  .certificate-photo { grid-area: 1 / 2 / span 2; }
+  .certificate-photo span { display: none; }
   .project-body, .contact-panel { padding: .7rem; }
   .contact-panel, .contact-panel * { color: #000 !important; background: #fff !important; }
 }
