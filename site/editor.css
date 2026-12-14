@@ -1535,11 +1535,12 @@ a.md-link:hover {
 .portrait-type {
   position: absolute;
   display: grid;
-  width: min(38cqw, 218px);
-  gap: clamp(6px, 1.9cqw, 11px);
+  justify-items: start;
+  gap: clamp(7px, 2.1cqw, 13px);
   left: 3.5%;
-  top: 44%;
-  transform: translateY(-50%);
+  top: 45%;
+  transform: translateY(-50%) skewY(-5deg);
+  transform-origin: left center;
   pointer-events: none;
 }
 
@@ -1563,20 +1564,25 @@ a.md-link:hover {
 }
 
 .portrait-name {
-  display: grid;
-  align-items: center;
-  width: 100%;
-  aspect-ratio: 1312 / 1199;
-  font: 900 min(10cqw, 54px)/0.93 "Archivo", system-ui, sans-serif;
+  display: block;
+  font: 900 min(10.95cqw, 64px)/0.93 "Archivo", system-ui, sans-serif;
   font-variation-settings: "wdth" 68;
   color: var(--ink);
+  letter-spacing: -0.03em;
+  word-spacing: 0.12em;
   white-space: pre;
+  padding-right: 0.06em;
   text-transform: uppercase;
+  transform: skewX(-10deg) scaleX(0.86);
+  transform-origin: left;
+  mask-image: url("assets/letterprint.png"), linear-gradient(168deg, #000 0 79%, #0009 100%);
+  mask-size: clamp(48px, 15cqw, 80px) auto, 100% 100%;
+  mask-repeat: repeat, no-repeat;
+  mask-composite: intersect;
 }
 
-.portrait-name img {
-  width: 100%;
-  height: auto;
+@media (forced-colors: active) {
+  .portrait-name { mask-image: none; }
 }
 
 .portrait-hint {
@@ -1589,7 +1595,6 @@ a.md-link:hover {
 
 .portrait-role,
 .portrait-city {
-  justify-self: center;
   font: 860 clamp(10px, 2.8cqw, 15px)/1 "Archivo", system-ui, sans-serif;
   letter-spacing: 0.09em;
   transform: skewX(-7deg);

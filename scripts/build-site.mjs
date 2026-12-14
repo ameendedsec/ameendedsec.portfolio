@@ -23,9 +23,10 @@ assert.deepEqual(themes.map((theme) => theme.name), content.palettes.map((theme)
 assert.deepEqual(themes.map((theme) => theme.slug), wall.themes.map((theme) => theme.name));
 assert.ok(wall.files.length > 0);
 assert.ok(existsSync(join(root, "site/assets/boot-animation.mp4")), "Missing boot video");
-for (const image of ["rahil.png", "hoodie.webp", "rahil-ameen-s.webp"]) {
+for (const image of ["rahil.png", "hoodie.webp"]) {
   assert.ok(existsSync(join(root, "site/assets", image)), `Missing portrait layer: ${image}`);
 }
+assert.ok(existsSync(join(root, "site/assets/letterprint.png")), "Missing portrait title texture");
 for (const theme of themes) assert.ok(existsSync(join(root, "site", theme.image)), `Missing theme image: ${theme.slug}`);
 for (const project of content.projects) {
   for (const shot of project.images) assert.ok(existsSync(join(root, "site", shot.file)), `Missing project image: ${shot.file}`);

@@ -80,8 +80,8 @@ function makeScenes(host, photo, hood, contours) {
   const color = (key) => css.getPropertyValue("--" + key).trim();
   const accent = color("accent"), ink = color("ink"), bg = color("bg");
   const size = Math.min(w * 0.9, h * 1.11);
-  // Leave a gap after the wordmark, even at the widest point of the hood.
-  const cx = Math.max(w * 0.675, w * 0.435 + size * 0.42);
+  // Reserve the left 40% for the name even on a very narrow phone.
+  const cx = Math.max(w * 0.675, w * 0.4 + size * 0.42);
   const y = (h - size) * 0.38;
   host.style.setProperty("--portrait-center", `${cx / w * 100}%`);
   host.style.setProperty("--portrait-halo", `${h * 0.72}px`);
@@ -244,20 +244,13 @@ export function createPortrait(host, name) {
         <path class="pause" d="M3 2h3v12H3zM10 2h3v12h-3z"/>
       </svg>
     </button>`;
-  const photo = host.querySelector(".portrait-source");
+  const photo = host.querySelector("img");
   const reveal = host.querySelector(".portrait-reveal");
   const control = host.querySelector(".portrait-play");
   const canvas = host.querySelector(".portrait-image");
   const contours = host.querySelector(".portrait-contours");
   const ctx = canvas.getContext("2d");
-  const title = host.querySelector(".portrait-name");
-  title.textContent = name.replace(" ", "\n");
-  if (name === "Rahil Ameen S") {
-    const mark = new Image();
-    mark.alt = name;
-    mark.onload = () => title.replaceChildren(mark);
-    mark.src = "assets/rahil-ameen-s.webp";
-  }
+  host.querySelector("strong").textContent = name.replace(" ", "\n");
   reveal.setAttribute("aria-label", `${name} — switch between photograph and hooded mask`);
   const hood = new Image();
   hood.src = "assets/hoodie.webp";
