@@ -27,7 +27,7 @@ assert.ok(wall.files.length > 0);
 for (const { id } of readJSON("site/labs/index.json")) {
   assert.ok(Object.hasOwn(readJSON(`site/labs/${id}.json`), "objective"), `Missing objective for ${id}`);
 }
-for (const image of ["rahil.webp", "hoodie.webp", "portfolio-preview.jpg"]) {
+for (const image of ["rahil-display.webp", "hoodie.webp", "portfolio-preview.jpg"]) {
   assert.ok(existsSync(join(root, "site/assets", image)), `Missing portfolio image: ${image}`);
 }
 for (const theme of themes) assert.ok(existsSync(join(root, "site", theme.image)), `Missing theme image: ${theme.slug}`);
@@ -56,13 +56,14 @@ function versionAsset(file, asset) {
   const hash = createHash("sha256").update(bytes).digest("hex").slice(0, 12);
   writeFileSync(path, source.replaceAll(ref, `"${asset}?v=${hash}"`));
 }
+versionAsset("site/portrait.js", "assets/rahil-display.webp");
 versionAsset("site/portrait.js", "assets/rahil.webp");
-versionAsset("site/index.html", "assets/rahil.webp");
+versionAsset("site/index.html", "assets/rahil-display.webp");
 versionAsset("site/portrait.js", "assets/hoodie.webp");
 versionAsset("site/index.html", "assets/hoodie.webp");
 versionAsset("site/index.html", "assets/editor-loading.gif");
 versionAsset("site/index.html", "assets/editor-loading-still.png");
-for (const asset of ["rahil.webp", "hoodie.webp", "editor-loading.gif"]) {
+for (const asset of ["rahil-display.webp", "hoodie.webp", "editor-loading.gif"]) {
   versionAsset("code-wall.html", "./site/assets/" + asset);
 }
 versionAsset("site/watch.js", "./worm.js");
@@ -75,7 +76,14 @@ for (const module of ["portrait", "wheel", "watch", "circuit-background", "bar",
   versionAsset("site/editor.js", `./${module}.js`);
 }
 const editorPage = join(target, "site/index.html");
-const editorData = JSON.stringify([content, { themes }, readJSON("site/stack.json"), readJSON("site/months.json"), snapshot])
+const themeThumbs = { ...content.themeThumbs };
+for (const theme of themes) {
+  const thumbnail = themeThumbs[theme.slug] || theme.image;
+  if (thumbnail.endsWith(".svg")) {
+    themeThumbs[theme.slug] = "data:image/svg+xml;base64," + readFileSync(join(root, "site", thumbnail)).toString("base64");
+  }
+}
+const editorData = JSON.stringify([{ ...content, themeThumbs }, { themes }, readJSON("site/stack.json"), readJSON("site/months.json"), snapshot])
   .replaceAll("<", "\\u003c");
 const editorTemplate = readFileSync(editorPage, "utf8");
 assert.ok(editorTemplate.includes("<!-- EDITOR DATA -->"));
@@ -89,6 +97,7 @@ writeFileSync(editorPage, editorTemplate
   .replace("<!-- EDITOR PRELOADS -->", () => editorPreloads)
   .replace("<!-- EDITOR DATA -->", () => editorData));
 versionAsset("site/editor.js", "content.json");
+versionAsset("site/editor.js", "assets/themes-card.webp");
 versionAsset("site/index.html", "editor.css");
 versionAsset("site/index.html", "editor.js");
 versionAsset("site/index.html", "lab.css");

@@ -4,7 +4,8 @@ import { zoomButton } from "./lightbox.js";
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const narrow = matchMedia("(max-width: 700px)");
 const fine = matchMedia("(pointer: fine)");
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const nextFrame = () => new Promise(requestAnimationFrame);
+const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 const RUN = { every: 3800, hold: 8000 };
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const PLAY = "M6 3 17 10 6 17Z";
@@ -109,7 +110,7 @@ function row(segments, className = "") {
 }
 
 export function prompt(cwd, branch) {
-  return [["ameen", "t-user"], ["@dev", "t-host"], " ", [cwd, "t-path"], ...(branch ? [" ", [`(${branch})`, "t-git"]] : [])];
+  return [["ameen", "t-user"], ["@hacker", "t-host"], " ", [cwd, "t-path"], ...(branch ? [" ", [`(${branch})`, "t-git"]] : [])];
 }
 
 function buildCalendar({ days, months = [], done = "" }) {
@@ -545,6 +546,11 @@ export function createTerminal(buffer, options) {
     if (!following || !node.isConnected) return;
     const caret = Array.from(node.getClientRects()).at(-1);
     if (!caret) return;
+    const archive = node.closest(".arc");
+    if (archive) {
+      const frame = archive.getBoundingClientRect();
+      if (caret.bottom > frame.bottom - 26) archive.scrollTop += caret.bottom - frame.bottom + 26;
+    }
     const bottom = buffer.getBoundingClientRect().bottom - 30;
     const change = caret.bottom - bottom;
     if (change <= 1) return;
@@ -557,63 +563,91 @@ export function createTerminal(buffer, options) {
     if (!following) return;
     const remaining = scrollGoal - buffer.scrollTop;
     if (remaining < 1) return;
-    buffer.scrollTop += Math.max(1, remaining * .24);
+    buffer.scrollTop += Math.max(1, remaining * .28);
     if (scrollGoal - buffer.scrollTop > 1) scrollFrame = requestAnimationFrame(scrollTowardsCaret);
   }
 
-  async function print(node, mine, command) {
-    const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
-    const parts = [];
-    while (walker.nextNode()) parts.push({ node: walker.currentNode, chars: Array.from(walker.currentNode.textContent) });
-    const length = parts.reduce((sum, part) => sum + part.chars.length, 0);
-    if (!length) {
-      node.classList.remove("is-print-queued");
-      return;
-    }
+  function stageText(root) {
+    if (reduced.matches || !root) return [];
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        if (!node.data.trim() || node.parentElement.closest("svg, script, style, [hidden], .t-measure")) {
+          return NodeFilter.FILTER_REJECT;
+        }
+        return NodeFilter.FILTER_ACCEPT;
+      },
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    return nodes.map((node) => {
+      const live = make("span", "print-live");
+      const rest = make("span", "print-rest", node.data);
+      node.replaceWith(live, rest);
+      return { node, live, rest };
+    });
+  }
 
-    for (const part of parts) {
-      part.live = make("span", "");
-      part.rest = make("span", "print-rest", part.chars.join(""));
-      part.node.replaceWith(part.live, part.rest);
-    }
-    node.classList.remove("is-print-queued");
-    // Keep heading and prose wrapping stable by leaving the unwritten part in layout.
-    const step = Math.max(1, Math.ceil(length / (command ? 23 : 35)));
+  async function print(parts, mine, command = false) {
     try {
-      for (let end = step; mine === token && !reduced.matches; end += step) {
-        let left = end;
-        let caret;
-        let key;
-        for (const part of parts) {
-          const count = Math.max(0, Math.min(left, part.chars.length));
-          if (part.count !== count) {
-            part.count = count;
-            part.live.textContent = part.chars.slice(0, count).join("");
-            part.rest.textContent = part.chars.slice(count).join("");
-          }
-          if (count) {
-            caret = part.live;
-            key = part.chars[count - 1];
-          }
-          left -= part.chars.length;
+      for (const { node, live, rest } of parts) {
+        for (const { segment, index } of graphemes.segment(node.data)) {
+          if (mine !== token || reduced.matches) return;
+          const end = index + segment.length;
+          live.textContent = node.data.slice(0, end);
+          rest.textContent = node.data.slice(end);
+          keepVisible(live);
+          options.watch?.traceText(live);
+          options.watch?.pressChar(segment);
+          await nextFrame();
         }
-        if (caret) {
-          keepVisible(caret);
-          options.watch?.traceText(caret);
-          if (key) options.watch?.pressChar(key);
+      }
+      if (command && mine === token && !reduced.matches) options.watch?.pressKey("Enter", false, true);
+    } finally {
+      for (const { node, live, rest } of parts) {
+        live.replaceWith(node);
+        rest.remove();
+      }
+    }
+  }
+
+  function finishCalendar(cal) {
+    cal.cells.forEach((cell) => cell.classList.add("is-on"));
+    if (cal.done) cal.live.replaceChildren(make("span", "t-done", cal.done));
+    else cal.args.replaceChildren(...monthParts(cal.steps.at(-1)).map(([text, cls]) => make("span", cls, text)));
+  }
+
+  async function printCalendar(cal, mine, labels) {
+    await print(labels, mine);
+    cal.live.classList.remove("print-rest");
+    let head;
+    let first = true;
+    try {
+      for (const step of cal.steps) {
+        if (mine !== token || reduced.matches) return;
+        cal.args.replaceChildren(...monthParts(step).map(([text, cls]) => make("span", cls, text)));
+        await print(stageText(first ? cal.live : cal.args), mine);
+        first = false;
+        for (let i = step.first; i <= step.last; i++) {
+          if (mine !== token || reduced.matches) return;
+          head?.classList.remove("is-head");
+          head = cal.cells[i];
+          head.classList.add("is-on", "is-head");
+          keepVisible(head);
+          const r = head.getBoundingClientRect();
+          const view = buffer.getBoundingClientRect();
+          if (r.width && r.top >= view.top && r.bottom <= view.bottom) {
+            options.watch?.focus(r.left + r.width / 2, r.top + r.height / 2, true);
+          }
+          await nextFrame();
         }
-        if (end >= length) break;
-        await sleep(command ? 24 : 19);
+      }
+      if (cal.done && mine === token) {
+        cal.live.replaceChildren(make("span", "t-done", cal.done));
+        await print(stageText(cal.live), mine);
       }
     } finally {
-      for (const part of parts) {
-        part.live.replaceWith(part.node);
-        part.rest.remove();
-      }
-    }
-    if (mine === token && !reduced.matches) {
-      options.watch?.traceText(node);
-      if (command) options.watch?.pressKey("Enter", false, true);
+      head?.classList.remove("is-head");
+      if (mine === token) finishCalendar(cal);
     }
   }
 
@@ -621,32 +655,61 @@ export function createTerminal(buffer, options) {
     if (!printReady || !printQueue.length || printing === token) return;
     const mine = token;
     printing = mine;
+    const live = buffer.getAttribute("aria-live");
+    buffer.setAttribute("aria-live", "off");
     onTyping?.(true);
     try {
-      await sleep(70);
+      await nextFrame();
       while (mine === token && printQueue.length) {
-        const { node, command } = printQueue.shift();
-        if (node.isConnected && (following || command)) await print(node, mine, command);
-        else node.classList.remove("is-print-queued");
+        const job = printQueue.shift();
+        if (job.calendar) await printCalendar(job.calendar, mine, job.parts);
+        else {
+          const parts = job.ready ? await job.ready : job.parts;
+          await print(parts, mine, job.command);
+        }
       }
     } finally {
       if (mine === token) {
         printing = 0;
+        if (live) buffer.setAttribute("aria-live", live);
+        else buffer.removeAttribute("aria-live");
         onTyping?.(false);
       }
     }
   }
 
   function addPrint(node, command = false) {
-    if (reduced.matches || !node?.textContent.trim()) return;
-    node.classList.add("is-print-queued");
-    printQueue.push({ node, command });
+    const parts = stageText(node);
+    if (parts.length) printQueue.push({ parts, command });
+  }
+
+  function mountOutput(block, mine) {
+    const host = make("div", "t-mount");
+    buffer.append(host);
+    if (!block.waitForContent || reduced.matches) {
+      mounts.push(block.mount(host, () => {}));
+      addPrint(host);
+      return;
+    }
+    // Reserve the mount's place in the transcript until its data has loaded.
+    let finish;
+    printQueue.push({ ready: new Promise((resolve) => { finish = resolve; }) });
+    host.classList.add("is-mount-pending");
+    const cleanup = block.mount(host, () => {
+      finish(mine === token ? stageText(host) : []);
+      host.classList.remove("is-mount-pending");
+    });
+    mounts.push(() => {
+      finish([]);
+      cleanup?.();
+    });
   }
 
   function showOutput(spec, mine) {
-    let projected = 0;
-    spec.blocks.forEach((block, i) => {
-      buffer.append(row(prompt(spec.cwd, spec.branch), "t-prompt-row"));
+    for (const block of spec.blocks) {
+      const promptLine = row(prompt(spec.cwd, spec.branch), "t-prompt-row");
+      buffer.append(promptLine);
+      addPrint(promptLine.firstChild);
       const cmd = make("span", "t-cmd", block.cmd);
       const line = row([["› ", "t-caret"]]);
       line.firstChild.append(cmd);
@@ -654,44 +717,35 @@ export function createTerminal(buffer, options) {
       if (block.link) {
         cmd.replaceChildren(block.cmd.slice(0, block.cmd.length - block.link.text.length));
         fill(cmd, [[block.link.text, "", block.link.href]]);
-      } else if (i === 0) addPrint(cmd, true);
+      }
+      addPrint(line.firstChild, true);
       for (const out of block.out || []) {
         const output = row(out.segments, out.className);
         buffer.append(output);
-        const notable = output.matches(".reading-row, .t-bio, .profile-event, .skill-group") || output.querySelector(".md-h");
-        if (notable && projected < 5 && !output.querySelector("a, button")) {
-          addPrint(output.firstChild);
-          projected++;
-        }
+        addPrint(output.firstChild);
       }
-      if (block.mount) {
-        const host = make("div", "t-mount");
-        buffer.append(host);
-        mounts.push(block.mount(host, () => {
-          if (mine !== token || !block.printIntro) return;
-          const copy = host.querySelectorAll(
-            ":scope > .file-heading, :scope > .file-lede, .lab-card > strong, " +
-            ".evidence-section > h3, .case-note > h3"
-          );
-          for (const node of Array.from(copy).slice(0, 5)) addPrint(node);
-          printNext();
-        }));
-      }
+      if (block.mount) mountOutput(block, mine);
       if (block.calendar) {
         const cal = buildCalendar(block.calendar);
         buffer.append(cal.code, cal.block);
-        cal.cells.forEach((cell) => cell.classList.add("is-on"));
-        if (cal.done) cal.live.replaceChildren(make("span", "t-done", cal.done));
-        else cal.args.replaceChildren(...monthParts(cal.steps.at(-1)).map(([text, cls]) => make("span", cls, text)));
+        if (reduced.matches) finishCalendar(cal);
+        else {
+          cal.live.classList.add("print-rest");
+          printQueue.push({ calendar: cal, parts: stageText(cal.block) });
+        }
       }
       if (block.viewer && viewer) {
         buffer.append(viewer.figure);
         showShot(0);
+        addPrint(viewer.figure.querySelector("figcaption"));
         restart(false);
       }
-    });
-    buffer.append(row(prompt(spec.cwd, spec.branch), "t-prompt-row"), row([["› ", "t-caret"], ["", "t-cursor"]], "t-idle"));
+    }
+    const idle = row(prompt(spec.cwd, spec.branch), "t-prompt-row");
+    buffer.append(idle, row([["› ", "t-caret"], ["", "t-cursor"]], "t-idle"));
+    addPrint(idle.firstChild);
   }
+
 
   return {
     show(spec, defer = false) {
@@ -710,8 +764,13 @@ export function createTerminal(buffer, options) {
         const host = make("div", "wave");
         buffer.append(host);
         hero = spec.hero(host);
+        addPrint(host.querySelector(".portrait-type"));
       }
-      for (const out of spec.head || []) buffer.append(row(out.segments, out.className));
+      for (const out of spec.head || []) {
+        const line = row(out.segments, out.className);
+        buffer.append(line);
+        addPrint(line.firstChild);
+      }
       showOutput(spec, mine);
       printReady = !defer;
       printNext();

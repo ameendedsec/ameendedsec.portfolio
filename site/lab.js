@@ -433,7 +433,9 @@ export function mountLab(host, id, system, onReady) {
     }
     onReady?.();
   }).catch(() => {
-    if (!signal.aborted) loading.textContent = "This case could not load. Reopen lab/ to try again.";
+    if (signal.aborted) return;
+    loading.textContent = "This case could not load. Reopen lab/ to try again.";
+    onReady?.();
   });
   return () => {
     events.abort();

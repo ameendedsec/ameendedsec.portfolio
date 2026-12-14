@@ -24,7 +24,12 @@
     // Prevent a flash of the plain HTML fallback during the route change.
     document.documentElement.classList.add("editor-loading");
     const restoreSummary = () => document.documentElement.classList.remove("editor-loading");
-    setTimeout(restoreSummary, 2400);
+    setTimeout(() => {
+      if (!document.documentElement.classList.contains("editor-initializing")) restoreSummary();
+    }, 2400);
+    window.addEventListener("unhandledrejection", () => {
+      if (document.documentElement.classList.contains("editor-loading")) restoreSummary();
+    });
     window.addEventListener("error", (event) => {
       if (event.target?.matches?.('script[type="module"]') || event.filename?.includes("editor.js")) restoreSummary();
     }, true);

@@ -446,12 +446,15 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
     const column = buffer.contains(node) ? quietArea() || buffer.getBoundingClientRect()
       : node.closest(".bar-sub")?.getBoundingClientRect();
     if (!column?.right) return null;
+    const archive = node.closest(".arc")?.getBoundingClientRect();
+    const top = archive ? Math.max(column.top, archive.top) : column.top;
+    const bottom = archive ? Math.min(column.bottom, archive.bottom) : column.bottom;
     textRange.selectNodeContents(node);
     const rects = textRange.getClientRects();
     for (let i = rects.length - 1; i >= 0; i--) {
       const rect = rects[i];
       const y = (rect.top + rect.bottom) / 2;
-      if (rect.width && y > column.top && y < column.bottom && rect.left < column.right && rect.right > column.left) {
+      if (rect.width && y > top && y < bottom && rect.left < column.right && rect.right > column.left) {
         return { x: Math.min(rect.right + 2, column.right - 1), y };
       }
     }
@@ -492,9 +495,9 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
   }
 
   function targetAt(now) {
+    if (focus.writing && now - focus.at < TRACE_MS) return focus;
     if (worm?.inner()) return null;
     const trackingPointer = pointer.x >= 0 && now - pointer.at < POINTER_MS;
-    if (focus.writing && now - focus.at < TRACE_MS) return focus;
     if (now - focus.at < FOCUS_MS && (!trackingPointer || focus.at > pointer.at)) return focus;
     return trackingPointer ? pointer : null;
   }
@@ -875,8 +878,9 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
     const strength = writing
       ? .85 * (1 - clamp((focusAge - 320) / (TRACE_MS - 320), 0, 1))
       : (inReadingColumn ? .22 : .5) * (1 - clamp((now - target.at - 900) / 1600, 0, 1));
-    const x = target.x + t.lost[0] * 70 * lost;
-    const y = target.y + t.lost[1] * 45 * lost;
+    const distortion = writing ? 0 : lost;
+    const x = target.x + t.lost[0] * 70 * distortion;
+    const y = target.y + t.lost[1] * 45 * distortion;
     g.save();
     g.lineWidth = writing ? 1 : .8;
     g.strokeStyle = `rgba(${colors.accent}, ${(strength * alpha).toFixed(3)})`;
@@ -1045,7 +1049,7 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
   window.addEventListener("pointermove", onMove, { passive: true });
   window.addEventListener("pointerdown", onDown, { passive: true });
   window.addEventListener("touchstart", onTouch, { passive: true });
-  buffer.addEventListener("scroll", onScroll, { passive: true });
+  buffer.addEventListener("scroll", onScroll, { passive: true, capture: true });
   document.documentElement.addEventListener("pointerleave", onLeave);
   window.addEventListener("resize", resize);
   document.addEventListener("visibilitychange", wake);
@@ -1086,7 +1090,7 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
       window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("touchstart", onTouch);
       window.removeEventListener("resize", resize);
-      buffer.removeEventListener("scroll", onScroll);
+      buffer.removeEventListener("scroll", onScroll, true);
       document.removeEventListener("visibilitychange", wake);
       document.documentElement.removeEventListener("pointerleave", onLeave);
     },

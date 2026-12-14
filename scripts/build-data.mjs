@@ -83,7 +83,7 @@ function syncIdentity() {
   // site/terminal.js
   let term = read("site/terminal.js");
   term = term
-    .replace(/return \[\["[^"]*", "t-user"\], \["@dev", "t-host"\]/, `return [[${JSON.stringify(ID.terminalUser || "dev")}, "t-user"], ["@dev", "t-host"]`)
+    .replace(/return \[\["[^"]*", "t-user"\], \["@hacker", "t-host"\]/, `return [[${JSON.stringify(ID.terminalUser || "dev")}, "t-user"], ["@hacker", "t-host"]`)
     .replace(/item\.owner !== "[^"]*"/, `item.owner !== ${JSON.stringify(OWNER)}`);
   write("site/terminal.js", term);
 

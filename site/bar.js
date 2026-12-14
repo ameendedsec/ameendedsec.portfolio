@@ -23,7 +23,6 @@ export function createBar(host) {
   const hunt = host.querySelector(".hunt");
   const keys = host.querySelector(".keys");
   const graph = host.querySelector(".bar-graph");
-  const den = host.querySelector(".den");
   const canvas = graph.querySelector("canvas");
   const span = graph.querySelector(".span");
   const end = graph.querySelector(".end");
@@ -121,7 +120,6 @@ export function createBar(host) {
   }
 
   narrow.addEventListener("change", draw);
-  if (den) new ResizeObserver(() => (den.style.right = `${graph.offsetWidth + 2}px`)).observe(graph);
   recolor();
   paintGhost();
   return { setView, setState, setExperience, setTyping, setKeys, setActivity, recolor };

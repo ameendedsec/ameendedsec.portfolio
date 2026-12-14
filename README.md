@@ -10,10 +10,10 @@ A portfolio for a cybersecurity student at REVA University in Bengaluru. It open
 
 1. The portfolio opens with the original boot clip. Select the skip icon or press **Esc** to go straight to the code wall.
 2. Move the pointer or drag across the code wall to disturb the ASCII waves. Hold **Enter** or press and hold the control on a touch screen to dive into the editor. Release early to rewind the eye and zoom.
-3. Scroll or drag the project wheel to browse. Use **↑/↓** or **j/k** with the wheel focused, then press **Enter** to open a file. On mobile, tap **Browse files** to open the wheel. Back and Forward revisit files you open.
+3. Scroll or drag the project wheel to browse. Use **↑/↓** or **j/k** with the wheel focused, then press **Enter** to open a file. On mobile, tap **Browse files** to open the wheel. Back and Forward revisit files you open. The eye prints the text one character at a time and follows the caret. Scrolling manually takes control of the viewport.
 4. In **whoami**, move or swipe across the portrait to reveal the hood. Click, tap, or press **Enter** with the portrait focused to switch the full image. The pause control stops the automatic reveal and moving contour lines.
 5. Open **Professional Mode** for an illustrated, printable profile. In **lab/**, plot packet routes, mark findings in a sample response, and scrub a shipment timeline. **evidence.md** records the sources linked to the case files.
-6. Open **themes/** or type `:theme` to browse palettes. Type `:intro` to replay the opening.
+6. Open **themes/** or type `:theme` to browse palettes. Toggle **WORM** in the status bar or type `:intro` to replay the opening.
 
 [Code wall](docs/screenshots/intro.webp) · [Project page](docs/screenshots/project.webp) · [Mobile layout](docs/screenshots/mobile.webp)
 

@@ -116,7 +116,7 @@ test("the single interactive portrait preserves the original photograph without 
   });
   await page.goto(editor);
   const portrait = page.locator(".portrait.is-ready");
-  await expect(portrait.locator("img")).toHaveAttribute("src", /assets\/rahil\.webp/);
+  await expect(portrait.locator("img")).toHaveAttribute("src", /assets\/rahil-display\.webp/);
   await expect(portrait).not.toHaveAttribute("data-contours-playing", "");
   await expect(portrait.getByRole("group", { name: "Portrait treatments" })).toHaveCount(0);
   await expect(portrait.getByRole("button", { name: /switch between photograph and hooded mask/ })).toBeEnabled();
@@ -247,6 +247,10 @@ test.describe("touch", () => {
     await expect(page.locator(".portrait.is-ready")).toBeVisible();
     await page.getByRole("button", { name: /switch between photograph and hooded mask/ }).tap();
     expect(await fits()).toBe(true);
+    const worm = await page.getByRole("button", { name: "worm", exact: true }).boundingBox();
+    const eye = await page.locator(".eye-dock").boundingBox();
+    expect(worm.x + worm.width).toBeLessThanOrEqual(eye.x);
+
     await page.getByRole("link", { name: "lab", exact: true }).tap();
     await page.getByRole("link", { name: /ChainShield Incident/ }).tap();
     await expect(page.getByRole("heading", { name: "ChainShield Incident" })).toBeVisible();
@@ -427,7 +431,7 @@ test("the hourglass covers initial preparation and the phone follows the printed
   await page.emulateMedia({ reducedMotion: "no-preference" });
   let releasePortrait;
   const gate = new Promise((resolve) => { releasePortrait = resolve; });
-  await page.route("**/assets/rahil.webp?*", async (route) => {
+  await page.route("**/assets/rahil-display.webp?*", async (route) => {
     await gate;
     await route.continue();
   });
@@ -436,12 +440,38 @@ test("the hourglass covers initial preparation and the phone follows the printed
     await page.goto(editor, { waitUntil: "domcontentloaded" });
     await expect(loader).toBeVisible();
     await expect.poll(() => loader.evaluate((node) => node.complete && node.naturalWidth === 400)).toBe(true);
+    // The previous timeout revealed the shell at 2.4 seconds.
+    await page.waitForTimeout(2500);
     await expect(page.locator(".editor-ready")).toHaveCount(0);
+    await expect(loader).toBeVisible();
   } finally {
     releasePortrait();
   }
   await expect(page.locator(".portrait.is-ready")).toBeVisible();
   await expect(loader).toBeHidden();
-  await expect.poll(() => page.locator(".buffer").evaluate((node) => node.scrollTop)).toBeGreaterThan(80);
+  await expect.poll(() => page.locator(".buffer").evaluate((node) => node.scrollTop), { timeout: 10000 }).toBeGreaterThan(80);
   await expect(page.locator(".profile-highlight").first()).toContainText("REVA University");
+});
+
+test("the Stack file types one character at a time and scans individual GitHub boxes", async ({ page }) => {
+  test.setTimeout(35_000);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => {
+    window.promptLengths = [];
+    const observer = new MutationObserver((records) => {
+      for (const { target } of records) {
+        if (target.matches?.(".t-host .print-live")) window.promptLengths.push(target.textContent.length);
+      }
+    });
+    observer.observe(document, { childList: true, subtree: true });
+  });
+  await page.goto(editor + "#stack");
+  await expect(page.locator(".buffer .t-host").first()).toHaveText("@hacker");
+  await expect.poll(() => page.evaluate(() => window.promptLengths.slice(0, 7))).toEqual([1, 2, 3, 4, 5, 6, 7]);
+  const days = page.locator(".t-cal > i");
+  const total = await days.count();
+  expect(total).toBeGreaterThan(30);
+  await expect.poll(() => page.locator(".t-cal > i.is-on").count(), { timeout: 24_000 }).toBeGreaterThan(0);
+  expect(await page.locator(".t-cal > i.is-on").count()).toBeLessThan(total);
+  await expect(page.locator(".t-cal > i.is-head")).toHaveCount(1);
 });

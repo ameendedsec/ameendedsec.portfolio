@@ -18,7 +18,7 @@
 <link rel="preload" href="../assets/fonts/IBMPlexMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../intros/shared/frame.css">
-<link rel="preload" href="assets/rahil.webp" as="image">
+<link rel="preload" href="assets/rahil-display.webp" as="image" fetchpriority="high">
 <link rel="preload" href="assets/hoodie.webp" as="image">
 <link rel="stylesheet" href="editor.css">
 <link rel="stylesheet" href="boot.css">
@@ -76,7 +76,7 @@
       <p class="col"><span class="label">EYE</span><span class="value" data-k="eye">closed</span></p>
       <p class="col"><span class="label">GHOST</span><span class="value" data-k="ghost">idle</span></p>
     </div>
-    <button class="den" type="button" aria-label="worm" aria-pressed="false" data-tip="wake the worm"></button>
+    <button class="den" type="button" aria-label="worm" aria-pressed="false" data-tip="wake the worm"><span aria-hidden="true">WORM</span></button>
     <div class="eye-host eye-dock" aria-hidden="true"></div>
     <p class="bar-graph" aria-hidden="true"><span class="label span">GITHUB ACTIVITY</span><span class="value end"></span><canvas></canvas></p>
   </div>

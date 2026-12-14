@@ -47,9 +47,10 @@ export function createArchive(host, themes, { stats = {}, thumbs = {}, current =
       button.setAttribute("aria-label", `${theme.name}. ${theme.description}.${theme.included ? " Ships with Omarchy." : ""}`);
       button.setAttribute("aria-pressed", "false");
       const img = make("img");
-      img.src = thumbs[theme.slug] || theme.image;
+      const source = thumbs[theme.slug] || theme.image;
+      img.loading = source.startsWith("data:image/") || theme.image.endsWith(".svg") ? "eager" : "lazy";
+      img.src = source;
       img.alt = "";
-      img.loading = "lazy";
       img.decoding = "async";
       img.width = 640;
       img.height = 360;

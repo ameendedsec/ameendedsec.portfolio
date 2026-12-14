@@ -222,7 +222,7 @@ export function createPortrait(host, name) {
   host.classList.add("portrait");
   host.innerHTML = `
     <button type="button" class="portrait-reveal">
-      <img class="portrait-source" src="assets/rahil.webp" alt="">
+      <img class="portrait-source" src="assets/rahil-display.webp" alt="">
       <canvas class="portrait-contours" aria-hidden="true"></canvas>
       <canvas class="portrait-image" aria-hidden="true"></canvas>
       <span class="portrait-type">
@@ -409,7 +409,11 @@ export function createPortrait(host, name) {
     visible = entry.isIntersecting;
     sync();
   });
-  const prepared = Promise.all([photo.decode(), hood.decode().catch(() => null)]).then(ready).catch(() => {
+  const photoReady = photo.decode().catch(() => {
+    photo.src = "assets/rahil.webp";
+    return photo.decode();
+  });
+  const prepared = Promise.all([photoReady, hood.decode().catch(() => null)]).then(ready).catch(() => {
     reveal.disabled = true;
   });
 

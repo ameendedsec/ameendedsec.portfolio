@@ -11,6 +11,8 @@ import { createSystemState } from "./system-state.js";
 import { collectEvidence, mountCaseFile, mountEvidence } from "./evidence.js";
 import { mountEntities, mountNote } from "./entities.js";
 
+document.documentElement.classList.add("editor-initializing");
+
 const $ = (selector) => document.querySelector(selector);
 const make = (tag, className, text) => {
   const node = document.createElement(tag);
@@ -203,7 +205,9 @@ const isAvailable = (entry) => !entry.secret || system.current.discovered.includ
 const items = entries.filter((entry) => !entry.parent).map((entry) =>
   entry.kind === "project"
     ? { entry, label: entry.label, tile: ["chainshield-ai-2.0", "explore-karnataka"].includes(entry.id) ? entry.id : undefined, src: entry.data.images[0]?.file, pushed: entry.data.pushed }
-    : { entry, label: entry.label, tile: entry.tile },
+    : entry.kind === "themes"
+      ? { entry, label: entry.label, src: "assets/themes-card.webp" }
+      : { entry, label: entry.label, tile: entry.tile },
 );
 
 const bar = createBar(barHost);
@@ -627,6 +631,7 @@ function moreSpec() {
 }
 
 function systemSpec(entry) {
+  const labFile = entry.id === "lab" || Boolean(entry.caseId);
   function mount(host, ready) {
     if (entry.id === "evidence" || ["entities", "help", "why-security"].includes(entry.id)) {
       const cleanup = entry.id === "evidence" ? mountEvidence(host, evidence)
@@ -640,14 +645,16 @@ function systemSpec(entry) {
     import("./lab.js").then(({ mountLab }) => {
       if (!disposed) cleanup = mountLab(host, entry.caseId, system, ready);
     }).catch(() => {
-      if (!disposed) host.textContent = "Lab unavailable. Reopen lab/ to retry.";
+      if (disposed) return;
+      host.textContent = "Lab unavailable. Reopen lab/ to retry.";
+      ready();
     });
     return () => {
       disposed = true;
       cleanup?.();
     };
   }
-  return { cwd: "~/portfolio", branch: null, blocks: [{ cmd: `open ${entry.label}`, mount, printIntro: true }] };
+  return { cwd: "~/portfolio", branch: null, blocks: [{ cmd: `open ${entry.label}`, mount, waitForContent: labFile }] };
 }
 
 function barView(entry) {
@@ -1071,12 +1078,8 @@ if (!openEntry) {
 }
 
 async function revealEditor() {
-  const prepared = hero?.prepared;
-  if (prepared) {
-    let limit;
-    await Promise.race([prepared, new Promise((resolve) => { limit = setTimeout(resolve, 1550); })]);
-    clearTimeout(limit);
-  }
+  if (hero?.prepared) await hero.prepared;
+  document.documentElement.classList.remove("editor-initializing");
   editorVisible = true;
   document.documentElement.classList.remove("editor-loading");
   document.documentElement.classList.add("editor-ready");

@@ -526,107 +526,41 @@ a.md-link:hover {
 
 .den {
   --worm: 108, 112, 224;
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 28px;
-  height: 24px;
-  padding: 0;
-  border: 0;
-  background: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  min-height: 30px;
+  margin-top: -2px;
+  padding: 0 9px;
+  color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--ink) 26%, transparent);
+  border-radius: 99px;
+  background: var(--soft);
+  font: 600 9px/1 "Plex Mono", monospace;
+  letter-spacing: .08em;
   cursor: pointer;
 }
 
 .den::before {
   content: "";
-  position: absolute;
-  top: 0;
-  left: 5px;
-  width: 18px;
-  height: 9px;
-  box-sizing: border-box;
-  border: 1px solid color-mix(in srgb, var(--dim) 45%, transparent);
-  border-top: 0;
-  border-radius: 0 0 9px 9px;
-  transition: border-color 160ms ease;
+  width: 8px;
+  height: 8px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  color: var(--dim);
 }
 
-.den:focus-visible::before {
-  border-color: color-mix(in srgb, var(--ink) 70%, transparent);
+.den:hover, .den[aria-pressed="true"] {
+  border-color: var(--accent);
 }
 
-@media (hover: hover) {
-  .den:hover::before {
-    border-color: color-mix(in srgb, var(--ink) 70%, transparent);
-  }
+.den[aria-pressed="true"]::before {
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
-.den:focus-visible {
-  outline: 0;
-}
-
-.den::after {
-  content: "";
-  position: absolute;
-  top: 3px;
-  left: 11px;
-  width: 2px;
-  height: 2px;
-  border-radius: 1px;
-  background: rgb(var(--worm));
-  box-shadow: 4px 0 rgb(var(--worm));
-  opacity: 0;
-}
-
-.den[aria-pressed="false"]::after {
-  animation: den-eyes 8.4s ease-in-out infinite;
-}
-
-@keyframes den-eyes {
-  0%,
-  100% {
-    opacity: 0;
-    transform: none;
-  }
-  8%,
-  30% {
-    opacity: 1;
-    transform: none;
-  }
-  31% {
-    transform: scaleY(0.15);
-  }
-  32.5%,
-  45% {
-    transform: none;
-  }
-  48%,
-  57% {
-    transform: translateX(-1.5px);
-  }
-  61%,
-  64% {
-    transform: translateX(1.5px);
-  }
-  68%,
-  72% {
-    transform: none;
-  }
-  73%,
-  75% {
-    transform: scaleY(0.15);
-  }
-  74%,
-  76% {
-    transform: none;
-  }
-  86% {
-    opacity: 1;
-  }
-  92% {
-    opacity: 0;
-  }
-}
+.den:focus-visible { outline-offset: 2px; }
 
 .ln.term {
   grid-template-columns: minmax(0, 1fr);
@@ -2151,11 +2085,6 @@ a.md-link:hover {
     animation: none;
   }
 
-  .den[aria-pressed="false"]::after {
-    animation: none;
-    opacity: 0.8;
-  }
-
   .term-shot img,
   .term-shot video,
   .t-play {
@@ -2238,7 +2167,8 @@ a.md-link:hover {
     top: 4px;
     right: 3px;
   }
-  .bar-id { max-width: calc(100% - 104px); }
+  .bar-id { max-width: calc(100% - 165px); }
+  .den { position: absolute; right: 88px; top: 5px; min-height: 40px; margin: 0; }
   .bar-sub { overflow: hidden; text-overflow: ellipsis; }
 }
 @media (max-width: 370px) {
@@ -2281,7 +2211,7 @@ a.md-link:hover {
   image-rendering: pixelated;
 }
 .print-rest { visibility: hidden; }
-.is-print-queued { opacity: 0; }
+.is-mount-pending { visibility: hidden; }
 .profile-highlight {
   color: var(--accent);
   font-weight: 700;
@@ -2289,7 +2219,7 @@ a.md-link:hover {
 .profile-event { margin-block-start: .6em; }
 @media (prefers-reduced-motion: reduce) {
   .print-rest { visibility: visible; }
-  .is-print-queued { opacity: 1; }
+  .is-mount-pending { visibility: visible; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .editor-ready body > :is(.stage, canvas) { animation: editor-open 220ms var(--ease); }
