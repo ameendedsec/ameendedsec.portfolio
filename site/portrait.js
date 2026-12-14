@@ -226,9 +226,8 @@ export function createPortrait(host, name) {
       <canvas class="portrait-contours" aria-hidden="true"></canvas>
       <canvas class="portrait-image" aria-hidden="true"></canvas>
       <span class="portrait-type">
-        <span class="portrait-role portrait-print">Cybersec</span>
         <strong class="portrait-name"></strong>
-        <span class="portrait-city portrait-print">Bengaluru, IN</span>
+        <span class="portrait-caption">Cybersec / Bengaluru</span>
       </span>
       <span class="portrait-hint">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">

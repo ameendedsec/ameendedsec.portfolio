@@ -27,7 +27,6 @@ assert.ok(existsSync(join(root, "site/assets/boot-animation.mp4")), "Missing boo
 for (const image of ["rahil.png", "hoodie.webp"]) {
   assert.ok(existsSync(join(root, "site/assets", image)), `Missing portrait layer: ${image}`);
 }
-assert.ok(existsSync(join(root, "site/assets/letterprint.png")), "Missing portrait title texture");
 for (const theme of themes) assert.ok(existsSync(join(root, "site", theme.image)), `Missing theme image: ${theme.slug}`);
 for (const project of content.projects) {
   for (const shot of project.images) assert.ok(existsSync(join(root, "site", shot.file)), `Missing project image: ${shot.file}`);
@@ -44,8 +43,7 @@ for (const name of ["LICENSE", "index.html", "code-wall.html", "favicon.svg", "g
   cpSync(join(root, name), join(target, name), { recursive: true });
 }
 
-// Version the portrait dependencies first so their hashes reach the editor
-// entry points. This keeps a cached script and a newer stylesheet in sync.
+// Version the portrait module first so its hash reaches the editor entry point.
 function versionAsset(file, asset) {
   const path = join(target, "site", file);
   const source = readFileSync(path, "utf8");
@@ -55,7 +53,6 @@ function versionAsset(file, asset) {
   const hash = createHash("sha256").update(bytes).digest("hex").slice(0, 12);
   writeFileSync(path, source.replaceAll(ref, `"${asset}?v=${hash}"`));
 }
-versionAsset("editor.css", "assets/letterprint.png");
 versionAsset("editor.js", "./portrait.js");
 versionAsset("index.html", "editor.css");
 versionAsset("index.html", "editor.js");

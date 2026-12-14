@@ -1536,53 +1536,57 @@ a.md-link:hover {
   position: absolute;
   display: grid;
   justify-items: start;
-  gap: clamp(7px, 2.1cqw, 13px);
+  gap: clamp(8px, 2.2cqw, 14px);
   left: 3.5%;
   top: 45%;
-  transform: translateY(-50%) skewY(-5deg);
-  transform-origin: left center;
+  transform: translateY(-50%);
   pointer-events: none;
-}
-
-.portrait-print {
-  color: var(--ink);
-  text-transform: uppercase;
-}
-
-@supports (background-clip: text) {
-  .portrait-print {
-    color: transparent;
-    background:
-      repeating-linear-gradient(127deg,
-        transparent 0 1.3px, color-mix(in srgb, var(--bg) 88%, transparent) 1.3px 2px,
-        transparent 2px 3.3px),
-      repeating-linear-gradient(4deg,
-        var(--ink) 0 3px, color-mix(in srgb, var(--ink) 66%, var(--bg)) 3px 4px,
-        var(--ink) 4px 6px);
-    background-clip: text;
-  }
 }
 
 .portrait-name {
   display: block;
-  font: 900 min(10.95cqw, 64px)/0.93 "Archivo", system-ui, sans-serif;
-  font-variation-settings: "wdth" 68;
+  font: 900 min(9.5cqw, 56px)/0.94 "Archivo", system-ui, sans-serif;
+  font-stretch: 70%;
   color: var(--ink);
-  letter-spacing: -0.03em;
-  word-spacing: 0.12em;
+  letter-spacing: -0.035em;
+  word-spacing: 0.08em;
   white-space: pre;
-  padding-right: 0.06em;
   text-transform: uppercase;
-  transform: skewX(-10deg) scaleX(0.86);
-  transform-origin: left;
-  mask-image: url("assets/letterprint.png"), linear-gradient(168deg, #000 0 79%, #0009 100%);
-  mask-size: clamp(48px, 15cqw, 80px) auto, 100% 100%;
-  mask-repeat: repeat, no-repeat;
-  mask-composite: intersect;
+}
+
+.portrait-name::after {
+  content: "";
+  display: inline-block;
+  width: 0.15em;
+  height: 0.52em;
+  margin-inline-start: 0.17em;
+  background: var(--accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .portrait-name::after {
+    animation: portrait-cursor-blink 720ms steps(1, end);
+  }
+}
+
+@keyframes portrait-cursor-blink {
+  0%, 100% { opacity: 1; }
+  45% { opacity: 0; }
+  80% { opacity: 1; }
 }
 
 @media (forced-colors: active) {
-  .portrait-name { mask-image: none; }
+  .portrait-name::after {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+}
+
+.portrait-caption {
+  font: 400 clamp(8px, 2.7cqw, 12px)/1.2 "Plex Mono", ui-monospace, monospace;
+  color: var(--ink);
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
 }
 
 .portrait-hint {
@@ -1591,18 +1595,6 @@ a.md-link:hover {
   gap: 7px;
   font-size: clamp(9px, 2.1cqw, 11px);
   line-height: 1.2;
-}
-
-.portrait-role,
-.portrait-city {
-  font: 860 clamp(10px, 2.8cqw, 15px)/1 "Archivo", system-ui, sans-serif;
-  letter-spacing: 0.09em;
-  transform: skewX(-7deg);
-  transform-origin: left;
-}
-
-.portrait-city {
-  font-size: clamp(9px, 2.4cqw, 13px);
 }
 
 .t-bio .tx {
