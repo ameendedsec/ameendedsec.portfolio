@@ -8,4 +8,4 @@ Explore Karnataka has a project repository and live site. The gallery in the por
 
 Two pending award entries remain in the authoring data with a review flag. The public build excludes them. Quicklook has no résumé link because the workspace lacks an approved résumé asset.
 
-The previous intro clip lacks documented permission for use. The preview builds its animation from the existing portrait and original CSS.
+The editor preview uses the supplied boot clip. Professional Mode uses the portrait and original CSS animation.

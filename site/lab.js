@@ -37,186 +37,352 @@ function task(host, data, done) {
   return { field, actions, feedback, done };
 }
 
-function routeTrace(host, data, done, system) {
+function routeTrace(host, data, done, system, signal) {
   const view = task(host, data, done);
   const byId = new Map(data.nodes.map((node) => [node.id, node]));
   const route = ["client"];
+  let focused = "client";
+  let frame = 0;
+  let timer = 0;
+  let hinted = false;
+  const instrument = element("section", "lab-instrument route-map");
+  instrument.setAttribute("aria-label", "Simulated network map");
   const graph = svg("svg", { viewBox: "0 0 436 202", class: "route-diagram", "aria-hidden": "true" });
-  const edge = (a, b, className) => {
-    const source = byId.get(a), destination = byId.get(b);
-    return svg("line", { x1: source.x, y1: source.y, x2: destination.x, y2: destination.y, class: className });
-  };
-  for (const [a, b] of data.edges) graph.append(edge(a, b, "route-edge"));
-  const trace = svg("polyline", { class: "route-path", pathLength: "1" });
-  graph.append(trace);
-  for (const { x, y, label } of data.nodes) {
-    const mark = svg("text", { x, y: y - 19, "text-anchor": "middle" });
-    mark.textContent = label;
-    graph.append(svg("circle", { cx: x, cy: y, r: 8 }), mark);
-  }
+  const connections = data.edges.map(([from, to]) => {
+    const a = byId.get(from);
+    const b = byId.get(to);
+    const edge = svg("line", { x1: a.x, y1: a.y, x2: b.x, y2: b.y, class: "route-edge" });
+    graph.append(edge);
+    return { from, to, edge };
+  });
+  const trace = svg("polyline", { class: "route-path" });
+  const pulse = svg("circle", { class: "route-pulse", r: "5", visibility: "hidden" });
+  graph.append(trace, pulse);
 
-  const detail = element("p", "lab-detail", byId.get("client").role);
-  const nodes = element("div", "lab-node-list");
+  const detail = element("p", "lab-detail", byId.get(focused).role);
   const routeText = element("p", "lab-route");
   routeText.setAttribute("aria-live", "polite");
-  const stepLabel = element("label", "file-label", "Next connection");
-  const step = element("select", "lab-select");
-  stepLabel.append(step);
+  const log = element("ol", "trace-log");
+  log.setAttribute("aria-label", "Simulated packet log");
+  const controls = new Map();
   const mapDetails = element("details", "lab-edge-list");
   const allowed = element("ul");
-  for (const [a, b] of data.edges) allowed.append(element("li", "", `${byId.get(a).label} to ${byId.get(b).label}`));
+  for (const [from, to] of data.edges) allowed.append(element("li", "", `${byId.get(from).label} → ${byId.get(to).label}`));
   mapDetails.append(element("summary", "", "Read the allowed connections"), allowed);
-  for (const node of data.nodes) nodes.append(button(node.label, () => { detail.textContent = node.role; }));
-  view.field.append(graph, nodes, detail, mapDetails, routeText, stepLabel);
+  instrument.append(graph);
 
-  function update() {
-    routeText.textContent = "Route · " + route.map((id) => byId.get(id).label).join(" → ");
-    const next = data.edges.filter(([source]) => source === route.at(-1)).map(([, target]) => target);
-    const options = next.map((id) => new Option(byId.get(id).label, id));
-    step.replaceChildren(...(options.length ? options : [new Option("No onward connections", "")]));
-    step.disabled = !options.length;
-    add.disabled = step.disabled;
-    trace.classList.remove("is-running");
-    trace.removeAttribute("points");
+  function allowedFromLast() {
+    const last = route.at(-1);
+    return connections.filter(({ from }) => from === last).map(({ to }) => to);
   }
 
-  const add = button("Add connection", () => {
-    if (!step.value) return;
-    route.push(step.value);
-    update();
-  });
-  const run = button("Run trace", () => {
-    const points = route.map((id) => {
+  function stop() {
+    cancelAnimationFrame(frame);
+    clearTimeout(timer);
+    pulse.setAttribute("visibility", "hidden");
+    system.entity("worm", "idle");
+  }
+  signal.addEventListener("abort", stop, { once: true });
+
+  function draw() {
+    const path = route.map((id) => {
       const { x, y } = byId.get(id);
       return `${x},${y}`;
     });
-    trace.setAttribute("points", points.join(" "));
-    trace.classList.add("is-running");
-    if (route.join() === data.solution.join()) {
-      view.feedback.textContent = "Trace complete. " + data.explanation;
-      view.done();
-    } else {
-      view.feedback.textContent = "The request has not reached the app on the expected route. Continue toward the app or reset to try again.";
+    trace.setAttribute("points", path.join(" "));
+    for (const [id, control] of controls) {
+      control.setAttribute("aria-pressed", String(id === focused));
+      control.classList.toggle("is-plotted", route.includes(id));
+      control.classList.toggle("is-suggested", hinted && allowedFromLast().includes(id));
     }
+    for (const { from, to, edge } of connections) {
+      edge.classList.toggle("is-hinted", hinted && from === route.at(-1) && allowedFromLast().includes(to));
+    }
+    routeText.textContent = "Plotted route · " + route.map((id) => byId.get(id).label).join(" → ");
+    undo.disabled = route.length < 2;
+    run.disabled = route.length < 2;
+  }
+
+  function inspect(node) {
+    stop();
+    focused = node.id;
+    const canPlot = allowedFromLast().includes(node.id);
+    if (canPlot) {
+      route.push(node.id);
+      log.replaceChildren();
+      view.feedback.textContent = "";
+    }
+    detail.textContent = `${node.label} · ${node.role}${canPlot || route.includes(node.id) ? "" : " No direct connection from the last plotted node."}`;
+    draw();
+  }
+
+  for (const node of data.nodes) {
+    const control = button(node.label, () => inspect(node), "map-node");
+    control.style.left = `${node.x / 436 * 100}%`;
+    control.style.top = `${node.y / 202 * 100}%`;
+    controls.set(node.id, control);
+    instrument.append(control);
+  }
+
+  const undo = button("Undo hop", () => {
+    stop();
+    route.pop();
+    focused = route.at(-1);
+    detail.textContent = byId.get(focused).role;
+    log.replaceChildren();
+    view.feedback.textContent = "";
+    draw();
+  });
+
+  function finish() {
+    stop();
+    const complete = route.join() === data.solution.join();
+    view.feedback.textContent = complete
+      ? "Trace complete. " + data.explanation
+      : "The packet stopped before reaching the app on its public route. Undo the last hop and inspect the remaining connection.";
+    if (complete) view.done();
+  }
+
+  const run = button("Send packet", () => {
+    stop();
+    hinted = false;
+    draw();
+    view.feedback.textContent = "";
+    const items = route.map((id, index) => element("li", "", index ? `Forwarded to ${byId.get(id).label}` : "Packet queued at client"));
+    log.replaceChildren();
+    if (system.current.reducedMotion) {
+      log.append(...items);
+      finish();
+      return;
+    }
+    system.entity("worm", "tracing");
+    log.append(items[0]);
+    const distance = trace.getTotalLength();
+    const interval = 360;
+    for (let index = 1; index < route.length; index++) {
+      items[index].hidden = true;
+      log.append(items[index]);
+    }
+    const started = performance.now();
+    pulse.setAttribute("visibility", "visible");
+    function animate(now) {
+      const progress = Math.max(0, Math.min(1, (now - started) / (interval * (route.length - 1))));
+      const point = trace.getPointAtLength(distance * progress);
+      pulse.setAttribute("cx", point.x);
+      pulse.setAttribute("cy", point.y);
+      for (let index = 1; index < items.length; index++) if (progress * (items.length - 1) >= index) items[index].hidden = false;
+      if (progress < 1) frame = requestAnimationFrame(animate);
+      else timer = setTimeout(finish, 170);
+    }
+    frame = requestAnimationFrame(animate);
   }, "primary");
-  view.actions.append(add, run, button("Hint", () => {
+
+  view.field.append(instrument, routeText, view.actions, detail, mapDetails);
+  view.actions.append(run, undo, button("WORM hint", () => {
+    hinted = true;
     view.feedback.textContent = data.hint;
     system.entity("worm", "tracing");
-    graph.classList.add("has-hint");
+    draw();
   }), button("Reset", () => {
+    stop();
     route.splice(1);
+    focused = "client";
+    hinted = false;
+    log.replaceChildren();
+    detail.textContent = byId.get(focused).role;
     view.feedback.textContent = "";
-    system.entity("worm", "idle");
-    graph.classList.remove("has-hint");
-    update();
+    draw();
   }));
-  update();
+  view.feedback.before(log);
+  draw();
 }
 
 function responseInspector(host, data, done, system) {
   const view = task(host, data, done);
-  const response = element("pre", "sample-response");
-  response.append(element("code", "", data.response.join("\n")));
-  const fieldset = element("fieldset", "lab-choices");
-  fieldset.append(element("legend", "file-label", "Changes to apply"));
-  for (const choice of data.choices) {
-    const label = element("label", "lab-choice");
-    const input = element("input");
-    input.type = "checkbox";
-    input.value = choice.id;
-    label.append(input, document.createTextNode(choice.label));
-    fieldset.append(label);
-  }
-  const reasons = element("ul", "lab-reasons");
-  reasons.hidden = true;
-  view.field.append(response, fieldset);
-  host.append(reasons);
-  view.actions.append(button("Check response", () => {
-    const choices = [...fieldset.querySelectorAll(":checked")].map((input) => input.value);
-    if (choices.length === data.solution.length && data.solution.every((id) => choices.includes(id))) {
-      view.feedback.textContent = "Analysis complete. All three changes improve this response.";
-      reasons.replaceChildren(...data.choices.map((choice) => element("li", "", choice.reason)));
-      reasons.hidden = false;
-      view.done();
-    } else {
-      view.feedback.textContent = "Review the sample. Select the three changes that would improve it.";
-      reasons.hidden = true;
+  const panel = element("section", "lab-instrument response-panel");
+  panel.setAttribute("aria-label", "Response evidence");
+  const selector = element("div", "response-tabs");
+  const source = element("div", "response-lines");
+  const insight = element("section", "response-insight");
+  const heading = element("h3", "", "Select a response line");
+  const explanation = element("p", "", "Inspect the sample and mark the findings you would address.");
+  const marked = new Set();
+  const lines = [];
+  const findings = new Map(data.choices.map((choice) => [choice.id, choice]));
+  let active;
+  let showReview = false;
+  let hints = false;
+  const changes = element("p", "file-meta");
+
+  function paint() {
+    original.setAttribute("aria-pressed", String(!showReview));
+    review.setAttribute("aria-pressed", String(showReview));
+    changes.textContent = `${marked.size} marked · ${data.solution.length} to find`;
+    for (const { item, control, value, badge } of lines) {
+      const selected = marked.has(item.id);
+      control.setAttribute("aria-pressed", String(active?.id === item.id));
+      control.classList.toggle("is-hinted", hints && data.solution.includes(item.id));
+      value.textContent = showReview && selected && item.review ? item.review : item.text;
+      badge.textContent = selected ? "Marked" : item.missing ? "Absent" : "";
     }
-  }, "primary"), button("EYE hint", () => {
-    view.feedback.textContent = data.hint;
-    response.classList.add("is-inspected");
+    mark.hidden = !active?.id;
+    if (active?.id) mark.textContent = marked.has(active.id) ? "Remove finding" : "Mark finding";
+  }
+
+  function inspect(item) {
+    active = item;
+    heading.textContent = item.label;
+    explanation.textContent = findings.get(item.id)?.reason || item.note;
     system.entity("eye", "inspecting");
-  }), button("Reset", () => {
-    for (const input of fieldset.querySelectorAll("input")) input.checked = false;
-    response.classList.remove("is-inspected");
-    system.entity("eye", "idle");
-    reasons.hidden = true;
+    paint();
+  }
+
+  const original = button("Original", () => { showReview = false; paint(); });
+  const review = button("Review", () => { showReview = true; paint(); });
+  selector.append(original, review, changes);
+  const mark = button("Mark finding", () => {
+    if (marked.has(active.id)) marked.delete(active.id);
+    else marked.add(active.id);
     view.feedback.textContent = "";
+    paint();
+  });
+  insight.append(element("p", "file-label", "EYE / EVIDENCE"), heading, explanation, mark);
+  for (const [index, item] of data.response.entries()) {
+    const control = button("", () => inspect(item), "response-line");
+    const number = element("span", "line-no", String(index + 1).padStart(2, "0"));
+    number.setAttribute("aria-hidden", "true");
+    const value = element("code", "", item.text);
+    const badge = element("span", "response-flag");
+    control.append(number, value, badge);
+    if (item.missing) control.classList.add("is-missing");
+    source.append(control);
+    lines.push({ item, control, value, badge });
+  }
+  panel.append(selector, source, insight);
+  view.field.append(panel);
+
+  view.actions.append(button("Submit review", () => {
+    if (marked.size === data.solution.length && data.solution.every((id) => marked.has(id))) {
+      showReview = true;
+      paint();
+      view.feedback.textContent = "Analysis complete. The review shows the two changed headers and the new policy slot.";
+      view.done();
+    } else view.feedback.textContent = "Check the marked findings. Look for missing protections and unnecessary information in the original response.";
+  }, "primary"), button("EYE hint", () => {
+    hints = true;
+    system.entity("eye", "inspecting");
+    view.feedback.textContent = data.hint;
+    paint();
+  }), button("Reset", () => {
+    marked.clear();
+    active = null;
+    hints = false;
+    showReview = false;
+    heading.textContent = "Select a response line";
+    explanation.textContent = "Inspect the sample and mark the findings you would address.";
+    view.feedback.textContent = "";
+    system.entity("eye", "idle");
+    paint();
   }));
+  paint();
 }
 
 function shipmentIncident(host, data, done, system, signal) {
   const view = task(host, data, done);
   const readings = data.readings;
   const answer = readings.findIndex((temperature) => temperature > data.limit);
-  const choices = element("fieldset", "lab-choices shipment-log");
-  choices.append(element("legend", "file-label", "First reading above the limit"));
-  const chart = element("div", "shipment-chart");
-  chart.setAttribute("aria-hidden", "true");
-  const max = Math.max(...readings) + 1;
-  chart.style.setProperty("--limit", `${data.limit / max * 100}%`);
-  const replayStatus = element("p", "lab-detail", "Read all the samples below or replay them with GHOST.");
+  const scope = element("section", "lab-instrument shipment-scope");
+  scope.setAttribute("aria-label", "Shipment timeline");
+  const graphFrame = element("div", "shipment-grid");
+  const graph = svg("svg", { viewBox: "0 0 440 175", class: "shipment-graph", "aria-hidden": "true" });
+  const x = (index) => 22 + index / (readings.length - 1) * 396;
+  const y = (value) => 151 - (value - 3) * 20;
+  const trace = readings.map((value, index) => `${x(index)},${y(value)}`);
+  graph.append(svg("polygon", { class: "shipment-area", points: `22,160 ${trace.join(" ")} 418,160` }));
+  graph.append(svg("line", { class: "shipment-limit", x1: "14", x2: "426", y1: y(data.limit), y2: y(data.limit) }));
+  graph.append(svg("polyline", { class: "shipment-line", points: trace.join(" ") }));
+  const crosshair = svg("line", { class: "shipment-crosshair", y1: "14", y2: "160" });
+  const pulse = svg("circle", { class: "shipment-pulse", r: "5.5" });
+  graph.append(crosshair, pulse);
+  const controls = element("div", "shipment-point-controls");
+  const label = element("label", "file-label", "Review timeline");
+  const slider = element("input", "shipment-scrub");
+  slider.type = "range";
+  slider.min = "0";
+  slider.max = String(readings.length - 1);
+  slider.step = "1";
+  label.append(slider);
+  const now = element("div", "shipment-readout");
+  const temp = element("strong", "reading-temperature");
+  const stamp = element("span", "file-meta");
+  const state = element("span", "reading-state");
+  now.append(temp, stamp, state);
+  const points = [];
   const sampleLabel = (index) => `+${index * data.intervalMinutes} min · ${readings[index]} °C`;
-  const bars = readings.map((value, index) => {
-    const bar = element("span", value > data.limit ? "is-high" : "");
-    bar.style.height = `${value / max * 100}%`;
-    chart.append(bar);
-    const label = element("label", "lab-choice");
-    const input = element("input");
-    input.type = "radio";
-    input.name = "shipment-reading";
-    input.value = String(index);
-    label.append(input, document.createTextNode(sampleLabel(index)));
-    choices.append(label);
-    return bar;
-  });
-  view.field.append(element("p", "file-meta", data.notice), element("p", "lab-shipment", data.shipment),
-    element("p", "file-meta", `Example limit · ${data.limit} °C`), chart, replayStatus, choices);
-
+  let current = 0;
   let timer;
+
   function stop() {
     clearTimeout(timer);
     system.entity("ghost", "idle");
-    for (const bar of bars) bar.classList.remove("is-current");
   }
   signal.addEventListener("abort", stop, { once: true });
-  function replay(index) {
-    if (index === readings.length || system.current.reducedMotion) {
-      stop();
-      replayStatus.textContent = "Replay complete. Choose which reading first crossed the limit.";
-      return;
-    }
-    bars[index - 1]?.classList.remove("is-current");
-    bars[index].classList.add("is-current");
-    replayStatus.textContent = `GHOST · ${sampleLabel(index)}`;
-    timer = setTimeout(() => replay(index + 1), 250);
+
+  function select(index) {
+    current = index;
+    slider.value = String(index);
+    slider.setAttribute("aria-valuetext", sampleLabel(index));
+    temp.textContent = `${readings[index]} °C`;
+    stamp.textContent = `+${index * data.intervalMinutes} min / SAMPLE ${index + 1}`;
+    const high = readings[index] > data.limit;
+    state.textContent = high ? "Above example limit" : "Within example limit";
+    state.classList.toggle("is-high", high);
+    crosshair.setAttribute("x1", x(index));
+    crosshair.setAttribute("x2", x(index));
+    pulse.setAttribute("cx", x(index));
+    pulse.setAttribute("cy", y(readings[index]));
+    for (const [k, control] of points.entries()) control.setAttribute("aria-pressed", String(k === index));
   }
-  view.actions.append(button("Check finding", () => {
-    const selected = choices.querySelector(":checked");
-    if (selected && Number(selected.value) === answer) {
+
+  function manual(index) {
+    stop();
+    view.feedback.textContent = "";
+    select(index);
+  }
+
+  for (const [index] of readings.entries()) {
+    const point = button(String(index * data.intervalMinutes), () => manual(index), "shipment-point");
+    point.setAttribute("aria-label", sampleLabel(index));
+    points.push(point);
+    controls.append(point);
+  }
+  slider.addEventListener("input", () => manual(Number(slider.value)));
+  graphFrame.append(graph);
+  scope.append(now, graphFrame, controls, label);
+  select(0);
+  view.field.append(element("p", "file-meta", data.notice), element("p", "lab-shipment", data.shipment),
+    element("p", "file-meta", `Comparison threshold · ${data.limit} °C`), scope);
+
+  function replay(index) {
+    select(index);
+    if (index === readings.length - 1) {
+      stop();
+      view.feedback.textContent = "Replay complete. Scrub back to the first crossing.";
+    } else timer = setTimeout(() => replay(index + 1), 275);
+  }
+
+  view.actions.append(button("Log first crossing", () => {
+    stop();
+    if (current === answer) {
       view.feedback.textContent = `Case closed. ${sampleLabel(answer)} was the first crossing. ${data.explanation}`;
       view.done();
-    } else view.feedback.textContent = "Choose the earliest reading that is above the limit.";
+    } else view.feedback.textContent = "Review the timeline and log the earliest sample above the limit.";
   }, "primary"), button("GHOST replay", () => {
     stop();
-    system.entity("ghost", "replaying");
-    replay(0);
-  }), button("Hint", () => { view.feedback.textContent = data.hint; }), button("Reset", () => {
-    stop();
-    for (const input of choices.querySelectorAll("input")) input.checked = false;
-    replayStatus.textContent = "Read all the samples below or replay them with GHOST.";
     view.feedback.textContent = "";
-  }));
+    system.entity("ghost", "replaying");
+    replay(system.current.reducedMotion ? readings.length - 1 : 0);
+  }), button("Hint", () => { view.feedback.textContent = data.hint; }), button("Reset", () => manual(0)));
 }
 
 const scenarios = {

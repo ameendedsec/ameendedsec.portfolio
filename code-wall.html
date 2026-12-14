@@ -24,7 +24,7 @@
   <header class="frame-top">
     <a class="brand" href="./"><svg viewBox="0 0 88 80" aria-hidden="true"><path d="M8 16L36 40L8 64L18 74L54 40L18 6Z"/><path d="M52 62H84V74H52Z"/></svg><span>ameendedsec</span><b class="os-mark">AMEEN_OS</b></a>
     <nav class="switch is-solo" aria-label="Elsewhere">
-      <a class="quicklook" href="./site/recruiter/">Quicklook</a>
+      <a class="quicklook" href="./site/recruiter/">Professional Mode</a>
       <a href="https://github.com/ameendedsec" rel="me">github</a>
     </nav>
   </header>
@@ -40,27 +40,17 @@
   <p class="status pane-status" aria-hidden="true"><span class="mode">NORMAL</span><span class="path"></span><span class="pos"></span></p>
   <p class="cmdline pane-cmd" aria-hidden="true"><span class="cmd"></span><span class="showcmd"></span></p>
 
-  <a class="enter" href="./site/?from-wall=1" aria-label="Enter">enter ↩</a>
+  <a class="enter" href="./site/?from-wall=1" aria-label="Hold Enter to open portfolio"><span class="hold-key">Hold Enter <span aria-hidden="true">↵</span></span><span class="hold-touch" aria-hidden="true">Press and hold</span></a>
   <button class="theme-key" type="button" aria-label="Change theme"><span class="command-glyph" aria-hidden="true"></span>:theme</button>
-  <p class="note" aria-hidden="true">// What happens after I press Enter?</p>
+  <p class="note" aria-hidden="true">// Every system leaves clues.</p>
   <nav class="sources sr-only" aria-label="Code shown on this page"></nav>
 </main>
 <dialog class="boot-intro" aria-label="Portfolio intro" autofocus>
-  <div class="boot-layout">
-    <p class="boot-signal"><span aria-hidden="true">■</span> SIGNAL / AMEEN_OS</p>
-    <figure class="boot-print">
-      <img data-src="./site/assets/rahil.webp" width="800" height="800" alt="">
-    </figure>
-    <div class="boot-identity">
-      <p class="boot-alias">AMEEN_S</p>
-      <h2>Rahil<br>Ameen S</h2>
-      <p class="boot-role">CYBERSECURITY / BENGALURU</p>
-    </div>
-  </div>
-  <a class="boot-quicklook" href="./site/recruiter/">Quicklook ↗</a>
+  <video data-src="./site/assets/boot-animation.mp4" muted playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
+  <a class="boot-profile" href="./site/recruiter/">Professional Mode ↗</a>
   <button class="boot-skip" type="button">Skip<span aria-hidden="true">↠</span></button>
 </dialog>
 <script src="./site/boot.js"></script>
-<script type="module" src="glimpse.js"></script>
+<script type="module" src="glimpse.js" data-code-wall></script>
 </body>
 </html>

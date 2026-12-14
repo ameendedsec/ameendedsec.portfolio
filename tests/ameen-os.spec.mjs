@@ -9,51 +9,68 @@ async function command(page, value) {
   await page.keyboard.press("Enter");
 }
 
-test("Skip, Escape, portrait failure, and replay leave the intro usable", async ({ page }) => {
+test("Skip, Escape, media failure, and replay leave the old intro usable", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   await page.getByRole("button", { name: "Skip" }).click();
-  await expect(page.getByRole("link", { name: "Enter", exact: true })).toBeFocused();
-  await page.keyboard.press("Enter");
-  await expect(page.locator(".portrait.is-ready")).toBeVisible();
+  const entry = page.getByRole("link", { name: /Hold Enter to open/ });
+  await expect(entry).toBeFocused();
+  await page.keyboard.down("Enter");
+  await expect(page.locator("html")).toHaveClass(/is-leaving/);
+  await page.keyboard.up("Enter");
+  await expect(page.locator(".portrait.is-ready")).toBeVisible({ timeout: 10_000 });
 
-  await page.route("**/rahil.webp?*", (route) => {
-    if (route.request().frame().url().includes("code-wall")) return route.abort();
-    return route.continue();
-  });
   await page.getByRole("button", { name: "Replay intro" }).click();
   await expect(page.locator(".boot-intro")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.locator(".boot-intro")).toBeHidden();
-  await expect(page.getByRole("link", { name: "Enter", exact: true })).toBeFocused();
-});
+  await expect(entry).toBeFocused();
 
-test("normal motion keeps the code-wall entry transition", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/");
-  await expect(page.locator(".boot-intro")).toBeVisible();
-  await expect(page.locator(".boot-intro img")).toHaveJSProperty("complete", true);
+  await page.route("**/boot-animation.mp4?*", (route) => route.abort());
+  await page.reload();
+  await expect(entry).toBeFocused();
   await expect(page.locator(".boot-intro")).toBeHidden();
-  await page.getByRole("link", { name: "Enter", exact: true }).click();
-  await expect(page.locator("html")).toHaveClass(/is-leaving/);
-  await expect(page.locator(".portrait.is-ready")).toBeVisible({ timeout: 10_000 });
 });
 
-test("Quicklook opens from the header, a command, and direct hashes", async ({ page }) => {
+test("a tap or early key release leaves the code wall open", async ({ page }) => {
+  await page.goto("/");
+  const entry = page.getByRole("link", { name: /Hold Enter to open/ });
+  await entry.click();
+  await expect(page.locator(".boot-intro")).toBeHidden();
+  await expect(page).toHaveURL(/code-wall\.html/);
+  await page.keyboard.down("Enter");
+  await expect(entry).toHaveAttribute("data-holding", "");
+  await page.keyboard.up("Enter");
+  await expect(entry).not.toHaveAttribute("data-holding", "");
+  await page.keyboard.down("Enter");
+  await expect(page.locator(".portrait.is-ready")).toBeVisible();
+  await page.keyboard.up("Enter");
+});
+
+test("Professional Mode plays its portrait intro and opens from all previous routes", async ({ page }) => {
   await page.goto(editor);
   await expect(page.locator(".portrait.is-ready")).toBeVisible();
-  await page.getByRole("link", { name: "Quicklook", exact: true }).press("Enter");
+  await page.getByRole("link", { name: "Professional Mode", exact: true }).press("Enter");
   await expect(page).toHaveURL(new RegExp(quicklook + "$"));
-  await expect(page.getByRole("heading", { name: "Rahil Ameen S" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "LinkedIn" })).toHaveAttribute("href", "https://www.linkedin.com/in/rahil-ameen-s78664");
-  await expect(page.getByRole("link", { name: "GitHub", exact: true })).toHaveAttribute("href", "https://github.com/ameendedsec");
+  const intro = page.getByRole("dialog", { name: /Professional Mode/ });
+  await expect(intro).toBeVisible();
+  await expect(intro.locator("video")).toHaveCount(0);
+  await expect(intro).toBeHidden();
+  await expect(page.locator("main").getByRole("heading", { name: "Rahil Ameen S" })).toBeVisible();
+  const contact = page.getByRole("navigation", { name: "Contact links" });
+  await expect(contact.getByRole("link", { name: "LinkedIn" })).toHaveAttribute("href", "https://www.linkedin.com/in/rahil-ameen-s78664");
+  await expect(contact.getByRole("link", { name: "GitHub", exact: true })).toHaveAttribute("href", "https://github.com/ameendedsec");
   await expect(page.getByRole("link", { name: /resume|résumé/i })).toHaveCount(0);
-  await page.getByRole("link", { name: /Open editor/ }).click();
+  await page.getByRole("link", { name: /Neovim editor/ }).click();
+  await expect(page.getByRole("link", { name: /Hold Enter to open/ })).toBeVisible();
+  await page.keyboard.down("Enter");
   await expect(page.locator(".portrait.is-ready")).toBeVisible();
-  await command(page, "recruiter");
+  await page.keyboard.up("Enter");
+  await command(page, "professional");
   await expect(page).toHaveURL(new RegExp(quicklook + "$"));
   for (const url of ["/#recruiter", "/site/#recruiter", "/code-wall.html#recruiter"]) {
     await page.goto(url);
-    await expect(page.getByRole("heading", { name: "Rahil Ameen S" })).toBeVisible();
+    await expect(page.locator("main").getByRole("heading", { name: "Rahil Ameen S" })).toBeVisible();
     await expect(page).toHaveURL(new RegExp(quicklook + "$"));
   }
 });
@@ -122,39 +139,48 @@ test("three local cases solve and reset deterministically and unlock the note", 
   await expect(page.getByRole("heading", { name: "Investigation Lab" })).toBeVisible();
   await expect(page.getByText("0 of 3 cases complete.")).toBeVisible();
   await page.getByRole("link", { name: /Route Trace/ }).press("Enter");
-  await page.getByRole("button", { name: "Hint", exact: true }).press("Enter");
+  await page.getByRole("button", { name: "WORM hint", exact: true }).press("Enter");
   await expect(page.getByRole("status")).toContainText("WORM");
-  const route = page.getByRole("combobox", { name: "Next connection" });
-  for (const connection of ["router", "firewall", "app"]) {
-    await route.press("Home");
-    await expect(route).toHaveValue(connection);
-    await page.getByRole("button", { name: "Add connection" }).press("Enter");
+  const diagram = page.getByRole("region", { name: "Simulated network map" });
+  for (const connection of ["Router", "Firewall", "Monitor"]) {
+    await diagram.getByRole("button", { name: connection, exact: true }).press("Enter");
   }
-  await page.getByRole("button", { name: "Run trace" }).press("Enter");
+  const send = page.getByRole("button", { name: "Send packet" });
+  await send.press("Enter");
+  await expect(page.getByRole("status")).toContainText("Undo the last hop");
+  await page.getByRole("button", { name: "Undo hop" }).press("Enter");
+  await diagram.getByRole("button", { name: "App", exact: true }).press("Enter");
+  await send.press("Enter");
   await expect(page.getByRole("status")).toContainText("Trace complete");
+  await expect(page.getByRole("list", { name: "Simulated packet log" })).toContainText("Forwarded to App");
   await page.getByRole("button", { name: "Reset", exact: true }).press("Enter");
-  await expect(page.locator(".lab-route")).toHaveText("Route · Client");
+  await expect(page.locator(".lab-route")).toHaveText("Plotted route · Client");
 
   await page.getByRole("link", { name: "All labs" }).click();
   await page.getByRole("link", { name: /Web Response Inspector/ }).click();
-  const choices = page.getByRole("checkbox");
-  await expect(choices).toHaveCount(4);
-  for (const checkbox of (await choices.all()).slice(0, 3)) await checkbox.press("Space");
-  await page.getByRole("button", { name: "Check response" }).press("Enter");
+  for (const clue of [/Server: ExampleServer/, /Set-Cookie: session=DEMO/, /Content-Security-Policy: absent/]) {
+    await page.getByRole("button", { name: clue }).press("Enter");
+    await page.getByRole("button", { name: "Mark finding" }).press("Enter");
+  }
+  await page.getByRole("button", { name: "Submit review" }).press("Enter");
   await expect(page.getByRole("status")).toContainText("Analysis complete");
+  await expect(page.getByRole("button", { name: /Secure; HttpOnly/ })).toBeVisible();
+  await page.getByRole("button", { name: "Original", exact: true }).press("Enter");
+  await expect(page.getByRole("button", { name: /ExampleServer/ })).toBeVisible();
   await page.getByRole("button", { name: "Reset", exact: true }).press("Enter");
-  await expect(page.locator(".lab-choices :checked")).toHaveCount(0);
-  await expect(page.locator(".lab-reasons")).toBeHidden();
+  await expect(page.getByText("0 marked · 3 to find")).toBeVisible();
 
   await page.getByRole("link", { name: "All labs" }).click();
   await page.getByRole("link", { name: /ChainShield Incident/ }).click();
   await page.getByRole("button", { name: /GHOST replay/ }).press("Enter");
   await expect(page.getByText(/Replay complete/)).toBeVisible();
-  await page.getByRole("radio", { name: /8.3 °C/ }).check();
-  await page.getByRole("button", { name: "Check finding" }).press("Enter");
+  const timeline = page.getByRole("slider", { name: "Review timeline" });
+  await timeline.press("ArrowLeft");
+  await expect(timeline).toHaveAttribute("aria-valuetext", "+40 min · 8.3 °C");
+  await page.getByRole("button", { name: "Log first crossing" }).press("Enter");
   await expect(page.getByRole("status")).toContainText("Case closed");
   await page.getByRole("button", { name: "Reset", exact: true }).press("Enter");
-  await expect(page.locator(".lab-choices :checked")).toHaveCount(0);
+  await expect(timeline).toHaveValue("0");
   await page.getByRole("link", { name: "All labs" }).click();
   await expect(page.getByText("3 of 3 cases complete.")).toBeVisible();
   await page.getByRole("link", { name: /why-security/ }).press("Enter");
@@ -162,14 +188,14 @@ test("three local cases solve and reset deterministically and unlock the note", 
   expect(outbound).toEqual([]);
 });
 
-test("Quicklook is readable and printable without JavaScript", async ({ browser }) => {
+test("Professional Mode is readable and printable without JavaScript", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 360, height: 800 } });
   const page = await context.newPage();
   await page.goto(new URL(quicklook, test.info().project.use.baseURL).href);
   await expect(page.getByRole("heading", { name: "Rahil Ameen S" })).toBeVisible();
   await page.emulateMedia({ media: "print" });
   await expect(page.getByRole("heading", { name: "Selected work" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Open editor/ })).toBeHidden();
+  await expect(page.getByRole("link", { name: /Neovim editor/ })).toBeHidden();
   await context.close();
 });
 
@@ -186,7 +212,24 @@ test("the selected theme survives file opens and a fresh editor visit", async ({
 test.describe("touch", () => {
   test.use({ viewport: { width: 360, height: 800 }, hasTouch: true, isMobile: true });
 
-  test("lab, portrait treatments, and Quicklook fit a narrow touch screen", async ({ page }) => {
+  test("touch visitors must complete a hold to enter", async ({ page }) => {
+    await page.goto("/");
+    const entry = page.getByRole("link", { name: /Hold Enter to open/ });
+    await expect(entry).toContainText("Press and hold");
+    await entry.tap();
+    await expect(page).toHaveURL(/code-wall\.html/);
+    const rect = await entry.boundingBox();
+    const session = await page.context().newCDPSession(page);
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [{ x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 }],
+    });
+    await expect(entry).toHaveAttribute("data-holding", "");
+    await expect(page.locator(".portrait.is-ready")).toBeVisible();
+    await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  });
+
+  test("lab, portrait treatments, and Professional Mode fit a narrow touch screen", async ({ page }) => {
     const fits = () => page.evaluate(() => document.documentElement.scrollWidth === innerWidth);
     await page.goto(editor);
     await expect(page.locator(".portrait.is-ready")).toBeVisible();
@@ -196,12 +239,12 @@ test.describe("touch", () => {
     await page.getByRole("link", { name: "lab", exact: true }).tap();
     await page.getByRole("link", { name: /ChainShield Incident/ }).tap();
     await expect(page.getByRole("heading", { name: "ChainShield Incident" })).toBeVisible();
-    await page.getByText("+40 min · 8.3 °C", { exact: true }).tap();
-    await page.getByRole("button", { name: "Check finding" }).tap();
+    await page.getByRole("button", { name: "+40 min · 8.3 °C", exact: true }).tap();
+    await page.getByRole("button", { name: "Log first crossing" }).tap();
     await expect(page.getByRole("status")).toContainText("Case closed");
     expect(await fits()).toBe(true);
-    await page.getByRole("link", { name: "Quicklook", exact: true }).tap();
-    await expect(page.getByRole("heading", { name: "Rahil Ameen S" })).toBeVisible();
+    await page.getByRole("link", { name: "Professional Mode", exact: true }).tap();
+    await expect(page.locator("main").getByRole("heading", { name: "Rahil Ameen S" })).toBeVisible();
     expect(await fits()).toBe(true);
   });
 });

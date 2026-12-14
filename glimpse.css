@@ -355,3 +355,43 @@ body {
   .brand .os-mark::before { content: none; }
   .switch .quicklook + a { display: none; }
 }
+
+.enter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 33px;
+  margin-top: -10px;
+  padding-inline: 9px;
+  isolation: isolate;
+  border: 1px solid var(--ink);
+  color: var(--bg);
+  background: var(--ink);
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.enter:hover { color: var(--bg); }
+.enter::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform: scaleX(0);
+  transform-origin: left;
+  background: var(--accent, #bba478);
+  pointer-events: none;
+}
+.enter[data-holding]::after { animation: hold-entry var(--hold-duration, 700ms) linear both; }
+.hold-touch { display: none; }
+@keyframes hold-entry { to { transform: scaleX(1); } }
+@media (pointer: coarse) {
+  .hold-touch { display: inline; }
+  .hold-key { display: none; }
+  .enter { min-height: 44px; margin-top: -18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .enter[data-holding]::after { animation: none; transform: scaleX(.55); }
+}
+
+.enter[data-loading] { visibility: hidden; }

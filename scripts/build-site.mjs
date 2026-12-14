@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { quicklook } from "./build-quicklook.mjs";
+import { professionalProfile } from "./build-quicklook.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const readJSON = (file) => JSON.parse(readFileSync(join(root, file), "utf8"));
@@ -35,18 +35,15 @@ for (const project of content.projects) {
   for (const shot of project.images) assert.ok(existsSync(join(root, "site", shot.file)), `Missing project image: ${shot.file}`);
 }
 
-for (const file of ["glimpse.js", "intros/shared/common.js", ...readdirSync(join(root, "site")).filter((file) => file.endsWith(".js")).map((file) => `site/${file}`)]) {
+for (const file of ["glimpse.js", "entry-hold.js", "intros/shared/common.js", ...readdirSync(join(root, "site")).filter((file) => file.endsWith(".js")).map((file) => `site/${file}`)]) {
   execFileSync(process.execPath, ["--check", join(root, file)], { stdio: "inherit" });
 }
 
 const target = join(root, "dist");
 rmSync(target, { recursive: true, force: true });
 mkdirSync(target);
-for (const name of ["LICENSE", "index.html", "code-wall.html", "favicon.svg", "glimpse.css", "glimpse.js", "github-snapshot.json", "themes.json", "wall.json", "wall.txt", "assets", "intros", "site"]) {
-  cpSync(join(root, name), join(target, name), {
-    recursive: true,
-    filter: (source) => source !== join(root, "site/assets/boot-animation.mp4"),
-  });
+for (const name of ["LICENSE", "index.html", "code-wall.html", "entry-hold.js", "favicon.svg", "glimpse.css", "glimpse.js", "github-snapshot.json", "themes.json", "wall.json", "wall.txt", "assets", "intros", "site"]) {
+  cpSync(join(root, name), join(target, name), { recursive: true });
 }
 
 // Version dependencies first so their hashes reach the entry points.
@@ -70,7 +67,8 @@ versionAsset("site/index.html", "editor.js");
 versionAsset("site/index.html", "lab.css");
 versionAsset("site/index.html", "boot.css");
 versionAsset("site/index.html", "boot.js");
-versionAsset("code-wall.html", "./site/assets/rahil.webp");
+versionAsset("code-wall.html", "./site/assets/boot-animation.mp4");
+versionAsset("glimpse.js", "./entry-hold.js");
 versionAsset("code-wall.html", "./site/boot.css");
 versionAsset("code-wall.html", "./site/boot.js");
 versionAsset("code-wall.html", "glimpse.css");
@@ -78,10 +76,12 @@ versionAsset("code-wall.html", "glimpse.js");
 
 const quicklookFile = join(target, "site/recruiter/index.html");
 const quicklookTemplate = readFileSync(quicklookFile, "utf8");
-writeFileSync(quicklookFile, quicklookTemplate.replace("<!-- QUICKLOOK CONTENT -->", () => quicklook(config, content)));
+writeFileSync(quicklookFile, quicklookTemplate.replace("<!-- PROFESSIONAL PROFILE -->", () => professionalProfile(config, content)));
 versionAsset("site/recruiter/quicklook.css", "../../assets/fonts/archivo-quicklook.woff");
 versionAsset("site/recruiter/index.html", "quicklook.css");
 versionAsset("site/recruiter/index.html", "portrait.webp");
+versionAsset("site/recruiter/index.html", "../boot.css");
+versionAsset("site/recruiter/index.html", "../boot.js");
 
 writeFileSync(join(target, ".nojekyll"), "");
 console.log("Static portfolio packaged in dist/");

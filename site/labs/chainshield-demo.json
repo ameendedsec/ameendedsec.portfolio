@@ -1,10 +1,21 @@
 {
-  "objective":"Find the first reading above the example limit, then explain why the shipment was flagged.",
-  "notice":"Portfolio demonstration using illustrative local data.",
-  "shipment":"Sample shipment · refrigerated pharmaceuticals",
-  "limit":8,
-  "readings":[4,4.2,4,4.5,4.7,5.2,6.1,7.4,8.3,9],
-  "intervalMinutes":5,
-  "hint":"Check readings in order. The example check triggers on the first value strictly above the limit.",
-  "explanation":"The temperature crossed the example limit of 8 °C at the first flagged reading. Later readings reinforce the warning. The sample only compares each reading with this threshold."
+  "objective": "Scrub the shipment timeline and log the first reading above the example limit.",
+  "notice": "Portfolio demonstration using illustrative local data.",
+  "shipment": "Sample shipment · refrigerated pharmaceuticals",
+  "limit": 8,
+  "readings": [
+    4,
+    4.2,
+    4,
+    4.5,
+    4.7,
+    5.2,
+    6.1,
+    7.4,
+    8.3,
+    9
+  ],
+  "intervalMinutes": 5,
+  "hint": "Check readings in order. The example check triggers on the first value strictly above the limit.",
+  "explanation": "The temperature crossed the example limit of 8 °C at the first flagged reading. Later readings reinforce the warning. The sample only compares each reading with this threshold."
 }

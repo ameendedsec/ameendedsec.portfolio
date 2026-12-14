@@ -1,3 +1,4 @@
+import { bindHoldEntry } from "./entry-hold.js";
 import { prefersStill, onWidthResize, rng } from "./intros/shared/common.js";
 import { createAsciiWaves } from "./site/ascii-waves.js";
 
@@ -19,8 +20,8 @@ const VANISH = [8, 28];
 const EDIT_ALPHA = 0.95;
 const MESSAGE_ALPHA = 0.97;
 const MESSAGES = [
-  ["What happens", "after I press", "Enter?"],
-  ["That question", "got me into", "cybersecurity."],
+  ["Every system", "leaves clues."],
+  ["I like finding", "out what they", "can tell us."],
 ];
 const MSG_MX = 6;
 const MSG_MY = 6;
@@ -33,7 +34,7 @@ const KIND_TINT = { keyword: "keyword", string: "string", number: "number", func
 const KEYWORDS = new Set("import property readonly required default signal alias var let const function return if else for while do switch case break continue new delete typeof instanceof in of true false null undefined this root parent id on async await class extends static local then elseif end nil and or not repeat until struct enum typedef sizeof unsigned signed int long short char float double void bool static_assert goto extern inline export interface type def module require include extend self super yield try catch finally throw throws raise rescue ensure unless begin public private protected internal override virtual abstract namespace using fun val package object companion lambda with as from is elif except pass None True False nameof get set".split(" "));
 const COMMENT = { qml: "//", js: "//", c: "//", lua: "--", ruby: "#", shell: "#", python: "#", text: null };
 const MONO = { name: "", accent: "#ebe6db", bg: "#050505", fg: "#ebe6db", kinds: { keyword: "#ebe6db", string: "#ebe6db", number: "#ebe6db", function: "#ebe6db", type: "#ebe6db", comment: "#ebe6db", text: "#ebe6db" } };
-const NOTE_TEXT = "// What happens after I press Enter?";
+const NOTE_TEXT = "// Every system leaves clues.";
 const touchMode = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
 // Bump when face.webm / face.mp4 / face-track.json / wall.json change. These files are fetched by script, and browsers can keep old copies of
 // script-initiated fetches even through a hard refresh; a new ?v= makes the old cache entries unreachable.
@@ -729,13 +730,12 @@ function renderWall() {
   }
   let noteRoom = span[1] - span[0] - 10;
   if (noteLine) {
-    const noteEnd = span[0] + 5 + NOTE_TEXT.length + 1;
-    const enterStart = groupStart;
-    noteRoom = enterStart - span[0] - 7;
+    const available = groupStart - span[0] - 7;
+    const stacked = NOTE_TEXT.length > available;
+    noteRoom = stacked ? span[1] - span[0] - 10 : available;
     noteLine.style.left = `${cellX(span[0] + 5)}px`;
-    noteLine.style.top = `${(rows - 3) * CELL_H}px`;
+    noteLine.style.top = `${(rows - (stacked ? 6 : 3)) * CELL_H}px`;
     noteLine.style.bottom = "auto";
-    noteLine.style.visibility = noteEnd + 2 > enterStart ? "hidden" : "";
   }
   const size = cols * rows;
   if (boot.active) {
@@ -4115,11 +4115,13 @@ themeKey?.addEventListener("click", (event) => {
   else openPicker();
 });
 
-enterLink?.addEventListener("click", (event) => {
-  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  event.preventDefault();
-  leave(enterLink.href);
-});
+if (enterLink) {
+  bindHoldEntry(enterLink, {
+    canEnter: () => !bootIntro?.open && !picker && !leaving,
+    enter: () => leave(enterLink.href),
+  });
+  delete enterLink.dataset.loading;
+}
 
 document.addEventListener("keydown", (event) => {
   if (event.defaultPrevented || bootIntro?.open) return;
@@ -4134,12 +4136,6 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && visitorSession && free) {
     event.preventDefault();
     endVisitor(true);
-    return;
-  }
-  if (event.key === "Enter") {
-    if (!enterLink || (!free && active !== enterLink)) return;
-    event.preventDefault();
-    leave(enterLink.href);
     return;
   }
   if (!free || !wall || leaving || event.ctrlKey || event.metaKey || event.altKey) return;

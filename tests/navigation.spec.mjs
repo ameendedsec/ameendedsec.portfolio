@@ -8,16 +8,23 @@ async function edit(page, file) {
   await page.keyboard.press("Enter");
 }
 
-test("original intro reveals the code wall and waits for Enter", async ({ page }) => {
+test("the original clip leads to the code wall and a held key opens the editor", async ({ page }) => {
+  test.setTimeout(35_000);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   const intro = page.locator(".boot-intro");
   await expect(intro).toBeVisible();
-  await expect(intro.getByRole("heading", { name: "Rahil Ameen S" })).toBeVisible();
-  await expect(intro).toBeHidden();
-  await expect(page.locator(".note")).toHaveText("// What happens after I press Enter?");
+  await expect.poll(() => intro.locator("video").evaluate((video) => video.currentTime)).toBeGreaterThan(0);
+  await expect(intro).toBeHidden({ timeout: 23_000 });
+  await expect(page.locator(".note")).toHaveText("// Every system leaves clues.");
   await expect(page).toHaveURL(/code-wall\.html/);
-  await page.getByRole("link", { name: "Enter", exact: true }).click();
-  await expect(page.locator(".portrait.is-ready")).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/code-wall\.html/);
+  await page.keyboard.down("Enter");
+  await expect(page.locator(".enter")).toHaveAttribute("data-holding", "");
+  await expect(page.locator("html")).toHaveClass(/is-leaving/);
+  await page.keyboard.up("Enter");
+  await expect(page.locator(".portrait.is-ready")).toBeVisible({ timeout: 10_000 });
 });
 
 test("Tab reaches the contact links and Enter opens LinkedIn", async ({ page, context }) => {

@@ -33,7 +33,7 @@ export function mountEntities(host, system, help) {
   status.setAttribute("role", "status");
   host.append(replay, guide, status);
   let timer;
-  const steps = ["Open whoami to meet Rahil.", "Open a case file to examine the work and its evidence.", "Try a local simulation in lab/ or open Quicklook."];
+  const steps = ["Open whoami to meet Rahil.", "Open a case file to examine the work and its evidence.", "Try a local simulation in lab/ or open Professional Mode."];
   function show(index) {
     guide.append(create("li", steps[index]));
     if (index < steps.length - 1 && !system.current.reducedMotion) timer = setTimeout(() => show(index + 1), 620);

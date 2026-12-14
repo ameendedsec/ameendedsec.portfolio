@@ -664,6 +664,7 @@ function open(entry) {
   if (entry.parent) lastChild = entry.id;
   buffer.scrollTop = 0;
   buffer.dataset.kind = entry.kind;
+  buffer.toggleAttribute("data-lab", entry.id === "lab" || Boolean(entry.caseId));
   buffer.setAttribute("aria-live", entry.kind === "system" ? "off" : "polite");
   system.mode(entry.id === "lab" || entry.caseId ? "lab" : "editor");
   watch?.setText(textOf(entry));
@@ -823,7 +824,8 @@ function run(text) {
     location.href = "../code-wall.html";
     return;
   }
-  if (name === "recruiter" || (["e", "edit", "cd"].includes(name) && key(arg) === "recruiter")) {
+  if (["recruiter", "professional"].includes(name) ||
+      (["e", "edit", "cd"].includes(name) && ["recruiter", "professional"].includes(key(arg)))) {
     system.mode("recruiter");
     location.assign("./recruiter/");
     return;

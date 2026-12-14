@@ -1,18 +1,67 @@
 {
-  "objective":"Read this sample response and select three changes that would improve it.",
-  "response":[
-    "HTTP/2 200 OK",
-    "Content-Type: text/html; charset=utf-8",
-    "X-Content-Type-Options: nosniff",
-    "Server: ExampleServer/1.0",
-    "Set-Cookie: session=DEMO; HttpOnly; SameSite=Lax"
+  "objective": "Inspect the response line by line. Mark three findings, then compare the original with your review.",
+  "response": [
+    {
+      "label": "Status line",
+      "text": "HTTP/2 200 OK",
+      "note": "The sample response reports a successful request."
+    },
+    {
+      "label": "Document format",
+      "text": "Content-Type: text/html; charset=utf-8",
+      "note": "The response declares its type and character encoding."
+    },
+    {
+      "id": "nosniff",
+      "label": "Content type enforcement",
+      "text": "X-Content-Type-Options: nosniff"
+    },
+    {
+      "id": "version",
+      "label": "Server identification",
+      "text": "Server: ExampleServer/1.0",
+      "review": "Server: (version omitted)"
+    },
+    {
+      "id": "cookie",
+      "label": "Session cookie properties",
+      "text": "Set-Cookie: session=DEMO; HttpOnly; SameSite=Lax",
+      "review": "Set-Cookie: session=DEMO; Secure; HttpOnly; SameSite=Lax"
+    },
+    {
+      "id": "policy",
+      "label": "Browser resource policy",
+      "text": "Content-Security-Policy: absent",
+      "review": "Content-Security-Policy: site-specific policy added",
+      "missing": true
+    }
   ],
-  "choices":[
-    {"id":"cookie","label":"Set the Secure attribute on the session cookie.","reason":"Secure tells the browser to send the cookie only over secure connections."},
-    {"id":"policy","label":"Define a Content Security Policy.","reason":"A policy can limit which sources the browser loads or executes."},
-    {"id":"version","label":"Remove unnecessary server version detail.","reason":"Clients can use the response without knowing the server version."},
-    {"id":"nosniff","label":"Remove X-Content-Type-Options: nosniff.","reason":"Keep this header. It directs the browser to honor the declared content type."}
+  "choices": [
+    {
+      "id": "cookie",
+      "label": "Set the Secure attribute on the session cookie.",
+      "reason": "Secure tells the browser to send the cookie only over secure connections."
+    },
+    {
+      "id": "policy",
+      "label": "Define a Content Security Policy.",
+      "reason": "A policy can limit which sources the browser loads or executes."
+    },
+    {
+      "id": "version",
+      "label": "Remove unnecessary server version detail.",
+      "reason": "Clients can use the response without knowing the server version."
+    },
+    {
+      "id": "nosniff",
+      "label": "Remove X-Content-Type-Options: nosniff.",
+      "reason": "Keep this header. It directs the browser to honor the declared content type."
+    }
   ],
-  "solution":["cookie","policy","version"],
-  "hint":"EYE · Look at where the cookie can travel, which sources the page can use, and what the server reveals about itself."
+  "solution": [
+    "cookie",
+    "policy",
+    "version"
+  ],
+  "hint": "EYE · Look at where the cookie can travel, which sources the page can use, and what the server reveals about itself."
 }

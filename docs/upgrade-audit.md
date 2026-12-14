@@ -12,9 +12,25 @@ The current intro MP4 has no source or permission documentation in the repositor
 
 Baseline captures are in the workspace audit directory `/workspace/work/ameen-os-audit/`. They include the editor and code wall at each of the four sizes.
 
-## Review build
+## Revised private preview
 
-The preview is on the local `preview/ameen-os` branch. It preserves the original motion-enabled Enter transition, the Neovim shell, deep links, theme persistence, the exact whoami photo, and the original WORM/EYE/GHOST animations. The short startup uses the photo and original CSS animation. The old video is excluded from the published build output. Quicklook uses a small derivative of the same photo.
+The editor opens with the supplied boot clip, then displays the code wall with “Every system leaves clues.” Hold Enter on a keyboard or press and hold the touch control to enter the Neovim portfolio. Releasing early cancels the hold. The reduced-motion setting goes directly to the code wall.
+
+Professional Mode opens with the portfolio’s portrait intro and offers Skip. The profile presents selected work with project visuals, then education, skills, credentials, and contact. The previous recruiter address and command open the same mode. The print layout and static HTML path provide the full profile.
+
+The three labs use local sample data. Route Trace lets visitors select live nodes on the map, undo hops, and watch a packet and its hop log. The Web Response Inspector lets visitors mark evidence on individual lines and compare their review with the source. ChainShield gives visitors a scrubbable graph, replay, temperature readout, and a specific first crossing to log.
+
+| View | Capture |
+| --- | --- |
+| Code wall and hold control | [Desktop](screenshots/revision-wall.webp) |
+| Professional Mode | [Intro](screenshots/revision-professional-intro.webp) · [Desktop profile](screenshots/revision-professional.webp) · [Mobile profile](screenshots/revision-professional-mobile.webp) |
+| Lab instruments | [Route map](screenshots/revision-route.webp) · [Response inspector](screenshots/revision-response.webp) · [Shipment timeline](screenshots/revision-shipment.webp) |
+
+All 16 browser tests passed on the revised build. The visual sweep exercised the preview at 1440, 390, 360, and 320 px widths. The editor hold, lab deep links, and Professional Mode also passed under the production subpath. The preview server supports byte ranges for the boot video.
+
+## First private preview
+
+The first private build introduced Quicklook, evidence views, portrait treatments, and three local labs. Its editor startup used the portrait animation that now opens Professional Mode. The acceptance table and measurements below describe that first build.
 
 ### Acceptance
 

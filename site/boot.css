@@ -149,7 +149,7 @@
 @media (prefers-reduced-motion: reduce) {
   .boot-skip { transition: none; }
 }
-.boot-quicklook {
+.boot-profile {
   position: absolute;
   bottom: max(20px, env(safe-area-inset-bottom));
   left: max(20px, env(safe-area-inset-left));
@@ -161,3 +161,13 @@
   text-decoration-color: #dcc69b;
   text-underline-offset: .3em;
 }
+
+.boot-intro video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #030303;
+}
+.boot-intro:has(video) { background: #030303; }
+.boot-intro[data-revealing] video { opacity: 0; transition: opacity 230ms ease; }
