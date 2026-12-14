@@ -227,7 +227,7 @@ export function createPortrait(host, name) {
       <canvas class="portrait-image" aria-hidden="true"></canvas>
       <span class="portrait-type">
         <span class="portrait-role portrait-print">Cybersec</span>
-        <strong class="portrait-print"></strong>
+        <strong class="portrait-name"></strong>
         <span class="portrait-city portrait-print">Bengaluru, IN</span>
       </span>
       <span class="portrait-hint">

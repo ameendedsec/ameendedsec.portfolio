@@ -165,7 +165,6 @@ const profileFiles = [
 ].map((entry) => ({ ...entry, kind: "profile", tile: entry.id, label: `${entry.id}.md` }));
 const entries = [
   { id: "about", label: "whoami", kind: "about", tile: "about" },
-  { id: "contact", label: "contact.md", kind: "contact", tile: "contact" },
   ...projectEntries.filter((entry) => !entry.parent),
   { id: "work", label: "work/", kind: "work", tile: "work" },
   ...profileFiles,
@@ -173,6 +172,7 @@ const entries = [
   ...(childrenOf("more").length ? [{ id: "more", label: "more/", kind: "more" }] : []),
   ...(stack ? [{ id: "stack", label: "stack/", kind: "stack", tile: "stack" }] : []),
   { id: "themes", label: "themes/", kind: "themes", tile: "themes" },
+  { id: "contact", label: "contact.md", kind: "contact", tile: "contact" },
   ...children,
 ];
 const items = entries.filter((entry) => !entry.parent).map((entry) =>

@@ -1563,18 +1563,26 @@ a.md-link:hover {
   }
 }
 
-.portrait-type strong {
+.portrait-name {
   display: block;
   font: 900 min(10.95cqw, 64px)/0.93 "Archivo", system-ui, sans-serif;
   font-variation-settings: "wdth" 68;
+  color: var(--ink);
   letter-spacing: -0.03em;
   word-spacing: 0.12em;
   white-space: pre;
   padding-right: 0.06em;
-  transform: skewX(-7deg) scaleX(0.86);
+  text-transform: uppercase;
+  transform: skewX(-10deg) scaleX(0.86);
   transform-origin: left;
-  mask-image: repeating-linear-gradient(0deg,
-    #000 0 6px, #0006 6px 7px, #000 7px 16px, #0003 16px 17px, #000 17px 23px);
+  mask-image: url("assets/letterprint.png"), linear-gradient(168deg, #000 0 79%, #0009 100%);
+  mask-size: clamp(48px, 15cqw, 80px) auto, 100% 100%;
+  mask-repeat: repeat, no-repeat;
+  mask-composite: intersect;
+}
+
+@media (forced-colors: active) {
+  .portrait-name { mask-image: none; }
 }
 
 .portrait-hint {
