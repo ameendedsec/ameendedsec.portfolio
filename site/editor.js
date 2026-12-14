@@ -47,10 +47,12 @@ const load = (url) =>
     if (!response.ok) throw new Error(`${url}: ${response.status}`);
     return response.json();
   });
-const [content, themeData, snapshot, stack, months] = await Promise.all([load("content.json"), load("../themes.json"), load("../github-snapshot.json"), load("stack.json").catch(() => null), load("months.json").catch(() => null)]);
+let snapshot = null;
+const statsReady = load("../github-snapshot.json").then((data) => { snapshot = data; }).catch(() => {});
+const [content, themeData, stack, months] = await Promise.all([load("content.json"), load("../themes.json"), load("stack.json").catch(() => null), load("months.json").catch(() => null)]);
 const themes = themeData.themes;
 const palettes = new Map(content.palettes.map((theme) => [key(theme.name), theme]));
-const days = snapshot.contributions.days;
+const contributionDays = () => snapshot?.contributions?.days || [];
 
 const fileLabel = (image, index) => {
   const base = image.source.split("/").pop().split("?")[0];
@@ -177,13 +179,13 @@ const entries = [
 ];
 const items = entries.filter((entry) => !entry.parent).map((entry) =>
   entry.kind === "project"
-    ? { entry, label: entry.label, tile: entry.id === "explore-karnataka" ? entry.id : undefined, src: entry.data.images[0]?.file, pushed: entry.data.pushed }
+    ? { entry, label: entry.label, tile: ["chainshield-ai-2.0", "explore-karnataka"].includes(entry.id) ? entry.id : undefined, src: entry.data.images[0]?.file, pushed: entry.data.pushed }
     : { entry, label: entry.label, tile: entry.tile },
 );
 
 const bar = createBar(barHost);
-bar.setActivity({ counts: days.map(({ count }) => count), total: snapshot.contributions.total, from: snapshot.contributions.from });
-const KEYS = { wide: "↑↓ project · ←→ shot · ↩ enter · : cmd", touch: "swipe the wheel · tap to open", closed: "tap ~/Projects ↓ to browse" };
+
+const KEYS = { wide: "↑↓ project · ←→ shot · ↩ enter · : cmd", touch: "swipe the wheel · tap to open", closed: "tap Browse files" };
 const paintKeys = () => bar.setKeys(narrow.matches ? (editor.classList.contains("is-tree-open") ? KEYS.touch : KEYS.closed) : matchMedia("(pointer: fine)").matches ? KEYS.wide : KEYS.touch);
 paintKeys();
 
@@ -284,7 +286,7 @@ const fact = (label, value, extra = []) => ({ segments: [[pad(label), "t-key"], 
 const month = (iso) => iso?.slice(0, 7) || "—";
 
 function starShare(stars) {
-  const total = snapshot.stars?.total || 0;
+  const total = snapshot?.stars?.total || 0;
   if (!total) return { share: 0, note: "" };
   const share = Math.round((stars / total) * 100);
   return { share: share || (stars ? 0.5 : 0), note: `  ${share || (stars ? "<1" : 0)}% of all stars` };
@@ -297,18 +299,35 @@ function room(used) {
   return Math.max(6, Math.min(GAUGE, chars - used));
 }
 
+function mountShipmentExample(host) {
+  const figure = make("figure", "shipment-example");
+  const caption = make("figcaption", "", "Illustrative shipment");
+  const chart = make("div", "shipment-trace");
+  chart.setAttribute("aria-hidden", "true");
+  for (const degrees of [4, 4.2, 4, 4.5, 4.7, 5.2, 6.1, 7.4, 8.3, 9]) {
+    const bar = make("i", degrees > 8 ? "above-limit" : "");
+    bar.style.height = degrees * 10 + "%";
+    chart.append(bar);
+  }
+  figure.append(caption, make("strong", "", "4 °C → 9 °C"), chart,
+    make("p", "", "Temperature alert · Above the example limit of 8 °C. Flag this shipment for review."));
+  host.append(figure);
+  return () => figure.remove();
+}
+
 function projectSpec(project) {
   const { share, note } = starShare(project.stars || 0);
   const out = [
     { segments: [[project.name || project.repo, "md-h md-h1"]] },
-    ...(project.description ? [{ segments: [project.description], className: "t-dim" }] : []),
+    ...(project.description ? [{ segments: [project.description], className: "reading-row" }] : []),
+    ...(project.liveUrl ? [{ segments: [["Open live site ↗", "", project.liveUrl], "    ", ["View source", "", project.github]], className: "project-links" }] : []),
     { segments: [" "] },
-    ...(project.stars == null ? [] : [fact("stars", project.stars, ["  ", ...gauge(share / 100, 17 + note.length), ...(note ? [[note, "t-dim"]] : [])])]),
+    ...(project.stars == null || project.liveUrl ? [] : [fact("stars", project.stars, ["  ", ...gauge(share / 100, 17 + note.length), ...(note ? [[note, "t-dim"]] : [])])]),
     ...[["forks", project.forks], ["watch", project.watchers], ["commits", project.commits], ["files", project.files], ...Object.entries(project.counts || {})]
-      .filter(([, value]) => value != null)
+      .filter(([, value]) => value != null && !project.liveUrl)
       .map(([name, value]) => fact(name, value)),
     { segments: [[pad("lang"), "t-key"], [project.language || "—", "md-code"], ...(project.license ? [["  " + project.license, "t-dim"]] : [])] },
-    ...(project.created ? [{ segments: [[pad("since"), "t-key"], project.created, ["  pushed ", "t-dim"], project.pushed] }] : []),
+    ...(project.created && !project.liveUrl ? [{ segments: [[pad("since"), "t-key"], project.created, ["  pushed ", "t-dim"], project.pushed] }] : []),
   ];
   const url = project.url;
   return {
@@ -317,20 +336,23 @@ function projectSpec(project) {
     shots: project.images.map((image, index) => ({ ...image, repo: project.repo, file: image.file, name: image.label || fileLabel(image, index) })),
     blocks: [
       { cmd: `fetch ${project.repo}`, out },
-      ...(project.images.length ? [{ cmd: "ls shots/", viewer: true }] : []),
+      ...(project.repo === "chainshield-ai-2.0" ? [{ cmd: "cat shipment.example", mount: mountShipmentExample }] : []),
+      ...(project.images.length ? [{ cmd: "ls illustrations/", viewer: true }] : []),
       ...(project.detail || project.stack.length ? [{
         cmd: "cat README.md",
         out: [
-          ...(project.detail ? [{ segments: [project.detail] }] : []),
+          ...(project.detail ? [{ segments: [project.detail], className: "reading-row" }] : []),
+          ...[project.contribution, project.outcome].filter(Boolean).map((text) => ({ segments: [text], className: "case-detail reading-row" })),
           ...(project.stack.length ? [{ segments: [[project.stack.join(" · "), "t-dim"]] }] : []),
         ],
       }] : []),
-      ...(url ? [{ cmd: `open ${url.replace(/^https:\/\//, "")}`, link: { text: url.replace(/^https:\/\//, ""), href: url } }] : []),
+      ...(url && !project.liveUrl ? [{ cmd: `open ${url.replace(/^https:\/\//, "")}`, link: { text: url.replace(/^https:\/\//, ""), href: url } }] : []),
     ],
   };
 }
 
 function calendarBlock() {
+  const days = contributionDays();
   return { cmd: `node calendar.mjs ${snapshot.contributions.from.slice(0, 4)}`, calendar: { days, months: months && months.from === snapshot.contributions.from && months.to === snapshot.contributions.to ? months.months : [], done: `// done · ${new Set(days.map((day) => day.date.slice(0, 7))).size} months · ${fmt(snapshot.contributions.total)} contributions` } };
 }
 
@@ -346,7 +368,7 @@ function aboutSpec() {
           ...about.bio.map((line) => ({ segments: [line], className: "t-bio" })),
         ],
       },
-      {
+      ...(snapshot ? [{
         cmd: `fetch ${about.name}`,
         out: [
           fact("followers", snapshot.followers),
@@ -354,7 +376,7 @@ function aboutSpec() {
           fact("repos", snapshot.stars.repositoryCount),
           fact("contribs", snapshot.contributions.total, [[`  ${snapshot.contributions.from} → ${snapshot.contributions.to}`, "t-dim"]]),
         ],
-      },
+      }] : []),
       { cmd: "ls links/", out: [{ segments: about.links.flatMap((link, k) => [...(k ? ["   "] : []), [link.name, "", link.url]]) }] },
       {
         cmd: "ls profile/",
@@ -363,7 +385,7 @@ function aboutSpec() {
           ...profileFiles.map((entry) => ({ segments: [[entry.label, "", `#${entry.id}`]] })),
         ],
       },
-      ...(stack ? [] : [calendarBlock()]),
+      ...(!stack && contributionDays().length ? [calendarBlock()] : []),
     ],
   };
 }
@@ -411,7 +433,7 @@ function stackSpec() {
       },
       ...(stack.ai?.length ? [{ cmd: "stack --ai-tools", out: [...grid(stack.ai, 12), { segments: ["listed by the owner"], className: "t-dim" }] }] : []),
       { cmd: "stack --site", out: stack.site.map((tool) => ({ segments: [{ icon: tool.icon, letter: tool.name }, " ", [tool.name.padEnd(20)], [tool.via, "t-dim"]] })) },
-      calendarBlock(),
+      ...(contributionDays().length ? [calendarBlock()] : []),
     ],
   };
 }
@@ -448,8 +470,8 @@ const WHEN_W = 24;
 function workSpec() {
   const list = content.work || [];
   const out = list.flatMap((item) => [
-    { segments: [[item.when.padEnd(WHEN_W), "t-dim"], item.url ? [item.title, "", item.url] : [item.title, "t-key"], ...(item.org ? [["  @ " + item.org, "t-dim"]] : []), ...(item.where ? [["  · " + item.where, "t-dim"]] : [])] },
-    { segments: [[" ".repeat(WHEN_W)], [item.desc || ""]], className: "t-hang" },
+    { segments: [[item.when.padEnd(WHEN_W), "t-dim work-date"], item.url ? [item.title, "", item.url] : [item.title, "t-key"], ...(item.org ? [["  @ " + item.org, "t-dim"]] : []), ...(item.where ? [["  · " + item.where, "t-dim"]] : [])] },
+    { segments: [[" ".repeat(WHEN_W), "work-indent"], [item.desc || ""]], className: "work-description" },
   ]);
   return {
     cwd: "~/work",
@@ -470,12 +492,12 @@ function activitySpec() {
   return {
     cwd: "~/activity",
     branch: null,
-    hero: (host) => createBlueprint(host, {
+    hero: snapshot ? (host) => createBlueprint(host, {
       points: snapshot.contributions.total,
       from: snapshot.contributions.from,
       to: snapshot.contributions.to,
       owner: about.name,
-    }),
+    }) : null,
     blocks: [
       { cmd: "fetch activity/", out: [fact("entries", list.length)] },
       { cmd: "cat activity.log", out },
@@ -484,9 +506,11 @@ function activitySpec() {
 }
 
 function profileSpec(entry) {
-  const out = entry.data.flatMap((item) => {
-    const meta = [item.org, item.date, item.review ? "Owner review" : null].filter(Boolean);
+  const out = entry.data.flatMap((item, index) => {
+    const meta = [item.org, item.date].filter(Boolean);
     return [
+      ...(item.group && item.group !== entry.data[index - 1]?.group
+        ? [{ segments: [[item.group, "md-h"]], className: "skill-group" }] : []),
       { segments: [item.url ? [item.title, "", item.url] : item.title] },
       ...(meta.length ? [{ segments: [["  " + meta.join(" · "), "t-dim"]] }] : []),
       ...(item.detail ? [{ segments: [item.detail] }] : []),
@@ -588,7 +612,7 @@ function barView(entry) {
   if (entry.kind === "activity") return [["ENTRIES", String(content.activity?.length || 0)]];
   if (entry.kind === "more") return [["PROJECTS", String(childrenOf("more").length)]];
   if (entry.kind === "stack") return [["LANGS", String(stack.languages.length)], ["TOOLS", String(stack.tools.length)], ["AI", String(stack.ai?.length ?? 0)]];
-  return [["REPOS", fmt(snapshot.stars.repositoryCount)], ["STARS", fmt(snapshot.stars.total)], ["FOLLOWERS", fmt(snapshot.followers)]];
+  return snapshot ? [["REPOS", fmt(snapshot.stars.repositoryCount)], ["STARS", fmt(snapshot.stars.total)], ["FOLLOWERS", fmt(snapshot.followers)]] : [];
 }
 
 function open(entry) {
@@ -598,7 +622,6 @@ function open(entry) {
   hero = null;
   openEntry = entry;
   if (entry.parent) lastChild = entry.id;
-  history.replaceState(null, "", `#${entry.id}`);
   buffer.scrollTop = 0;
   buffer.dataset.kind = entry.kind;
   watch?.setText(textOf(entry));
@@ -661,7 +684,7 @@ function open(entry) {
 function openDrawer() {
   editor.classList.add("is-tree-open");
   tabline.setAttribute("aria-expanded", "true");
-  tabToggle.textContent = "↑";
+  tabToggle.textContent = "▴";
   paintKeys();
   requestAnimationFrame(() => wheel?.layout());
 }
@@ -669,7 +692,7 @@ function openDrawer() {
 function closeDrawer() {
   editor.classList.remove("is-tree-open");
   tabline.setAttribute("aria-expanded", "false");
-  tabToggle.textContent = "↓";
+  tabToggle.textContent = "▾";
   paintKeys();
 }
 
@@ -712,7 +735,15 @@ function findEntry(name) {
 
 let child = null;
 let lastChild = "";
-function goTo(entry) {
+let selectedFile = entryFromHash()?.id || "about";
+function rememberFile(entry) {
+  if (selectedFile === entry.id) return;
+  history.pushState(null, "", "#" + entry.id);
+  selectedFile = entry.id;
+}
+
+function goTo(entry, remember = true) {
+  if (remember) rememberFile(entry);
   const parent = entries.find((candidate) => candidate.id === entry.parent);
   const k = items.findIndex((item) => item.entry === (parent || entry));
   if (k < 0) return;
@@ -826,13 +857,6 @@ document.addEventListener("keydown", (event) => {
     return;
   }
   const inBuffer = target && (target === buffer || buffer.contains(target));
-  if (event.key === "Tab" && !event.shiftKey && target !== document.body && !target?.closest(".frame-top")) {
-    if ((target === buffer && buffer.querySelector(".portrait")) || target.matches(".portrait-reveal")) return;
-    event.preventDefault();
-    if (inBuffer) wheel.focus();
-    else buffer.focus({ preventScroll: true });
-    return;
-  }
   if (inBuffer) {
     const scroller = buffer.querySelector(".arc") || buffer;
     const lines = { j: 13, ArrowDown: 13, k: -13, ArrowUp: -13, d: scroller.clientHeight / 2, u: -scroller.clientHeight / 2 };
@@ -866,16 +890,12 @@ document.addEventListener("keydown", (event) => {
     event.preventDefault();
     wheel.commitNow();
     const { item } = wheel.current();
+    rememberFile(item.entry);
     if (openEntry?.parent === item.entry.id) open(item.entry);
     if (openEntry?.kind === "more" || openEntry?.kind === "talks") (buffer.querySelector(".arc-card") || buffer).focus({ preventScroll: true });
     else if (openEntry?.kind !== "themes") buffer.focus({ preventScroll: true });
     closeDrawer();
   } else if (event.key === "Escape") closeDrawer();
-});
-
-window.addEventListener("hashchange", () => {
-  const entry = entries.find((item) => item.id === decodeURIComponent(location.hash.slice(1)));
-  if (entry && entry !== openEntry) goTo(entry);
 });
 
 narrow.addEventListener("change", () => {
@@ -914,16 +934,18 @@ applyTheme(saved && palettes.has(saved) ? saved : DEFAULT_THEME);
 
 function entryFromHash() {
   try {
-    return entries.find((entry) => entry.id === decodeURIComponent(location.hash.slice(1)));
+    const id = decodeURIComponent(location.hash.slice(1)) || "about";
+    return entries.find((entry) => entry.id === id);
   } catch {
     return undefined;
   }
 }
 const initialEntry = entryFromHash() || entries[0];
+history.replaceState(history.state, "", "#" + initialEntry.id);
 const initialItem = entries.find((entry) => entry.id === initialEntry.parent) || initialEntry;
 wheel = createWheel(wheelHost, {
   items,
-  days,
+  days: contributionDays(),
   palettes: content.palettes,
   initial: Math.max(0, items.findIndex((item) => item.entry === initialItem)),
   onChange(item) {
@@ -936,11 +958,13 @@ wheel = createWheel(wheelHost, {
     if (center) watch?.focus(center.x, center.y);
   },
   onPick(item) {
+    rememberFile(item.entry);
     if (openEntry?.parent === item.entry.id) open(item.entry);
     if (!narrow.matches) return;
     setTimeout(() => {
       wheel.commitNow();
       closeDrawer();
+      buffer.focus({ preventScroll: true });
     }, reduced.matches ? 0 : 170);
   },
 });
@@ -963,5 +987,25 @@ if (!openEntry) {
 
 window.addEventListener("hashchange", () => {
   const entry = entryFromHash();
-  if (entry && entry !== openEntry) goTo(entry);
+  if (entry) {
+    selectedFile = entry.id;
+    if (entry !== openEntry) goTo(entry, false);
+  }
+});
+
+document.querySelector(".stage").addEventListener("click", (event) => {
+  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  const link = event.target.closest('a[href^="#"]');
+  const entry = link && entries.find(({ id }) => id === link.hash.slice(1));
+  if (!entry) return;
+  event.preventDefault();
+  goTo(entry);
+});
+
+statsReady.then(() => {
+  if (!snapshot) return;
+  const { total, from } = snapshot.contributions;
+  bar.setActivity({ counts: contributionDays().map((day) => day.count), total, from });
+  wheel.setDays(contributionDays());
+  if (openEntry) bar.setView(barView(openEntry));
 });

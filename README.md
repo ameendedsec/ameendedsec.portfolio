@@ -10,7 +10,7 @@ A portfolio for a cybersecurity student at REVA University in Bengaluru. It open
 
 1. The muted intro plays when the site opens. Select **Skip** or press **Esc** to go straight to the code wall.
 2. Move the pointer or drag across the code wall to disturb the ASCII waves. Click **Enter** or press the Enter key to dive into the editor.
-3. Scroll or drag the project wheel to browse. Use **↑/↓** or **j/k** with the wheel focused, then press **Enter** to open a file. On mobile, tap the **~/Projects** bar to open the wheel.
+3. Scroll or drag the project wheel to browse. Use **↑/↓** or **j/k** with the wheel focused, then press **Enter** to open a file. On mobile, tap **Browse files** to open the wheel. Back and Forward revisit files you open.
 4. In **whoami**, move or swipe across the portrait to reveal the hood. Click, tap, or press **Enter** with the portrait focused to switch the full image. The pause control stops the automatic reveal and moving contour lines.
 5. Open **themes/** or type `:theme` to browse palettes. Click **intro** in the editor header or type `:intro` to replay the opening.
 
@@ -59,6 +59,14 @@ python3 -m http.server 8767 --directory dist
 ```
 
 Open <http://localhost:8767/>. The build uses Node’s standard library and copies the production files into `dist/`. A static HTTP server lets the browser load the JavaScript modules and JSON data. You can also use another static server.
+
+Run the browser tests after building.
+
+```bash
+npm ci
+npx playwright install chromium
+npm test
+```
 
 ## Architecture and tech stack
 

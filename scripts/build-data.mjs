@@ -58,8 +58,7 @@ function syncIdentity() {
   // Neovim code wall
   let idx = read("code-wall.html");
   idx = idx
-    .replace(/<title>[^<]*<\/title>/, `<title>${domain}</title>`)
-    .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${domain} — a quiet wall of code. ${tagline}">`)
+    .replace(/<title>[^<]*<\/title>/, `<title>${esc(ID.name)} | Cybersecurity Portfolio</title>`)
     .replace(/(<a class="brand"[^>]*>.*?<span>)[^<]*(<\/span><\/a>)/s, `$1${domain}$2`)
     .replace(/<a href="https:\/\/github\.com\/[^"]*" rel="me">github<\/a>/, `<a href="${ghUrl}" rel="me">github</a>`)
     .replace(/<h1 class="sr-only">[^<]*<\/h1>/, `<h1 class="sr-only">${domain} — ${tagline}</h1>`)
@@ -69,8 +68,7 @@ function syncIdentity() {
   // site/index.html
   let sIdx = read("site/index.html");
   sIdx = sIdx
-    .replace(/<title>[^<]*<\/title>/, `<title>${domain}</title>`)
-    .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${domain} — projects, education, activity and themes, opened in an editor.">`)
+    .replace(/<title>[^<]*<\/title>/, `<title>${esc(ID.name)} | Cybersecurity Portfolio</title>`)
     .replace(/(<a class="brand"[^>]*>.*?<span>)[^<]*(<\/span><\/a>)/s, `$1${domain}$2`)
     .replace(/<a href="https:\/\/github\.com\/[^"]*" rel="me">github<\/a>/, `<a href="${ghUrl}" rel="me">github</a>`)
     .replace(/<h1 class="sr-only">[^<]*<\/h1>/, `<h1 class="sr-only">${domain} — projects, education, activity and themes.</h1>`)
@@ -204,7 +202,7 @@ const projects = CONFIG.projects.map((p) => {
   if (p.more) MORE.push(id);
   const full = p.githubRepo || (p.url?.startsWith("https://github.com/") ? p.url.replace("https://github.com/", "").replace(/\/$/, "") : null);
   const facts = repoFacts(full);
-  const images = (p.shots || []).map((s, i) => ({
+  const images = (p.shots || []).map((s, i) => typeof s === "object" ? { ...s, source: s.file, xray: false } : ({
     file: s.startsWith("shots/") ? s : `shots/${path.basename(s)}`,
     source: s,
     alt: `${p.name} screenshot ${i + 1}`,
@@ -218,9 +216,11 @@ const projects = CONFIG.projects.map((p) => {
     `### ${p.desc}`,
     "",
     ...wrap(p.long || p.desc),
+    ...[p.contribution, p.outcome].filter(Boolean),
     "",
     ...(p.stack?.length ? ["Built with " + p.stack.join(" · "), ""] : []),
     ...images.slice(1).flatMap((_, i) => [`\u0001IMG${i + 1}\u0001`, ""]),
+    ...(p.liveUrl ? [`[Live site](${p.liveUrl})`] : []),
     ...(p.url ? [`[Visit](${p.url})`] : []),
     ...(p.links || []).map((l) => `[${l.label}](${l.url})`),
   ];
@@ -242,6 +242,8 @@ const projects = CONFIG.projects.map((p) => {
     branch: facts.branch ?? "main",
     commits: facts.commits ?? null,
     files: facts.files ?? null,
+    ...(p.liveUrl && { liveUrl: p.liveUrl }),
+    ...(p.contribution && { contribution: p.contribution, outcome: p.outcome }),
     counts: {},
     github: full ? `https://github.com/${full}` : null,
     stack: p.stack || [],
@@ -366,7 +368,7 @@ write("site/content.json", {
   themeThumbs,
   work: CONFIG.work || [],
   activity: CONFIG.activity || [],
-  achievements: CONFIG.achievements || [],
+  achievements: (CONFIG.achievements || []).filter((item) => !item.review),
   certifications: CONFIG.certifications || [],
   skills: CONFIG.skills || [],
   links: CONFIG.links || [],

@@ -1597,6 +1597,41 @@ a.md-link:hover {
   line-height: 1.2;
 }
 
+
+.project-links, .case-detail, .skill-group { margin-block-start: 0.9em; }
+.skill-group .md-h { color: var(--accent); }
+.shipment-example {
+  margin: 12px calc(2 * var(--cell-w)) 18px;
+  padding: clamp(14px, 3vw, 22px);
+  max-width: 40rem;
+  border-block: 1px solid var(--dim);
+  background: var(--line);
+  color: var(--ink);
+}
+.shipment-example figcaption { color: var(--accent); margin-bottom: 8px; }
+.shipment-example strong { font: 750 32px/1.1 "Archivo", system-ui, sans-serif; }
+.shipment-example p { max-width: 52ch; margin: 8px 0 0; line-height: 1.5; }
+.shipment-trace {
+  position: relative;
+  display: flex;
+  align-items: end;
+  gap: 3px;
+  height: 58px;
+  margin-top: 12px;
+  border-bottom: 1px solid var(--dim);
+}
+.shipment-trace::before {
+  content: "";
+  position: absolute;
+  inset: 20% 0 auto;
+  border-top: 1px dashed var(--dim);
+}
+.shipment-trace i { flex: 1; background: var(--dim); }
+.shipment-trace .above-limit { background: var(--accent); }
+.static-summary { margin: 1rem; max-width: 59ch; color: var(--ink); font: 15px/1.6 "Plex Mono", monospace; }
+.static-summary h2 { font: 850 2rem/1 "Archivo", sans-serif; }
+.static-summary a { color: var(--link, var(--ink)); }
+
 .t-bio .tx {
   max-width: 68ch;
   line-height: 1.52;
@@ -1950,7 +1985,7 @@ a.md-link:hover {
 @media (max-width: 700px) {
   .editor {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: calc(2 * var(--cell-h)) minmax(0, 1fr);
+    grid-template-rows: 44px minmax(0, 1fr);
   }
 
   .tabline {
@@ -1967,7 +2002,13 @@ a.md-link:hover {
     cursor: pointer;
   }
 
+  .buffer:is([data-kind="about"], [data-kind="contact"], [data-kind="profile"], [data-kind="work"], [data-kind="activity"]) .ln.term:not(:has(.t-caret), .t-prompt-row, .t-idle) .tx,
+  .buffer .ln.reading-row .tx, .buffer .project-links .tx, .shipment-example p { font-size: 14px; line-height: 1.5; }
+  .work-date { display: block; white-space: normal; color: var(--accent); margin-top: 0.75em; }
+  .work-indent { display: none; }
+  .work-description .tx { margin-top: 4px; }
   .tab-dir {
+    margin-right: 0.8em;
     color: var(--fn);
   }
 
@@ -2016,7 +2057,7 @@ a.md-link:hover {
 
   .wheel {
     position: absolute;
-    inset: calc(2 * var(--cell-h)) 0 0;
+    inset: 44px 0 0;
     z-index: 5;
     display: none;
     border-right: 0;

@@ -706,6 +706,14 @@ export function createWheel(host, { items, days, palettes = [], initial = 0, onC
       commit();
     },
     layout,
+    setDays(values) {
+      if (days === values) return;
+      days = values;
+      if (W && H) {
+        rebuild();
+        drawInk();
+      }
+    },
     setSrc(k, src) {
       if (nodes[k]) nodes[k].img.src = src;
     },

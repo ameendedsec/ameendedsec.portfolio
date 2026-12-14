@@ -4,7 +4,7 @@
     "barTitle": "RAHIL AMEEN S",
     "terminalUser": "ameen",
     "domain": "ameendedsec",
-    "tagline": "cybersecurity, digital systems, building things.",
+    "tagline": "What happens after I press Enter?",
     "github": "ameendedsec",
     "storagePrefix": "ameendedsec"
   },
@@ -42,18 +42,48 @@
       "name": "ChainShield AI 2.0",
       "tag": "SAP Hackfest · Supply chain risk intelligence",
       "desc": "An offline-first decision-support prototype for temperature-sensitive pharmaceutical shipments.",
-      "long": "The demo uses three sample shipments to show how cold-chain disruptions could be identified and investigated. A React interface works with a Python orchestrator that coordinates six deterministic modules. I contributed frontend development, research, UI design, and presentation.",
-      "stack": ["React", "TypeScript", "Python", "FastAPI", "SQLite", "JSON fixtures"],
-      "shots": []
+      "long": "Team Stardust built ChainShield AI 2.0 for SAP Hackfest. Our offline demo follows three pharmaceutical shipments. A React interface presents risks identified by six deterministic modules coordinated through a Python API.",
+      "stack": [
+        "React",
+        "TypeScript",
+        "Python",
+        "FastAPI",
+        "SQLite",
+        "JSON fixtures"
+      ],
+      "shots": [],
+      "contribution": "I helped design and build the frontend, researched the workflow, and presented the prototype with Team Stardust.",
+      "outcome": "Team Stardust qualified for the SAP Hackfest grand finale through the REVA University regional selection."
     },
     {
       "name": "Explore Karnataka",
       "tag": "Web experience · Regional travel guide",
       "desc": "A travel guide to Karnataka’s destinations, heritage, landscapes, and food.",
       "long": "The site organizes travel information by section and includes category filters and an image lightbox in its gallery.",
-      "stack": ["HTML", "CSS", "JavaScript"],
-      "shots": [],
-      "url": "https://github.com/ameendedsec/explorekarnataka"
+      "stack": [
+        "HTML",
+        "CSS",
+        "JavaScript"
+      ],
+      "shots": [
+        {
+          "file": "shots/hampi.webp",
+          "label": "Hampi",
+          "alt": "Travel illustration of the stone chariot at Hampi."
+        },
+        {
+          "file": "shots/coorg.webp",
+          "label": "Coorg",
+          "alt": "Travel illustration of coffee cherries above the misty hills of Coorg."
+        },
+        {
+          "file": "shots/masala-dosa.webp",
+          "label": "Masala dosa",
+          "alt": "Food illustration of masala dosa served with chutney and sambar."
+        }
+      ],
+      "url": "https://github.com/ameendedsec/explorekarnataka",
+      "liveUrl": "https://ameendedsec.github.io/explorekarnataka/"
     }
   ],
   "activity": [
@@ -116,24 +146,24 @@
     }
   ],
   "skills": [
-    { "title": "Cybersecurity" },
-    { "title": "Generative AI" },
-    { "title": "Front-End Development" },
-    { "title": "Nmap" },
-    { "title": "Prompt Engineering" },
-    { "title": "VMware" },
-    { "title": "Agents" },
-    { "title": "Vulnerability Assessment" },
-    { "title": "Cloud Infrastructure" },
-    { "title": "Kali Linux" },
-    { "title": "JavaScript" },
-    { "title": "User Interface Design" },
-    { "title": "C (Programming Language)" },
-    { "title": "HTML" },
-    { "title": "Technical Research" },
-    { "title": "Video Editing" },
-    { "title": "Artificial Intelligence (AI)" },
-    { "title": "Presentations" }
+    {"title": "Cybersecurity", "group": "Security"},
+    {"title": "Vulnerability Assessment", "group": "Security"},
+    {"title": "Nmap", "group": "Security"},
+    {"title": "Kali Linux", "group": "Security"},
+    {"title": "VMware", "group": "Security"},
+    {"title": "Front-End Development", "group": "Development"},
+    {"title": "JavaScript", "group": "Development"},
+    {"title": "HTML", "group": "Development"},
+    {"title": "C (Programming Language)", "group": "Development"},
+    {"title": "User Interface Design", "group": "Development"},
+    {"title": "Cloud Infrastructure", "group": "Development"},
+    {"title": "Artificial Intelligence (AI)", "group": "AI & Research"},
+    {"title": "Generative AI", "group": "AI & Research"},
+    {"title": "Agents", "group": "AI & Research"},
+    {"title": "Prompt Engineering", "group": "AI & Research"},
+    {"title": "Technical Research", "group": "AI & Research"},
+    {"title": "Presentations", "group": "AI & Research"},
+    {"title": "Video Editing", "group": "AI & Research"}
   ],
   "wallRepos": [
     ["ameendedsec/explorekarnataka", 1],

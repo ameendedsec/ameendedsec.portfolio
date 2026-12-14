@@ -222,7 +222,7 @@ export function createPortrait(host, name) {
   host.classList.add("portrait");
   host.innerHTML = `
     <button type="button" class="portrait-reveal">
-      <img class="portrait-source" src="assets/rahil.png" alt="">
+      <img class="portrait-source" src="assets/rahil.webp" alt="">
       <canvas class="portrait-contours" aria-hidden="true"></canvas>
       <canvas class="portrait-image" aria-hidden="true"></canvas>
       <span class="portrait-type">

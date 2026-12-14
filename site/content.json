@@ -20,7 +20,7 @@
   {
    "repo": "chainshield-ai-2.0",
    "name": "ChainShield AI 2.0",
-   "detail": "The demo uses three sample shipments to show how cold-chain disruptions could be identified and investigated. A React interface works with a Python orchestrator that coordinates six deterministic modules. I contributed frontend development, research, UI design, and presentation.",
+   "detail": "Team Stardust built ChainShield AI 2.0 for SAP Hackfest. Our offline demo follows three pharmaceutical shipments. A React interface presents risks identified by six deterministic modules coordinated through a Python API.",
    "url": null,
    "description": "An offline-first decision-support prototype for temperature-sensitive pharmaceutical shipments.",
    "tag": "SAP Hackfest · Supply chain risk intelligence",
@@ -49,17 +49,18 @@
    "lines": [
     "# ChainShield AI 2.0",
     "",
-    "",
     "### An offline-first decision-support prototype for temperature-sensitive pharmaceutical shipments.",
     "",
-    "The demo uses three sample shipments to show how cold-chain disruptions",
-    "could be identified and investigated. A React interface works with a Python",
-    "orchestrator that coordinates six deterministic modules. I contributed",
-    "frontend development, research, UI design, and presentation.",
+    "Team Stardust built ChainShield AI 2.0 for SAP Hackfest. Our offline demo follows three pharmaceutical shipments. A React interface presents risks identified by six deterministic modules coordinated through a Python API.",
     "",
-    "Built with React · TypeScript · Python · FastAPI · SQLite · JSON fixtures",
-    ""
-   ]
+    "I helped design and build the frontend, researched the workflow, and presented the prototype with Team Stardust.",
+    "",
+    "Team Stardust qualified for the SAP Hackfest grand finale through the REVA University regional selection.",
+    "",
+    "Built with React · TypeScript · Python · FastAPI · SQLite · JSON fixtures"
+   ],
+   "contribution": "I helped design and build the frontend, researched the workflow, and presented the prototype with Team Stardust.",
+   "outcome": "Team Stardust qualified for the SAP Hackfest grand finale through the REVA University regional selection."
   },
   {
    "repo": "explore-karnataka",
@@ -86,7 +87,29 @@
     "CSS",
     "JavaScript"
    ],
-   "images": [],
+   "images": [
+    {
+     "file": "shots/hampi.webp",
+     "label": "Hampi",
+     "alt": "Travel illustration of the stone chariot at Hampi.",
+     "source": "shots/hampi.webp",
+     "xray": false
+    },
+    {
+     "file": "shots/coorg.webp",
+     "label": "Coorg",
+     "alt": "Travel illustration of coffee cherries above the misty hills of Coorg.",
+     "source": "shots/coorg.webp",
+     "xray": false
+    },
+    {
+     "file": "shots/masala-dosa.webp",
+     "label": "Masala dosa",
+     "alt": "Food illustration of masala dosa served with chutney and sambar.",
+     "source": "shots/masala-dosa.webp",
+     "xray": false
+    }
+   ],
    "lines": [
     "# Explore Karnataka",
     "",
@@ -98,8 +121,10 @@
     "",
     "Built with HTML · CSS · JavaScript",
     "",
-    "[Visit](https://github.com/ameendedsec/explorekarnataka)"
-   ]
+    "[Visit](https://github.com/ameendedsec/explorekarnataka)",
+    "[Live site](https://ameendedsec.github.io/explorekarnataka/)"
+   ],
+   "liveUrl": "https://ameendedsec.github.io/explorekarnataka/"
   }
  ],
  "palettes": [
@@ -645,16 +670,6 @@
    "date": "2026",
    "detail": "Our ChainShield AI 2.0 team qualified for the grand finale. I contributed frontend development, research, UI design, and presentation.",
    "url": "#chainshield-ai-2.0"
-  },
-  {
-   "title": "Top 10 team selection",
-   "org": "REVA University",
-   "review": true
-  },
-  {
-   "title": "Best Team Project award",
-   "org": "Student Development Program",
-   "review": true
   }
  ],
  "certifications": [
@@ -682,58 +697,76 @@
  ],
  "skills": [
   {
-   "title": "Cybersecurity"
+   "title": "Cybersecurity",
+   "group": "Security"
   },
   {
-   "title": "Generative AI"
+   "title": "Vulnerability Assessment",
+   "group": "Security"
   },
   {
-   "title": "Front-End Development"
+   "title": "Nmap",
+   "group": "Security"
   },
   {
-   "title": "Nmap"
+   "title": "Kali Linux",
+   "group": "Security"
   },
   {
-   "title": "Prompt Engineering"
+   "title": "VMware",
+   "group": "Security"
   },
   {
-   "title": "VMware"
+   "title": "Front-End Development",
+   "group": "Development"
   },
   {
-   "title": "Agents"
+   "title": "JavaScript",
+   "group": "Development"
   },
   {
-   "title": "Vulnerability Assessment"
+   "title": "HTML",
+   "group": "Development"
   },
   {
-   "title": "Cloud Infrastructure"
+   "title": "C (Programming Language)",
+   "group": "Development"
   },
   {
-   "title": "Kali Linux"
+   "title": "User Interface Design",
+   "group": "Development"
   },
   {
-   "title": "JavaScript"
+   "title": "Cloud Infrastructure",
+   "group": "Development"
   },
   {
-   "title": "User Interface Design"
+   "title": "Artificial Intelligence (AI)",
+   "group": "AI & Research"
   },
   {
-   "title": "C (Programming Language)"
+   "title": "Generative AI",
+   "group": "AI & Research"
   },
   {
-   "title": "HTML"
+   "title": "Agents",
+   "group": "AI & Research"
   },
   {
-   "title": "Technical Research"
+   "title": "Prompt Engineering",
+   "group": "AI & Research"
   },
   {
-   "title": "Video Editing"
+   "title": "Technical Research",
+   "group": "AI & Research"
   },
   {
-   "title": "Artificial Intelligence (AI)"
+   "title": "Presentations",
+   "group": "AI & Research"
   },
   {
-   "title": "Presentations"
+   "title": "Video Editing",
+   "group": "AI & Research"
   }
  ],
  "links": [
