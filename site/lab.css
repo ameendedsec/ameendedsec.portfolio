@@ -6,13 +6,12 @@
 }
 .brand .os-mark::before { content: "/ "; color: var(--dim); }
 .switch .quicklook {
-  padding: 8px 10px;
-  border: 1px solid color-mix(in srgb, var(--accent, #bba478) 55%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent, #bba478) 38%, transparent);
   color: var(--ink);
-  background: var(--line, #181715);
+  background: color-mix(in srgb, var(--accent) 8%, var(--bg));
 }
 .switch .quicklook:hover { border-color: var(--accent, #bba478); color: var(--accent, #bba478); }
-.switch .quicklook::after, .switch .lab-shortcut::after { inset: -8px -4px; }
+
 
 .system-view {
   margin: 10px calc(var(--cell-w) * 2) 20px;
@@ -64,11 +63,11 @@
   background: var(--line);
   color: var(--ink);
   cursor: pointer;
-  padding: 7px 10px;
+  padding: 8px 14px;
   font: inherit;
   font-size: inherit;
   min-height: 40px;
-  border-radius: 0;
+  border-radius: 999px;
   text-align: left;
 }
 .system-button:hover, .lab-select:hover { border-color: var(--accent); }
@@ -80,7 +79,7 @@
 .inspection, .evidence-entry {
   margin-top: .5rem;
   background: var(--line);
-  border-left: 2px solid var(--accent);
+  border-radius: 14px;
   padding: .7rem .85rem;
 }
 .evidence-entry[data-evidence-status="listed"] { border-left-color: color-mix(in srgb, var(--ink) 36%, var(--line)); }
@@ -101,8 +100,8 @@
   background: var(--line);
   color: inherit;
   padding: .85rem 1rem .75rem 1.12rem;
-  border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
-  border-left: 2px solid var(--accent);
+  border: 1px solid transparent;
+  border-radius: 14px;
   text-decoration: none;
 }
 .lab-card:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--line)); }
@@ -113,7 +112,7 @@
 .lab-actions { display: flex; gap: .4rem; flex-wrap: wrap; }
 .system-view .lab-detail, .system-view .lab-feedback {
   padding: .6rem .7rem;
-  border-left: 2px solid var(--accent);
+  border-radius: 14px;
   background-color: var(--line);
 }
 .system-view .lab-feedback { margin-block: .7rem; }
@@ -124,6 +123,7 @@
   --field: color-mix(in srgb, var(--bg) 80%, var(--line));
   --border: color-mix(in srgb, var(--ink) 24%, transparent);
   border: 1px solid var(--border);
+  border-radius: 18px;
   background: var(--field);
   min-width: 0;
 }
@@ -159,7 +159,7 @@
   margin: .68rem 0;
   padding: .6rem .65rem .65rem 2rem;
   background: var(--line);
-  border-left: 1px solid var(--accent);
+  border-radius: 14px;
   color: var(--ink);
   font-size: .77rem;
 }
@@ -185,6 +185,7 @@
   align-items: center;
   background: transparent;
   border-color: transparent;
+  border-radius: 9px;
   padding: .34rem .45rem;
   font-size: .78rem;
   min-height: 36px;
@@ -236,20 +237,41 @@
 @media (max-width: 700px) {
   .system-view { margin-inline: var(--cell-w); }
   .system-button, .lab-select { min-height: 44px; }
-  .frame-top .switch { gap: 7px; }
+  .frame-top .switch { gap: 3px; }
   .frame-top .quicklook { font-size: 11px; }
   .map-node { min-height: 44px; }
   .shipment-point { min-height: 44px; }
   .response-line { grid-template-columns: 1.15rem minmax(0,1fr); }
   .response-flag:not(:empty) { grid-column: 2; }
   .frame-top .editor-github { display: none; }
-  .brand .os-mark { position: absolute; top: 15px; left: 21px; }
+  .brand .os-mark { position: absolute; bottom: 5px; left: 24px; }
   .brand .os-mark::before { content: none; }
-  .switch .quicklook { padding-inline: 7px; }
+  .switch .quicklook { padding-inline: 11px; }
 }
 @media (max-width: 350px) {
-  .frame-top .lab-shortcut { display: none; }
+  .frame-top .lab-shortcut { padding-inline: 5px; }
   .response-line { font-size: .69rem; }
 }
 
 .stage:has(.buffer[data-lab]) { --desk-h: 0px; }
+
+
+.lab-actions { gap: 8px; }
+.lab-actions .system-button { font-size: 13px; }
+.lab-card { padding: 1rem 3rem 1rem 1.15rem; gap: 8px; }
+.lab-card::after { content: "↗"; position: absolute; right: 18px; top: 18px; color: var(--accent); font-size: 18px; }
+.response-tabs { border-radius: 17px 17px 0 0; }
+.response-insight { border-radius: 0 0 17px 17px; }
+.system-view .lab-feedback, .system-view .lab-detail { padding: .8rem 1rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .system-button, .lab-select, .lab-card {
+    transition: border-color .18s, background-color .2s, color .2s, opacity .2s;
+  }
+  .lab-card::after { transition: transform .2s var(--ease); }
+  .lab-card:hover::after { transform: translate(2px,-2px); }
+}
+
+@media (max-width: 700px) {
+  .lab-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lab-actions .system-button { padding-inline: 6px; text-align: center; }
+}

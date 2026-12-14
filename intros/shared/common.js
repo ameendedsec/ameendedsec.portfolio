@@ -24,8 +24,9 @@ export function rng(seed) {
 
 const reducedQuery = matchMedia("(prefers-reduced-motion: reduce)");
 
+const still = new URLSearchParams(location.search).has("still");
 export function prefersStill() {
-  return reducedQuery.matches || new URLSearchParams(location.search).has("still");
+  return reducedQuery.matches || still;
 }
 
 export function onReducedMotion(callback) {

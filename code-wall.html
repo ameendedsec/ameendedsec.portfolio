@@ -15,6 +15,7 @@
 <meta property="og:image:alt" content="Rahil Ameen S beside his portrait in the Neovim portfolio.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="preload" href="./assets/fonts/IBMPlexMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./intros/shared/frame.css">
 <link rel="stylesheet" href="glimpse.css">
 <link rel="stylesheet" href="./site/boot.css">
@@ -24,7 +25,6 @@
   <header class="frame-top">
     <a class="brand" href="./"><svg viewBox="0 0 88 80" aria-hidden="true"><path d="M8 16L36 40L8 64L18 74L54 40L18 6Z"/><path d="M52 62H84V74H52Z"/></svg><span>ameendedsec</span><b class="os-mark">AMEEN_OS</b></a>
     <nav class="switch is-solo" aria-label="Elsewhere">
-      <a class="quicklook" href="./site/recruiter/">Professional Mode</a>
       <a href="https://github.com/ameendedsec" rel="me">github</a>
     </nav>
   </header>
@@ -40,6 +40,7 @@
   <p class="status pane-status" aria-hidden="true"><span class="mode">NORMAL</span><span class="path"></span><span class="pos"></span></p>
   <p class="cmdline pane-cmd" aria-hidden="true"><span class="cmd"></span><span class="showcmd"></span></p>
 
+  <canvas class="dive" aria-hidden="true" hidden></canvas>
   <a class="enter" href="./site/?from-wall=1" aria-label="Hold Enter to open portfolio"><span class="hold-key">Hold Enter <span aria-hidden="true">↵</span></span><span class="hold-touch" aria-hidden="true">Press and hold</span></a>
   <button class="theme-key" type="button" aria-label="Change theme"><span class="command-glyph" aria-hidden="true"></span>:theme</button>
   <p class="note" aria-hidden="true">// Every system leaves clues.</p>
@@ -47,8 +48,9 @@
 </main>
 <dialog class="boot-intro" aria-label="Portfolio intro" autofocus>
   <video data-src="./site/assets/boot-animation.mp4" muted playsinline preload="none" disablepictureinpicture aria-hidden="true"></video>
-  <a class="boot-profile" href="./site/recruiter/">Professional Mode ↗</a>
-  <button class="boot-skip" type="button">Skip<span aria-hidden="true">↠</span></button>
+  <button class="boot-skip" type="button" aria-label="Skip">
+    <span>Skip</span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 5.8a1 1 0 0 1 1.54-.84l9.6 6.2a1 1 0 0 1 0 1.68l-9.6 6.2A1 1 0 0 1 5 18.2zM18 5a1 1 0 0 1 2 0v14a1 1 0 0 1-2 0z"/></svg>
+  </button>
 </dialog>
 <script src="./site/boot.js"></script>
 <script type="module" src="glimpse.js" data-code-wall></script>

@@ -3,7 +3,6 @@ import { createWatch } from "./watch.js";
 import { createBar } from "./bar.js";
 import { createWheel } from "./wheel.js";
 import { createTerminal } from "./terminal.js";
-import { createBlueprint } from "./blueprint.js";
 import { createPortrait } from "./portrait.js";
 import { createCircuitBackground } from "./circuit-background.js";
 import { createTips } from "./tip.js";
@@ -34,16 +33,15 @@ const tabFile = $(".tab-file");
 const tabToggle = $(".tab-toggle");
 const barHost = $(".bar");
 const cmdNode = $(".bar .cmd");
-const bootReplay = $(".boot-replay");
 
-function whoamiBounds() {
-  if (buffer.dataset.kind !== "about" || editor.classList.contains("is-tree-open")) return null;
-  const portrait = buffer.querySelector(".portrait");
-  if (!portrait) return null;
-  const { left, top, bottom } = buffer.getBoundingClientRect();
-  const card = portrait.getBoundingClientRect();
-  return { left, top, right: card.right, bottom, portraitBottom: Math.min(card.bottom, bottom) };
-}
+// Both canvases use the same reading column. Its edges only change when
+// the layout changes, so drawing never has to synchronously measure text.
+let readingArea = null;
+const readingBounds = () => readingArea;
+new ResizeObserver(() => {
+  const { left, top, right, bottom } = buffer.getBoundingClientRect();
+  readingArea = { left, top, right: right - parseFloat(getComputedStyle(buffer).paddingRight), bottom };
+}).observe(buffer);
 
 const load = (url) =>
   fetch(url).then((response) => {
@@ -422,19 +420,13 @@ function contactSpec() {
 }
 
 function stackSpec() {
-  const cols = narrow.matches ? 2 : 3;
   const unit = (l) => ` repo${l.repos === 1 ? "" : "s"}`;
   const used = Math.max(0, ...stack.languages.map((l) => 3 + Math.max(11, l.name.length) + 4 + unit(l).length));
   const lang = stack.languages.map((l) => ({ segments: [{ icon: l.icon, letter: l.name }, " ", [l.name.padEnd(11), "md-code"], ...gauge(l.repos / stack.repos, used), [String(l.repos).padStart(4), "md-num"], [unit(l), "t-dim"]] }));
-  const grid = (list, width) => {
-    const rows = [];
-    for (let k = 0; k < list.length; k += cols) {
-      rows.push({
-        segments: list.slice(k, k + cols).flatMap((tool, j) => [...(j ? ["  "] : []), { icon: tool.icon, letter: tool.name }, " ", [tool.name.padEnd(width)], [String(tool.repos ?? "").padStart(3), "md-num"]]),
-      });
-    }
-    return rows;
-  };
+  const tools = (list) => ({
+    className: "t-tools",
+    segments: list.flatMap((tool) => [{ icon: tool.icon, letter: tool.name }, [tool.name], [String(tool.repos ?? ""), "md-num"]]),
+  });
   return {
     cwd: "~",
     branch: null,
@@ -442,10 +434,10 @@ function stackSpec() {
       { cmd: "stack --languages", out: lang },
       {
         cmd: "stack --tools",
-        out: [...grid(stack.tools, 12), { segments: ["numbers: repos with evidence (files, topics, names)"], className: "t-dim" }],
+        out: [tools(stack.tools), { segments: ["numbers: repos with evidence (files, topics, names)"], className: "t-dim" }],
       },
-      ...(stack.ai?.length ? [{ cmd: "stack --ai-tools", out: [...grid(stack.ai, 12), { segments: ["listed by the owner"], className: "t-dim" }] }] : []),
-      { cmd: "stack --site", out: stack.site.map((tool) => ({ segments: [{ icon: tool.icon, letter: tool.name }, " ", [tool.name.padEnd(20)], [tool.via, "t-dim"]] })) },
+      ...(stack.ai?.length ? [{ cmd: "stack --ai-tools", out: [tools(stack.ai), { segments: ["listed by the owner"], className: "t-dim" }] }] : []),
+      { cmd: "stack --site", out: stack.site.map((tool) => ({ className: "t-site", segments: [{ icon: tool.icon, letter: tool.name }, [tool.name], [tool.via, "t-dim"]] })) },
       ...(contributionDays().length ? [calendarBlock()] : []),
     ],
   };
@@ -505,12 +497,19 @@ function activitySpec() {
   return {
     cwd: "~/activity",
     branch: null,
-    hero: snapshot ? (host) => createBlueprint(host, {
-      points: snapshot.contributions.total,
-      from: snapshot.contributions.from,
-      to: snapshot.contributions.to,
-      owner: about.name,
-    }) : null,
+    hero: snapshot ? (host) => {
+      let chart;
+      import("./blueprint.js").then(({ createBlueprint }) => {
+        if (!host.isConnected) return;
+        chart = createBlueprint(host, {
+          points: snapshot.contributions.total,
+          from: snapshot.contributions.from,
+          to: snapshot.contributions.to,
+          owner: about.name,
+        });
+      }).catch(() => { host.hidden = true; });
+      return { destroy: () => chart?.destroy(), recolor: () => chart?.recolor() };
+    } : null,
     blocks: [
       { cmd: "fetch activity/", out: [fact("entries", list.length)] },
       { cmd: "cat activity.log", out },
@@ -682,7 +681,7 @@ function open(entry) {
     cleanup = () => terminal.destroy();
   } else if (entry.kind === "about") {
     winbar.textContent = `fish — ~ · ${about.name}`;
-    tabFile.textContent = "/";
+    tabFile.textContent = "/whoami";
     hero = terminal.show(aboutSpec());
     cleanup = () => {
       terminal.destroy();
@@ -747,7 +746,7 @@ function closeDrawer() {
 function paintFade() {
   const rest = narrow.matches ? buffer.scrollHeight - buffer.clientHeight - buffer.scrollTop - parseFloat(getComputedStyle(buffer).paddingBottom) : 0;
   buffer.classList.toggle("is-cut", rest > 1);
-  buffer.style.setProperty("--fade", `${Math.round(Math.min(40, Math.max(0, rest)))}px`);
+  if (rest > 1) buffer.style.setProperty("--fade", `${Math.round(Math.min(40, rest))}px`);
 }
 
 let fadeFrame = 0;
@@ -832,7 +831,7 @@ function run(text) {
   }
   if (name === "intro" && !arg) {
     say("");
-    bootReplay.click();
+    document.dispatchEvent(new Event("replay-intro"));
     return;
   }
   if (name === "colorscheme" || name === "colo" || name === "theme") {
@@ -917,9 +916,9 @@ document.addEventListener("keydown", (event) => {
     const lines = { j: 13, ArrowDown: 13, k: -13, ArrowUp: -13, d: scroller.clientHeight / 2, u: -scroller.clientHeight / 2 };
     if (event.key in lines) {
       event.preventDefault();
-      scroller.scrollBy({ top: lines[event.key] });
-    } else if (event.key === "g") scroller.scrollTo({ top: 0 });
-    else if (event.key === "G") scroller.scrollTo({ top: scroller.scrollHeight });
+      scroller.scrollBy({ top: lines[event.key], behavior: !reduced.matches && !event.repeat ? "smooth" : "instant" });
+    } else if (event.key === "g") scroller.scrollTo({ top: 0, behavior: reduced.matches ? "instant" : "smooth" });
+    else if (event.key === "G") scroller.scrollTo({ top: scroller.scrollHeight, behavior: reduced.matches ? "instant" : "smooth" });
     else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
       event.preventDefault();
       terminal.step(event.key === "ArrowRight" ? 1 : -1);
@@ -979,8 +978,8 @@ den.addEventListener("click", () => {
     else localStorage.removeItem(WORM_KEY);
   } catch {}
 });
-watch = createWatch({ layer: $(".overlay"), deskHost: $(".desk"), eyeHost: $(".eye-host"), buffer, status: barHost, onState: (state) => bar.setState(state), family, den, wormOn, quietArea: whoamiBounds });
-if (!bootReplay.hidden) circuit = createCircuitBackground($(".circuit-background"), barHost, whoamiBounds);
+watch = createWatch({ layer: $(".overlay"), deskHost: $(".desk"), eyeHost: $(".eye-host"), buffer, status: barHost, onState: (state) => bar.setState(state), family, den, wormOn, quietArea: readingBounds });
+circuit = createCircuitBackground($(".circuit-background"), barHost, readingBounds);
 let saved = null;
 try {
   saved = localStorage.getItem(THEME_KEY);
@@ -1028,7 +1027,7 @@ if (moreAt >= 0)
   triptych(childrenOf("more").map((entry) => entry.data.images[0]?.file).filter(Boolean))
     .then((src) => wheel.setSrc(moreAt, src))
     .catch(() => {});
-if (!reduced.matches) await typeCmd(":e ~/Projects", 18);
+if (!reduced.matches) typeCmd(":e ~/Projects", 18);
 wheelHost.classList.add("is-in");
 wheel.form();
 booted = true;
@@ -1039,6 +1038,9 @@ if (!openEntry) {
   const { item } = wheel.current();
   open(item.entry);
 }
+
+document.documentElement.classList.remove("editor-loading");
+document.documentElement.classList.add("editor-ready");
 
 window.addEventListener("hashchange", () => {
   const entry = entryFromHash();

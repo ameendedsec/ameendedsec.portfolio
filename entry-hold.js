@@ -1,28 +1,54 @@
-const HOLD_MS = 700;
-
-export function bindHoldEntry(link, { canEnter, enter }) {
+// One playhead controls both the button and the scene. Changing direction
+// never starts another animation or schedules navigation on a timer.
+export function bindHoldEntry(link, { canEnter, render, enter, reduced }) {
   let input = null;
-  let timer;
+  let progress = 0;
+  let previous = 0;
+  let frame = 0;
+  let complete = false;
+
+  function paint() {
+    link.style.setProperty("--progress", progress.toFixed(4));
+    render(progress);
+  }
+
+  function tick(now) {
+    frame = 0;
+    if (complete) return;
+    if (input && !canEnter()) cancel();
+    const dt = Math.max(0, now - previous);
+    previous = now;
+    const duration = reduced() ? 700 : 2100;
+    progress = Math.max(0, Math.min(1, progress + (input ? dt / duration : -dt / 1120)));
+    paint();
+    if (progress === 1 && input) {
+      complete = true;
+      delete link.dataset.holding;
+      enter();
+    } else if (input || progress > 0) {
+      frame = requestAnimationFrame(tick);
+    } else {
+      link.style.removeProperty("--progress");
+    }
+  }
 
   function cancel() {
-    clearTimeout(timer);
+    if (complete || !input) return;
     input = null;
+    previous = performance.now();
     delete link.dataset.holding;
   }
 
   function start(kind, id) {
-    if (input || !canEnter()) return;
+    if (complete || input || !canEnter()) return;
     input = { kind, id };
-    link.style.setProperty("--hold-duration", `${HOLD_MS}ms`);
+    previous = performance.now();
     link.dataset.holding = "";
-    timer = setTimeout(() => {
-      cancel();
-      if (canEnter()) enter();
-    }, HOLD_MS);
+    if (!frame) frame = requestAnimationFrame(tick);
   }
 
   link.addEventListener("pointerdown", (event) => {
-    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (!event.isPrimary || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     link.focus({ preventScroll: true });
     link.setPointerCapture(event.pointerId);
@@ -42,7 +68,8 @@ export function bindHoldEntry(link, { canEnter, enter }) {
   link.addEventListener("click", (event) => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    if (event.detail === 0 && canEnter()) enter();
+    // A screen reader can activate a link without a corresponding down/up pair.
+    if (event.detail === 0) start("assistive");
   });
 
   document.addEventListener("keydown", (event) => {
@@ -62,5 +89,11 @@ export function bindHoldEntry(link, { canEnter, enter }) {
   });
   link.addEventListener("blur", cancel);
   window.addEventListener("blur", cancel);
-  document.addEventListener("visibilitychange", () => { if (document.hidden) cancel(); });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden || complete) return;
+    cancel();
+    cancelAnimationFrame(frame);
+    frame = progress = 0;
+    paint();
+  });
 }

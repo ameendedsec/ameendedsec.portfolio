@@ -175,8 +175,7 @@ body {
   height: 12px;
 }
 
-.brand::after,
-.enter::after {
+.brand::after {
   content: "";
   position: absolute;
   inset: -16px -8px;
@@ -222,9 +221,6 @@ body {
   white-space: nowrap;
 }
 
-.enter:hover {
-  filter: brightness(1.18);
-}
 
 .theme-key {
   position: absolute;
@@ -288,7 +284,8 @@ body {
 }
 
 .enter:focus-visible {
-  outline-offset: 4px;
+  outline: 1px solid var(--accent);
+  outline-offset: 3px;
 }
 
 .note {
@@ -343,55 +340,68 @@ body {
   letter-spacing: .05em;
 }
 .brand .os-mark::before { content: "/ "; color: var(--dim); }
-.switch .quicklook {
-  color: var(--ink);
-  border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
-  padding: 0 9px;
-  min-height: 32px;
-}
-.switch .quicklook:hover { border-color: var(--ink); }
 @media (max-width: 700px) {
   .brand .os-mark { position: absolute; left: 21px; top: 15px; }
   .brand .os-mark::before { content: none; }
-  .switch .quicklook + a { display: none; }
+}
+
+.dive {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 7;
+  pointer-events: none;
 }
 
 .enter {
+  z-index: 8;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 33px;
-  margin-top: -10px;
-  padding-inline: 9px;
+  min-height: 40px;
+  margin-top: -14px;
+  padding-inline: 17px;
   isolation: isolate;
-  border: 1px solid var(--ink);
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
   color: var(--bg);
   background: var(--ink);
   touch-action: none;
   user-select: none;
+  -webkit-user-select: none;
   -webkit-touch-callout: none;
+  transition: box-shadow .2s, opacity .15s;
 }
-.enter:hover { color: var(--bg); }
+.enter:hover, .enter[data-holding] {
+  color: var(--bg);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 19%, transparent);
+}
 .enter::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  transform: scaleX(0);
+  transform: scaleX(var(--progress, 0));
   transform-origin: left;
   background: var(--accent, #bba478);
   pointer-events: none;
 }
-.enter[data-holding]::after { animation: hold-entry var(--hold-duration, 700ms) linear both; }
 .hold-touch { display: none; }
-@keyframes hold-entry { to { transform: scaleX(1); } }
+.theme-key { min-height: 44px; margin-top: -16px; }
 @media (pointer: coarse) {
   .hold-touch { display: inline; }
   .hold-key { display: none; }
-  .enter { min-height: 44px; margin-top: -18px; }
+  .enter { min-height: 44px; margin-top: -16px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .enter[data-holding]::after { animation: none; transform: scaleX(.55); }
+  .enter, .theme-key { transition: none; }
 }
 
 .enter[data-loading] { visibility: hidden; }
+
+@media (max-height: 560px) {
+  .stage { min-height: 0; }
+  .brand, .switch.is-solo { top: 16px; }
+}

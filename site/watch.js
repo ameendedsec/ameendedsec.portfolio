@@ -24,7 +24,7 @@ const FINGERS = Object.fromEntries(
 const HAND_LINKS = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11], [11, 12], [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [17, 18], [18, 19], [19, 20], [0, 17]];
 const EYE = { upper: 0.47, lower: 0.37, iris: 0.33, reach: 0.5, rise: 0.14 };
 const IRIS_ZOOM = { response: 0.8, near: 0.92, far: 1.15, span: 2000, locked: 0.9, pulse: 1.12, pulseMs: 320 };
-const EYE_TONE = { floor: 0.04, range: 0.9, gamma: 1.2, base: 0.05, bold: 0.55 };
+const EYE_TONE = { floor: 0.04, range: 0.9, gamma: 1.2, base: 0.05 };
 const EM_TOP = 1025 / 1300;
 const GLYPH_PX = 5.5;
 const FINE_W = GLYPH_PX * 0.6;
@@ -150,7 +150,6 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
     offset: 0,
     pulseUntil: 0,
     locked: null,
-    levels: null,
     pupil: null,
     box: null,
     lost: [0, 0],
@@ -189,7 +188,7 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
   }
 
   function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(2200000 / (innerWidth * innerHeight)));
     width = window.innerWidth;
     height = window.innerHeight;
     layer.width = Math.round(width * dpr);
@@ -430,6 +429,7 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
     const next = String(value || "").replace(/\s+/g, " ").replace(/[^\x21-\x7e ]/g, "").trim();
     if (!next || next === text) return;
     text = next;
+    textKey = "";
     eye.offset = Math.floor(Math.random() * text.length);
     if (eye.state === "open" || eye.state === "opening") {
       eye.blinkAt = performance.now();
@@ -533,8 +533,8 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
     g.strokeStyle = `rgba(${colors.ink}, ${(0.28 * vis).toFixed(3)})`;
     g.strokeRect(Math.round(box[0]) + 0.5, Math.round(box[1]) + 0.5, Math.round(box[2] - box[0]), Math.round(box[3] - box[1]));
     g.font = `8px "Plex Mono", monospace`;
-    const widthOf = g.measureText(label).width;
-    const lx = side === 0 ? box[0] : box[2] - widthOf;
+    if (side && desk.mouse.value > .35) return;
+    const lx = side === 0 ? box[0] - 42 : box[2] + 6;
     g.fillStyle = `rgba(${colors.ink}, ${(0.7 * vis).toFixed(3)})`;
     g.fillText(label, Math.round(lx), Math.round(box[1] - 5));
   }
@@ -570,7 +570,7 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
     const shown = now - ghost.at < 1600 ? ghost : pointer;
     if (desk.mouse.value > 0.4 && shown.x >= 0) {
       g.font = `8px "Plex Mono", monospace`;
-      const lines = [`['mouse:u'] ${(shown.x / width).toFixed(7)}`, (shown.y / height).toFixed(7)];
+      const lines = [`X ${(shown.x / width).toFixed(3)}`, `Y ${(shown.y / height).toFixed(3)}`];
       g.fillStyle = `rgba(${colors.ink}, ${(0.7 * alpha * desk.mouse.value).toFixed(3)})`;
       lines.forEach((line, k) => g.fillText(line, Math.round(mx + w / 2 + 12), Math.round(my - h / 2 + 6 + k * 9)));
     }
@@ -595,14 +595,14 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
     let mouseAt = null;
     if (kb.mouse) mouseAt = drawMouse(vis, now);
     const left = hands[0];
-    drawHandShape(left.points, vis, now, left.tips, `['hand0:u'] ${(left.points[0][0] / width).toFixed(7)}`, 0);
+    drawHandShape(left.points, vis, now, left.tips, `L ${(left.points[0][0] / width).toFixed(3)}`, 0);
     const right = hands[1];
     let points = right.points;
     if (mouseAt && desk.mouse.value > 0.001) {
       const pose = mousePose(mouseAt[0], mouseAt[1]);
       points = points.map((point, k) => lerp(point, pose[k], desk.mouse.value));
     }
-    drawHandShape(points, vis, now, desk.mouse.value > 0.5 ? null : right.tips, `['hand1:u'] ${(points[0][0] / width).toFixed(7)}`, 1);
+    drawHandShape(points, vis, now, desk.mouse.value > 0.5 ? null : right.tips, `R ${(points[0][0] / width).toFixed(3)}`, 1);
     return moving || active;
   }
 
@@ -654,54 +654,73 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
     return Math.max(v, rim);
   }
 
+  // The code in the eye advances slowly. Cache that text separately and
+  // animate only a tiny, one-pixel-per-character brightness mask.
+  const letters = document.createElement("canvas").getContext("2d");
+  const iris = document.createElement("canvas").getContext("2d");
+  const tones = document.createElement("canvas").getContext("2d");
+  let mask;
+  let textKey = "";
   function drawEye(box, now) {
     const t = eye;
     const lost = worm ? worm.infection(now) : 0;
-    const inner = lost > 0.01 ? worm.inner() : null;
-    t.pupil = pupilOf(t, box);
-    const x0 = box.cx - box.w / 2;
-    const y0 = box.cy - box.h / 2;
+    const inner = lost > .01 ? worm.inner() : null;
+    const scroll = reduced.matches ? 0 : Math.floor((now - t.born) / 420);
+    const tone = lost > .01 ? blend(colors.ink, colors.worm, lost) : colors.ink;
     const cols = Math.ceil(box.w / FINE_W);
     const rows = Math.ceil(box.h / FINE_H);
-    if (!t.levels || t.levels.length !== cols * rows) t.levels = new Int8Array(cols * rows);
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        const x = x0 + (c + 0.5) * FINE_W;
-        const y = y0 + (r + 0.5) * FINE_H;
-        let v = eyeSample(box, x, y);
-        if (inner && v >= 0 && Math.hypot(x - inner.x, y - inner.y) < 6) v = Math.max(v, 0.9);
-        t.levels[r * cols + c] = v < 0 ? -1 : Math.round(clamp((v - EYE_TONE.floor) / EYE_TONE.range, 0, 1) ** EYE_TONE.gamma * 13);
-      }
+    const x0 = box.cx - box.w / 2;
+    const y0 = box.cy - box.h / 2;
+    const w = cols * FINE_W, h = rows * FINE_H;
+    t.pupil = pupilOf(t, box);
+    if (!mask || mask.width !== cols || mask.height !== rows) {
+      mask = tones.createImageData(cols, rows);
+      tones.canvas.width = cols;
+      tones.canvas.height = rows;
+      letters.canvas.width = iris.canvas.width = Math.ceil(w * 2);
+      letters.canvas.height = iris.canvas.height = Math.ceil(h * 2);
+      iris.imageSmoothingEnabled = false;
+      letters.scale(2, 2);
+      letters.font = GLYPH_PX + 'px "Plex Mono", monospace';
+      textKey = "";
     }
-    const scroll = reduced.matches ? 0 : Math.floor((now - t.born) / 420);
-    const tone = lost > 0.01 ? blend(colors.ink, colors.worm, lost) : colors.ink;
-    const shake = lost > 0.05 && !reduced.matches ? [1.4 * lost * Math.sin(now / 90), 1.1 * lost * Math.cos(now / 110)] : null;
-    g.font = `${GLYPH_PX}px "Plex Mono", monospace`;
-    g.textBaseline = "alphabetic";
-    for (let level = 1; level <= 13; level++) {
-      const strength = level / 13;
-      g.fillStyle = `rgba(${tone}, ${(EYE_TONE.base + (1 - EYE_TONE.base) * strength).toFixed(3)})`;
+    const key = [t.offset, scroll, tone].join("/");
+    if (key !== textKey) {
+      letters.clearRect(0, 0, w + 1, h + 1);
+      letters.fillStyle = "rgb(" + tone + ")";
       for (let r = 0; r < rows; r++) {
         const from = t.offset + (r + scroll) * cols;
         let line = "";
-        let any = false;
-        for (let c = 0; c < cols; c++) {
-          if (t.levels[r * cols + c] === level) {
-            line += text[(from + c) % text.length];
-            any = true;
-          } else line += " ";
-        }
-        if (!any) continue;
-        g.fillText(line, x0, y0 + r * FINE_H + GLYPH_PX * EM_TOP);
-        if (strength > EYE_TONE.bold) g.fillText(line, x0 + 0.45, y0 + r * FINE_H + GLYPH_PX * EM_TOP);
-        if (shake) {
-          g.globalAlpha = 0.35 * lost;
-          g.fillText(line, x0 + shake[0], y0 + r * FINE_H + GLYPH_PX * EM_TOP + shake[1]);
-          g.globalAlpha = 1;
-        }
+        for (let c = 0; c < cols; c++) line += text[(from + c) % text.length];
+        const y = r * FINE_H + GLYPH_PX * EM_TOP;
+        letters.fillText(line, 0, y);
+        letters.fillText(line, .3, y);
+      }
+      textKey = key;
+    }
+
+    for (let r = 0; r < rows; r++) {
+      const y = y0 + (r + .5) * FINE_H;
+      for (let c = 0; c < cols; c++) {
+        const x = x0 + (c + .5) * FINE_W;
+        let v = eyeSample(box, x, y);
+        if (inner && v >= 0 && Math.hypot(x - inner.x, y - inner.y) < 6) v = Math.max(v, .9);
+        const strength = clamp((v - EYE_TONE.floor) / EYE_TONE.range, 0, 1) ** EYE_TONE.gamma;
+        mask.data[(r * cols + c) * 4 + 3] = strength > .035 ? 255 * (EYE_TONE.base + (1 - EYE_TONE.base) * strength) : 0;
       }
     }
-    if (t.openNow > 0.6) drawTrack(box, now);
+    tones.putImageData(mask, 0, 0);
+    iris.globalCompositeOperation = "copy";
+    iris.drawImage(letters.canvas, 0, 0);
+    iris.globalCompositeOperation = "destination-in";
+    iris.drawImage(tones.canvas, 0, 0, iris.canvas.width, iris.canvas.height);
+    g.drawImage(iris.canvas, x0, y0, w, h);
+    if (lost > .05 && !reduced.matches) {
+      g.globalAlpha = .35 * lost;
+      g.drawImage(iris.canvas, x0 + 1.4 * lost * Math.sin(now / 90), y0 + 1.1 * lost * Math.cos(now / 110), w, h);
+      g.globalAlpha = 1;
+    }
+    if (t.openNow > .6) drawTrack(box, now);
   }
 
   function drawTrack(box, now) {
@@ -714,19 +733,17 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
     g.strokeStyle = `rgba(${colors.ink}, ${(0.7 * alpha).toFixed(3)})`;
     g.strokeRect(Math.round(p.x - s) + 0.5, Math.round(p.y - s) + 0.5, Math.round(2 * s), Math.round(2 * s));
     const lost = worm ? worm.infection(now) : 0;
-    const area = ((Math.PI * p.rp * p.rp) / (box.w * box.h)).toFixed(10);
-    const label = lost > 0.6 ? ["['pupil:u'] NaN", "NaN", area, "None"] : [`['pupil:u'] ${((p.x - (box.cx - box.w / 2)) / box.w).toFixed(7)}`, ((p.y - (box.cy - box.h / 2)) / box.h).toFixed(7), area, "None"];
-    const labelWidth = Math.max(...label.map((line) => g.measureText(line).width));
-    const lx = clamp(box.cx - labelWidth / 2, 8, width - labelWidth - 8);
-    const ly = box.cy + box.h / 2 + 10;
-    if (!narrow.matches && ly + label.length * 9 < height - 8) {
-      g.fillStyle = `rgba(${colors.ink}, ${(0.86 * alpha).toFixed(3)})`;
-      label.forEach((line, k) => g.fillText(line, Math.round(lx), Math.round(ly) + k * 9 + 8 * EM_TOP));
-      g.strokeStyle = `rgba(${colors.ink}, ${(0.22 * alpha).toFixed(3)})`;
-      g.beginPath();
-      g.moveTo(p.x, p.y + s);
-      g.lineTo(lx + labelWidth / 2, ly - 2);
-      g.stroke();
+    // Keep the readout clear of the reading column and the mobile header.
+    if (!narrow.matches && box.w > 130) {
+      const x = (p.x - box.cx) / box.w + .5;
+      const y = (p.y - box.cy) / box.h + .5;
+      const label = lost > .6 ? "EYE  /  SIGNAL LOST" : "EYE  " + x.toFixed(3) + " · " + y.toFixed(3);
+      g.save();
+      g.textAlign = "center";
+      g.font = '10px "Plex Mono", monospace';
+      g.fillStyle = "rgba(" + colors.ink + "," + (.62 * alpha) + ")";
+      g.fillText(label, box.cx, box.cy + box.h * .5 + 14);
+      g.restore();
     }
     const targets = [];
     const blind = Boolean(worm?.inner());
@@ -816,7 +833,7 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
     }
     const blink = now - t.blinkAt < 170 ? Math.sin(((now - t.blinkAt) / 170) * Math.PI) : 0;
     t.openNow = clamp(t.lid.value, 0, 1) * (1 - 0.96 * blink);
-    return moving || t.state !== "closed";
+    return moving || (!reduced.matches && t.state !== "closed");
   }
 
   function tick(now) {

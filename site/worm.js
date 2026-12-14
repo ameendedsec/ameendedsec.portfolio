@@ -727,6 +727,7 @@ export function createWorm({ buffer, status, colors, pointer, touchedAt, seed, f
   }
 
   function step(now, eye, box) {
+    if (mode === "off") return false;
     const dt = last ? clamp((now - last) / 1000, 0, 0.1) : 1 / 60;
     last = now;
     eyeRect = eye;
@@ -734,7 +735,6 @@ export function createWorm({ buffer, status, colors, pointer, touchedAt, seed, f
     if (box) eyeHost = box;
     measure();
     if (settlePending) settle(now);
-    if (mode === "off") return false;
     if (reduced.matches) {
       if (asleep) {
         vanish();

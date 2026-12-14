@@ -21,6 +21,7 @@ export function createAsciiWaves(canvas, theme) {
   let source = null;
   let target = null;
   let stopped = false;
+  let paused = false;
 
   function draw(now, dt = 0) {
     if (!width || !height) return;
@@ -75,8 +76,10 @@ export function createAsciiWaves(canvas, theme) {
         const glyph = GLYPHS[Math.max(1, Math.round(intensity * detail * (GLYPHS.length - 1)))];
         const peak = 0.55 + 0.45 * Math.sin(phase * 2.4 + line * 0.1 - t);
         const quiet = y < height * 0.63 ? mix(0.22, 1, edge) : mix(0.54, 1, edge);
+        const opacity = quiet * (intensity * intensity * (0.1 + peak * 0.27) + local * 0.46);
+        if (opacity < .012) continue;
         ctx.fillStyle = local > 0.24 || (intensity > 0.77 && (col + line) % 7 === 0) ? accent : ink;
-        ctx.globalAlpha = quiet * (intensity * intensity * (0.1 + peak * 0.27) + local * 0.46);
+        ctx.globalAlpha = opacity;
         ctx.fillText(glyph, x, y);
       }
     }
@@ -93,7 +96,7 @@ export function createAsciiWaves(canvas, theme) {
   }
 
   function schedule() {
-    if (!frame && !stopped && !document.hidden && !reduced.matches) frame = requestAnimationFrame(tick);
+    if (!frame && !paused && !stopped && !document.hidden && !reduced.matches) frame = requestAnimationFrame(tick);
   }
 
   function resize() {
@@ -101,7 +104,7 @@ export function createAsciiWaves(canvas, theme) {
     height = canvas.clientHeight;
     if (!width || !height) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    cell = Math.max(width < 640 ? 8 : 10, Math.ceil(Math.sqrt(width * height / 14000)));
+    cell = Math.max(width < 640 ? 8 : 10, Math.ceil(Math.sqrt(width * height / 9500)));
     row = Math.ceil(cell * 1.28);
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
@@ -145,6 +148,15 @@ export function createAsciiWaves(canvas, theme) {
       ink = next.fg;
       accent = next.accent;
       draw(performance.now());
+    },
+    pause() {
+      paused = true;
+      cancelAnimationFrame(frame);
+      frame = 0;
+    },
+    resume() {
+      paused = false;
+      schedule();
     },
     stop() {
       stopped = true;

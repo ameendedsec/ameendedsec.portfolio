@@ -5,7 +5,7 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const narrow = matchMedia("(max-width: 700px)");
 const fine = matchMedia("(pointer: fine)");
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const PACE = { key: [18, 34], enter: 170, line: 14, gap: 260 };
+const PACE = { key: [16, 25], enter: 95, line: 12, gap: 140 };
 const RUN = { every: 3800, hold: 8000 };
 const CAL = { key: [18, 18], day: 28, month: 350 };
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];

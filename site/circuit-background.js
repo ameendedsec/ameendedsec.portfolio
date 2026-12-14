@@ -30,12 +30,12 @@ export function createCircuitBackground(canvas, bounds, quietArea) {
   function resize() {
     width = canvas.clientWidth;
     height = canvas.clientHeight;
-    const scale = Math.min(devicePixelRatio || 1, 1.5);
+    const scale = Math.min(devicePixelRatio || 1, 1.25, Math.sqrt(1800000 / (width * height)));
     canvas.width = Math.ceil(width * scale);
     canvas.height = Math.ceil(height * scale);
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
 
-    spacing = Math.max(width <= 600 ? 11 : 12, Math.ceil(Math.sqrt(width * height / 10000)));
+    spacing = Math.max(width <= 600 ? 12 : 14, Math.ceil(Math.sqrt(width * height / 6000)));
     gutter = Math.max(bounds.getBoundingClientRect().left, spacing * 2);
     radiusSquared = clamp(width * 0.15, 82, 166) ** 2;
     anchors = [
@@ -86,6 +86,11 @@ export function createCircuitBackground(canvas, bounds, quietArea) {
     const tone = lightMode ? 0.75 : 1;
     const time = now * 0.001;
     for (const dot of dots) {
+      const inQuietArea = quiet && dot.x >= quiet.left && dot.x <= quiet.right
+        && dot.y >= quiet.top && dot.y <= quiet.bottom;
+      // The portrait and lab instruments cover this part of the field.
+      // Leave a subtle pointer response in the gaps between paragraphs.
+      if (inQuietArea && (!dotFocus || (dot.x - dotFocus.x) ** 2 + (dot.y - dotFocus.y) ** 2 > radiusSquared)) continue;
       const wave = animate ? Math.sin(dot.phase - time * 1.85) : 0;
       const cross = animate ? Math.sin(dot.crossPhase + time * 1.17) : 0;
       const crest = Math.max(0, (wave + cross) / 2);
@@ -96,9 +101,7 @@ export function createCircuitBackground(canvas, bounds, quietArea) {
         const falloff = Math.max(0, 1 - (dx * dx + dy * dy) / radiusSquared);
         lift = falloff * falloff * dotFocus.strength;
       }
-      const inQuietArea = quiet && dot.x >= quiet.left && dot.x <= quiet.right
-        && dot.y >= quiet.top && dot.y <= quiet.bottom;
-      const emphasis = inQuietArea ? 0.36 : 1;
+      const emphasis = inQuietArea ? 0.24 * lift : 1;
       lift *= emphasis;
       const size = dot.size + crest * 0.65 + lift * 1.55;
       const x = dot.x + cross * 0.9 + dx * lift * 0.052;
@@ -178,12 +181,12 @@ export function createCircuitBackground(canvas, bounds, quietArea) {
     drawDots(now, elapsed, quiet);
     ctx.strokeStyle = ctx.fillStyle = ink;
     ctx.lineWidth = 1;
-    for (const anchor of anchors) {
+    if (gutter >= 46) for (const anchor of anchors) {
       box(anchor.x, anchor.y, 9, 7, width > 850 ? 0.32 : 0.18);
       ctx.fillRect(anchor.x - 1, anchor.y - 1, 2, 2);
     }
     ctx.globalAlpha = 1;
-    if (!pointer || reduced.matches) return;
+    if (!pointer || reduced.matches || width < 700) return;
 
     const age = now - pointer.at;
     const ageFade = clamp((TRACK_MS - age) / 560, 0, 1);
@@ -193,7 +196,7 @@ export function createCircuitBackground(canvas, bounds, quietArea) {
     }
     const inQuietArea = quiet && pointer.x >= quiet.left && pointer.x <= quiet.right
       && pointer.y >= quiet.top && pointer.y <= quiet.bottom;
-    const strength = inQuietArea ? (pointer.y <= quiet.portraitBottom ? 0.05 : 0.2) : 1;
+    const strength = inQuietArea ? 0.12 : 1;
     trackingStrength = mix(trackingStrength, strength, 1 - Math.exp(-elapsed / 85));
     const alpha = ageFade * trackingStrength;
     const follow = 1 - Math.exp(-elapsed / 75);
@@ -218,13 +221,14 @@ export function createCircuitBackground(canvas, bounds, quietArea) {
     if (wide && second) ray(tracked, second, alpha * 0.15, now);
     box(tracked.x + 0.5, tracked.y + 0.5, 20, 14, alpha * (onSide ? 0.78 : 0.32));
     ctx.restore();
-    readout(nearest, pointer, alpha * (wide ? 0.82 : 0.64));
+    if (wide && gutter >= 114) readout(nearest, pointer, alpha * 0.82);
     ctx.globalAlpha = 1;
   }
 
   function tick(now) {
     frame = 0;
-    if (now - previous >= FRAME_MS - 2) {
+    const interval = pointer && now - pointer.at < 360 ? 1000 / 60 : FRAME_MS;
+    if (now - previous >= interval - 2) {
       draw(now);
       previous = now;
     }

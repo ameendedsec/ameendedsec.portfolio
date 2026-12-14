@@ -21,11 +21,12 @@
       return;
     }
 
+    // Prevent a flash of the plain HTML fallback during the route change.
+    document.documentElement.classList.add("editor-loading");
+    setTimeout(() => document.documentElement.classList.remove("editor-loading"), 3000);
     url.searchParams.delete("from-wall");
     history.replaceState(history.state, "", url);
-    const replay = document.querySelector(".boot-replay");
-    replay.hidden = false;
-    replay.addEventListener("click", startIntro);
+    document.addEventListener("replay-intro", startIntro);
     window.addEventListener("pageshow", (event) => {
       if (event.persisted) startIntro();
     });
@@ -77,6 +78,8 @@
   });
   if (video && reduced.matches) return;
   intro.showModal();
+  // Keep the skip icon collapsed until the visitor hovers or tabs to it.
+  intro.focus({ preventScroll: true });
   if (video) {
     function waitForPlayback() {
       clearTimeout(timer);

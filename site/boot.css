@@ -1,14 +1,4 @@
 .switch { gap: 20px; }
-.boot-replay {
-  position: relative;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--dim);
-  cursor: pointer;
-}
-.boot-replay::after { content: ""; position: absolute; inset: -12px -6px; }
-.boot-replay:hover { color: var(--ink); }
 
 .boot-intro {
   position: fixed;
@@ -110,22 +100,30 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0;
-  width: 48px;
+  min-width: 48px;
   height: 48px;
-  padding: 0;
-  color: #eee8df;
-  border: 1px solid #f0eee880;
+  padding: 0 13px;
+  overflow: hidden;
+  color: #f3f2e4;
+  border: 1px solid #f3f2e452;
   border-radius: 999px;
-  background: #11110f;
-  font: 400 12px/1 "Plex Mono", monospace;
+  background: #10100feb;
+  font: 400 13px/1 "Plex Mono", monospace;
   cursor: pointer;
-  white-space: nowrap;
-  transition: width 180ms ease, gap 180ms ease, border-color 180ms ease;
+  touch-action: manipulation;
+  transition: border-color 180ms, background-color 180ms;
 }
-.boot-skip span { width: 0; overflow: hidden; opacity: 0; transition: opacity 160ms ease; }
-.boot-skip:is(:hover,:focus-visible,:active) { width: 76px; gap: 6px; border-color: currentColor; }
-.boot-skip:is(:hover,:focus-visible,:active) span { width: 13px; opacity: 1; }
+.boot-skip svg { flex: none; width: 20px; height: 20px; }
+.boot-skip span {
+  width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateX(8px);
+  transition: width 240ms cubic-bezier(.2,.75,.25,1), opacity 140ms, transform 220ms;
+}
+.boot-skip:is(:hover,:focus-visible) { border-color: currentColor; background-color: #20201c; }
+.boot-skip:is(:hover,:focus-visible) span { width: 42px; opacity: 1; transform: none; }
+.boot-skip:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 
 @media (prefers-reduced-motion: no-preference) {
   .boot-intro[open] .boot-signal { animation: signal-in .38s ease-out both; }
@@ -147,21 +145,8 @@
   .boot-role { font-size: .65rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .boot-skip { transition: none; }
+  .boot-skip, .boot-skip span { transition: none; }
 }
-.boot-profile {
-  position: absolute;
-  bottom: max(20px, env(safe-area-inset-bottom));
-  left: max(20px, env(safe-area-inset-left));
-  display: inline-grid;
-  place-items: center;
-  min-height: 48px;
-  color: #efeadc;
-  font: 400 .75rem/1 "Plex Mono", monospace;
-  text-decoration-color: #dcc69b;
-  text-underline-offset: .3em;
-}
-
 .boot-intro video {
   display: block;
   width: 100%;

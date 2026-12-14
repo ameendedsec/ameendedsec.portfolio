@@ -1,7 +1,7 @@
 import { paintWheelArt } from "./wheel-art.js";
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-const WHEEL = { radius: 520, step: 0.155, reach: 0.82, box: [150, 94], small: 0.64, tilt: 0.55, rim: 96, pad: 150, drag: 64, response: 0.34 };
+const WHEEL = { radius: 520, step: 0.17, reach: 0.84, box: [150, 94], small: 0.64, tilt: 0.55, rim: 96, pad: 150, drag: 64, response: 0.34 };
 const INK = { seed: 4014, peaks: 0.62, reach: 48, single: 26, form: 2800, tail: 1.12, sway: 1400, swing: 0.3, reachOut: 1.6, cycles: 2.5 };
 const TAU = Math.PI * 2;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -84,7 +84,7 @@ function inkData({ cx, cy, R, a0, a1, values }) {
   const kept = peaks.filter((i) => !peaks.some((j) => j !== i && Math.abs(j - i) <= 6 && week[j] > week[i]));
   const ph = [rnd() * TAU, rnd() * TAU, rnd() * TAU];
   const ring = [];
-  const M = N * 8;
+  const M = Math.min(N * 8, Math.ceil(R * Math.abs(a1 - a0)));
   for (let i = 0; i <= M && N; i++) {
     const t = i / M;
     const k = clamp(Math.round(t * N - 0.5), 0, N - 1);
@@ -180,7 +180,8 @@ function inkPaths(model, grow = () => 1, shown = () => true, bend = () => 0) {
     inner.length = 0;
   };
   for (const p of model.ring) {
-    if (!shown(p)) {
+    if (!shown(p)) break;
+    if (!p.w) {
       flush();
       continue;
     }
@@ -252,9 +253,8 @@ function paintInk(g, { body, hairs }, color, alpha = 0.92) {
   g.stroke(hairs);
 }
 
-function paintTile(kind, { colors, palettes }) {
+function paintTile(canvas, kind, { colors, palettes }) {
   const [w, h] = WHEEL.box;
-  const canvas = document.createElement("canvas");
   canvas.width = w * 2;
   canvas.height = h * 2;
   const g = canvas.getContext("2d");
@@ -286,7 +286,7 @@ function paintTile(kind, { colors, palettes }) {
       g.fillRect(k * sw + sw * 0.3, h * 0.3, Math.max(1, sw * 0.4), 2);
     });
   } else paintWheelArt(g, kind, colors);
-  return canvas.toDataURL("image/png");
+
 }
 
 export function createWheel(host, { items, days, palettes = [], initial = 0, onChange, onCommit, onPick }) {
@@ -310,11 +310,14 @@ export function createWheel(host, { items, days, palettes = [], initial = 0, onC
     button.setAttribute("role", "option");
     button.setAttribute("aria-label", item.label);
     button.tabIndex = -1;
-    const img = make("img");
-    img.alt = "";
-    img.decoding = "async";
-    img.draggable = false;
-    if (item.src) img.src = item.src;
+    const img = make(item.tile ? "canvas" : "img");
+    img.setAttribute("aria-hidden", "true");
+    if (!item.tile) {
+      img.alt = "";
+      img.decoding = "async";
+      img.draggable = false;
+      if (item.src) img.src = item.src;
+    }
     const cap = make("span", "wheel-cap", item.label);
     cap.setAttribute("aria-hidden", "true");
     button.append(img, cap);
@@ -367,7 +370,7 @@ export function createWheel(host, { items, days, palettes = [], initial = 0, onC
       paper: style.getPropertyValue("--bg").trim() || "#0c0b0d",
     };
     items.forEach((item, k) => {
-      if (item.tile) nodes[k].img.src = paintTile(item.tile, { colors, palettes });
+      if (item.tile) paintTile(nodes[k].img, item.tile, { colors, palettes });
     });
   }
 
@@ -517,7 +520,7 @@ export function createWheel(host, { items, days, palettes = [], initial = 0, onC
       const near = clamp(1 - Math.abs(off), 0, 1);
       const s = WHEEL.small + (1 - WHEEL.small) * near;
       button.style.visibility = "visible";
-      button.style.transform = `translate(${Math.round(x - bw / 2)}px, ${Math.round(y - bh / 2)}px) rotate(${((a - Math.PI) * WHEEL.tilt).toFixed(4)}rad) scale(${s.toFixed(4)})`;
+      button.style.transform = `translate(${(x - bw / 2).toFixed(2)}px, ${(y - bh / 2).toFixed(2)}px) rotate(${((a - Math.PI) * WHEEL.tilt).toFixed(4)}rad) scale(${s.toFixed(4)})`;
       button.style.setProperty("--shade", (k === sel ? 0 : 1 - (0.32 + 0.42 * (1 - far / WHEEL.reach) + 0.26 * near)).toFixed(3));
       button.style.zIndex = String(100 - Math.round(Math.abs(off) * 8));
       nodes[k].x = x;
@@ -533,15 +536,19 @@ export function createWheel(host, { items, days, palettes = [], initial = 0, onC
     last = now;
     if (!drag) {
       const w = TAU / WHEEL.response;
-      vel += (w * w * (target - pos) - 2 * w * vel) * dt;
-      pos += vel * dt;
+      // Closed-form critically damped spring stays stable after a slow frame.
+      const delta = pos - target;
+      const rate = vel + w * delta;
+      const decay = Math.exp(-w * dt);
+      pos = target + (delta + rate * dt) * decay;
+      vel = (vel - w * rate * dt) * decay;
       if (Math.abs(target - pos) < 0.002 && Math.abs(vel) < 0.01) {
         pos = target;
         vel = 0;
       }
     }
     place();
-    if (drag || pos !== target) raf = requestAnimationFrame(frame);
+    if (!drag && pos !== target) raf = requestAnimationFrame(frame);
     else last = 0;
   }
 
@@ -652,7 +659,7 @@ export function createWheel(host, { items, days, palettes = [], initial = 0, onC
     const release = drag.v;
     drag = null;
     host.classList.remove("is-dragging");
-    if (!moved) return;
+    if (!moved) { kick(); return; }
     const project = ((release / 1000) * 0.99) / (1 - 0.99);
     const next = Math.round(pos - project / WHEEL.drag);
     vel = -release / WHEEL.drag;
@@ -689,7 +696,6 @@ export function createWheel(host, { items, days, palettes = [], initial = 0, onC
   clearTimeout(commitTimer);
   document.fonts?.ready.then(() => {
     if (!live) return;
-    recolorNow();
     drawInk();
   });
 

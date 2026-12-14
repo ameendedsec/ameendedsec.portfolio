@@ -54,7 +54,6 @@ const KEY_EDGE = 18;
 const KEY_SCALES = [1, 0.9, 0.8, 0.7, 0.62];
 const TYPE_FOCUS_MS = 1400;
 const POINTER_LOCK_MS = 2500;
-const DIVE = { count: 6000, phone: 3000, buckets: 10, ms: 1700 };
 const VIEW = { cols: 112, top: 0.12, min: 18, ramp: 2 };
 const BOOT = { command: "nvim ~/Projects", blinks: 3, reveal: 700 };
 const EDIT = { scrolloff: 3, wipe: [4, 12] };
@@ -357,7 +356,7 @@ function paneRight(pane) {
   return pane.sep >= 0 ? pane.sep : pane.c0 + pane.width - 1;
 }
 
-function renderPane(pane, from = 0) {
+function renderPane(pane, from = 0, to = wall.rows - 1) {
   const { cols, rows, chars, alphas, tints } = wall;
   const length = pane.file.rows.length;
   pane.start = ((Math.round(pane.scroll.value) % length) + length) % length;
@@ -369,7 +368,7 @@ function renderPane(pane, from = 0) {
     alphas[i] = alpha;
     tints[i] = tint;
   };
-  for (let r = Math.max(0, from); r < rows; r++) {
+  for (let r = Math.max(0, from); r < rows && r <= to; r++) {
     for (let c = pane.c0; c <= right; c++) {
       set(r, c, " ", KIND_ALPHA.ident, visit.tints.text);
       flux.cells.delete(r * cols + c);
@@ -674,8 +673,8 @@ async function bootView() {
   for (let r = top; r <= bottom; r++) {
     if (!alive()) return;
     wall.revealed = r;
-    renderPane(pane);
-    repaint(pane.c0, top, pane.c0 + pane.width - 1, r);
+    renderPane(pane, r, r);
+    repaint(pane.c0, r, pane.c0 + pane.width - 1, r);
     await sleep(BOOT.reveal / (bottom - top + 1));
   }
   if (alive()) finishBoot();
@@ -2185,7 +2184,7 @@ function eyeGlyphs(g, t, scroll, cols, rows) {
   }
 }
 
-function drawEye(g, t, now) {
+function drawEye(g, t, now, textureOnly = false) {
   const p = (t.pupil = pupilOf(t));
   const x0 = t.cx - t.w / 2;
   const y0 = t.cy - t.h / 2;
@@ -2200,13 +2199,7 @@ function drawEye(g, t, now) {
   }
   const scroll = prefersStill() ? 0 : Math.floor((now - t.born) / 420);
   g.save();
-  if (t.zoom) {
-    const [px, py] = t.zoom.origin;
-    g.translate(px, py);
-    g.scale(t.zoom.scale, t.zoom.scale);
-    g.translate(-px, -py);
-  }
-  if (!t.zoom) {
+  if (!textureOnly) {
     g.save();
     g.clip(lidPath(t));
     drawFrost(g, t, now);
@@ -2214,10 +2207,9 @@ function drawEye(g, t, now) {
   }
   g.font = `${FACE_FONT_PX}px "Plex Mono", monospace`;
   g.textBaseline = "alphabetic";
-  if (t.zoom && dive) g.globalAlpha = clamp(1 - (t.zoom.scale - 1.2) / 2.5, 0, 1);
-  if (g.globalAlpha > 0.004) eyeGlyphs(g, t, scroll, cols, rows);
+  eyeGlyphs(g, t, scroll, cols, rows);
   g.restore();
-  if (!t.zoom && t.openNow > 0.6) drawTrack(g, t);
+  if (!textureOnly && t.openNow > 0.6) drawTrack(g, t);
 }
 
 function drawTrack(g, t) {
@@ -2398,7 +2390,7 @@ function tileStep(now, dt) {
   const aim = t.focus ? [clamp((t.focus.x - t.cx) / 360, -1, 1), clamp((t.focus.y - t.cy) / 260, -1, 1)] : [0, 0];
   t.gx.target = aim[0];
   t.gy.target = aim[1];
-  t.dil.target = t.zoom || t.dilate ? 1 : t.focus?.caret ? 0.25 : 0.5 + 0.2 * Math.sin(now / 1430);
+  t.dil.target = t.dilate ? 1 : t.focus?.caret ? 0.25 : 0.5 + 0.2 * Math.sin(now / 1430);
   advance(t.lid, dt);
   for (const s of [t.gx, t.gy, t.dil]) advance(s, dt);
   t.spin += dt * (still ? 0 : t.focus?.caret ? 0.5 : 0.12);
@@ -2412,7 +2404,7 @@ function tileStep(now, dt) {
 
 function step(now) {
   frame = 0;
-  if (!wall) return;
+  if (!wall || dive) return;
   const dt = lastStep ? clamp((now - lastStep) / 1000, 0, 0.1) : 1 / 60;
   lastStep = now;
   if (tile) tileStep(now, dt);
@@ -2431,7 +2423,6 @@ function step(now) {
     drawHands(g, now);
   }
   if (tile && tile.openNow > 0.001) drawEye(g, tile, now);
-  if (dive) drawDive(g, now);
   if (tile || moving) {
     frame = requestAnimationFrame(step);
   } else {
@@ -3955,158 +3946,129 @@ function askTilt() {
   else if ("DeviceOrientationEvent" in window) listen();
 }
 
-function startDive(origin, start, rp) {
-  const far = Math.hypot(wall.width, wall.height);
-  const count = wall.width < 700 ? DIVE.phone : DIVE.count;
-  const parts = [];
-  for (let k = 0; k < count; k++) {
-    parts.push({ r: rp + 4 + random() ** 2.2 * far, a: random() * Math.PI * 2, s: 0.55 + random() * 0.9, w: (0.12 + random() * 0.4) * (random() < 0.5 ? -1 : 1) });
-  }
-  dive = { start, origin, rp, far, parts, last: 0 };
+// Render the same ASCII eye as the idle wall, once at high resolution.
+// Its lid, the pupil zoom and the particles are functions of the same
+// normalized playhead. Rewinding never mutates the underlying code buffer.
+const diveCanvas = document.querySelector(".dive");
+function prepareDive() {
+  const { width, height } = wall;
+  const dpr = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(2200000 / (width * height)));
+  diveCanvas.width = Math.round(width * dpr);
+  diveCanvas.height = Math.round(height * dpr);
+  const g = diveCanvas.getContext("2d");
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const { w, h } = centeredTile();
+  const eye = {
+    w, h, cx: w / 2, cy: h / 2, offset: 0, born: 0, spin: 0,
+    gx: { value: 0 }, gy: { value: 0 }, iz: { value: 1 }, dil: { value: .55 }, openNow: 1,
+  };
+  const texture = document.createElement("canvas");
+  texture.width = w * 3;
+  texture.height = h * 3;
+  const ctx = texture.getContext("2d");
+  ctx.scale(3, 3);
+  drawEye(ctx, eye, 0, true);
+
+  const seed = rng(888);
+  const reach = Math.hypot(width, height) * .52;
+  const stars = Array.from({ length: Math.min(1900, Math.round(reach * 2)) }, () => ({
+    phase: seed(), angle: seed() * Math.PI * 2, speed: .5 + seed(), group: Math.floor(seed() * 5),
+  }));
+  return { g, eye, texture, reach, stars, width, height, ink: INK };
 }
 
-function diveRadius(t, d) {
-  const side = Math.min(wall.width, wall.height);
-  const open = d.rp + (0.3 * side - d.rp) * (1 - (1 - clamp(t / 0.3, 0, 1)) ** 3);
-  const hover = 0.08 * side * smooth(clamp((t - 0.3) / 0.5, 0, 1));
-  const swallow = d.far * smooth(clamp((t - 0.8) / 0.2, 0, 1)) ** 2;
-  return open + hover + swallow;
-}
-
-function drawDive(g, now) {
-  const d = dive;
-  const t = (now - d.start) / DIVE.ms;
-  const glide = smooth(clamp(t / 0.45, 0, 1));
-  const cx = d.origin[0] + (wall.width / 2 - d.origin[0]) * glide;
-  const cy = d.origin[1] + (wall.height / 2 - d.origin[1]) * glide;
-  if (t >= 1) {
-    g.fillStyle = "#000";
-    g.fillRect(0, 0, wall.width, wall.height);
+function renderEntry(p) {
+  const active = p > 0 && !prefersStill() && wall;
+  if (!active) {
+    if (dive) {
+      diveCanvas.hidden = true;
+      diveCanvas.width = diveCanvas.height = 0;
+      dive = null;
+      asciiWaves?.resume();
+      if (tile || keyboard?.vis.target) loop();
+    }
     return;
   }
-  const dt = d.last ? Math.min(0.05, (now - d.last) / 1000) : 1 / 60;
-  d.last = now;
-  const R = diveRadius(t, d);
-  const pull = 1 + 2.5 * t + 14 * smooth(clamp((t - 0.78) / 0.22, 0, 1));
-  const fade = smooth(clamp(t / 0.22, 0, 1));
-  const paths = Array.from({ length: DIVE.buckets }, () => new Path2D());
-  for (const p of d.parts) {
-    if (p.r <= R + 0.5) {
-      p.r = R + 8 + random() ** 2.2 * d.far;
-      p.a = random() * Math.PI * 2;
-      continue;
-    }
-    const v = (70 + 14000 / (Math.max(4, p.r - R) + 40)) * p.s * pull;
-    p.r -= v * dt;
-    p.a += p.w * dt * (1 + (2 * R) / Math.max(p.r, 1));
-    if (p.r <= R + 0.5) continue;
-    const tail = Math.min(p.r - R + 60, v * 0.05 + 2);
-    const glow = Math.exp(-(p.r - R) / (0.3 * R + 70));
-    const k = Math.min(DIVE.buckets - 1, Math.floor((0.1 + 0.9 * glow) * DIVE.buckets));
-    const ca = Math.cos(p.a);
-    const sa = Math.sin(p.a);
-    paths[k].moveTo(cx + ca * (p.r + tail), cy + sa * (p.r + tail));
-    paths[k].lineTo(cx + ca * p.r, cy + sa * p.r);
+  if (!dive) {
+    asciiWaves?.pause();
+    diveCanvas.hidden = false;
   }
+  if (!dive || dive.width !== wall.width || dive.height !== wall.height || dive.ink !== INK) dive = prepareDive();
+  const { g, eye, texture, width, height, reach, stars } = dive;
+  const phase = (a, b) => smooth(clamp((p - a) / (b - a), 0, 1));
+  g.clearRect(0, 0, width, height);
   g.save();
-  const halo = g.createRadialGradient(cx, cy, R, cx, cy, R * 1.6 + 40);
-  halo.addColorStop(0, `rgba(${INK}, ${(0.16 * fade).toFixed(3)})`);
-  halo.addColorStop(1, `rgba(${INK}, 0)`);
-  g.fillStyle = halo;
-  g.fillRect(0, 0, wall.width, wall.height);
-  g.lineCap = "round";
-  g.lineWidth = 1;
-  for (let k = 0; k < DIVE.buckets; k++) {
-    g.strokeStyle = `rgba(${INK}, ${(fade * (0.18 + (0.82 * (k + 1)) / DIVE.buckets)).toFixed(3)})`;
-    g.stroke(paths[k]);
+  g.globalAlpha = phase(0, .52);
+  g.fillStyle = BG;
+  g.fillRect(0, 0, width, height);
+  g.translate(width / 2, height / 2);
+
+  const zoom = Math.min(width / 348, 1.36) * (1 + .4 * p + 2.4 * phase(.33, .8));
+  eye.openNow = phase(0, .29);
+  g.globalAlpha = phase(0, .1) * (1 - phase(.52, .75));
+  if (g.globalAlpha > 0) {
+    g.save();
+    g.scale(zoom, zoom);
+    g.translate(-eye.cx, -eye.cy);
+    const lid = lidPath(eye);
+    g.clip(lid);
+    g.fillStyle = BG;
+    g.fillRect(0, 0, eye.w, eye.h);
+    g.drawImage(texture, 0, 0, eye.w, eye.h);
+    g.lineWidth = .9;
+    g.strokeStyle = 'rgba(' + INK + ',.8)';
+    g.stroke(lid);
+    g.restore();
   }
-  for (const [width, alpha] of [[14, 0.05], [6, 0.12], [2.2, 0.45], [1, 0.95]]) {
-    g.lineWidth = width;
-    g.strokeStyle = `rgba(${INK}, ${(alpha * fade).toFixed(3)})`;
-    g.beginPath();
-    g.arc(cx, cy, R + width * 0.3, 0, Math.PI * 2);
+  const side = Math.min(width, height);
+  const radius = eye.pupil.rp * zoom + side * .16 * phase(.46, .84) + reach * phase(.8, 1) ** 2;
+  const pull = phase(.28, .98);
+  const energy = phase(.26, .6) * (1 - phase(.9, 1));
+  if (energy > 0) {
+    const beams = Array.from({ length: 5 }, () => new Path2D());
+    for (const star of stars) {
+      const u = (star.phase + 2 - pull * star.speed) % 1;
+      const r = radius + 4 + reach * u * u;
+      const a = star.angle + .34 * pull * star.speed;
+      const x = Math.cos(a), y = Math.sin(a);
+      if (Math.abs(x * r) > width / 2 || Math.abs(y * r) > height / 2) continue;
+      const tail = r + 1 + (3 + 50 * pull ** 2) * star.speed * (1 - u);
+      const path = beams[star.group];
+      path.moveTo(x * r, y * r);
+      path.lineTo(x * tail, y * tail);
+    }
+    g.lineWidth = .85;
+    for (const [i, path] of beams.entries()) {
+      g.strokeStyle = i === 4 ? visit.theme.accent : visit.theme.fg;
+      g.globalAlpha = energy * (.12 + i * .16);
+      g.stroke(path);
+    }
+  }
+  g.globalAlpha = phase(.13, .32);
+  g.fillStyle = BG;
+  g.beginPath();
+  g.arc(0, 0, radius, 0, Math.PI * 2);
+  g.fill();
+  g.globalAlpha *= 1 - phase(.88, .99);
+  for (const [lineWidth, alpha] of [[13,.06],[5,.12],[1,.86]]) {
+    g.lineWidth = lineWidth;
+    g.strokeStyle = 'rgba(' + INK + ',' + alpha + ')';
     g.stroke();
   }
-  g.fillStyle = "#000";
   g.beginPath();
-  g.arc(cx, cy, R, 0, Math.PI * 2);
-  g.fill();
+  g.arc(0, 0, radius + 5, -Math.PI / 2, Math.PI * (2 * p - .5));
+  g.strokeStyle = visit.theme.accent;
+  g.lineWidth = 2;
+  g.stroke();
   g.restore();
 }
 
-function zoomInto() {
-  return new Promise((resolve) => {
-    if (!tile) {
-      resolve();
-      return;
-    }
-    const p = pupilOf(tile);
-    const start = performance.now();
-    const ease = (x) => (x < 0.5 ? 8 * x ** 4 : 1 - (-2 * x + 2) ** 4 / 2);
-    tile.zoom = { origin: [p.x, p.y], scale: 1 };
-    startDive([p.x, p.y], start, p.rp);
-    const grow = (now) => {
-      if (!tile?.zoom) {
-        resolve();
-        return;
-      }
-      const x = clamp((now - start) / 900, 0, 1);
-      tile.zoom.scale = 64 ** ease(x);
-      if (now - start < DIVE.ms) requestAnimationFrame(grow);
-      else resolve();
-    };
-    requestAnimationFrame(grow);
-    loop();
-  });
-}
-
-async function leave(href) {
-  if (leaving) return;
+function leave() {
   leaving = true;
   asciiWaves?.stop();
-  if (prefersStill() || !wall) {
-    window.location.href = href;
-    return;
-  }
-  clearTimeout(director.timer);
-  abortGhost();
-  abortBlock();
-  endObject();
-  endVisitor(false);
-  clearTimeout(dwellTimer);
-  setHover(null);
-  hideCursor();
-  cmdSay("");
   document.documentElement.classList.add("is-leaving");
-  const now = performance.now();
-  if (!tile) {
-    open(now, chooseTile([wall.width / 2, wall.height / 2]) || centeredTile());
-  } else if (tile.state === "closing") {
-    tile.state = "opening";
-    tile.lid.target = 1;
-    tile.lid.response = 0.45;
-    loop();
-  }
-  tile.leaving = true;
-  tile.closeAt = Infinity;
-  for (let k = 0; k < 50 && tile && (tile.state !== "open" || tile.lid.value < 0.99); k++) await sleep(40);
-  if (!tile) {
-    window.location.href = href;
-    return;
-  }
-  const reach = Math.hypot(wall.width, wall.height);
-  for (let r = 0; r < wall.rows; r++) {
-    for (let c = 0; c < wall.cols; c++) {
-      const i = r * wall.cols + c;
-      if (wall.chars[i] === " ") continue;
-      const d = Math.hypot(cellX(c) - tile.cx, r * CELL_H - tile.cy) / reach;
-      morph(i, " ", wall.alphas[i], 2 + Math.round(d * 20) + ri(0, 3));
-    }
-  }
-  flushDirty();
-  await sleep(700);
-  if (tile) await zoomInto();
-  window.location.href = href;
+  // Give the completed frame one paint before the document handoff.
+  setTimeout(() => location.assign(enterLink.href), prefersStill() ? 0 : 150);
 }
 
 themeKey?.addEventListener("click", (event) => {
@@ -4118,7 +4080,9 @@ themeKey?.addEventListener("click", (event) => {
 if (enterLink) {
   bindHoldEntry(enterLink, {
     canEnter: () => !bootIntro?.open && !picker && !leaving,
-    enter: () => leave(enterLink.href),
+    render: renderEntry,
+    reduced: prefersStill,
+    enter: leave,
   });
   delete enterLink.dataset.loading;
 }

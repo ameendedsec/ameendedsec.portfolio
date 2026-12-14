@@ -22,7 +22,8 @@ test("the original clip leads to the code wall and a held key opens the editor",
   await expect(page).toHaveURL(/code-wall\.html/);
   await page.keyboard.down("Enter");
   await expect(page.locator(".enter")).toHaveAttribute("data-holding", "");
-  await expect(page.locator("html")).toHaveClass(/is-leaving/);
+  await expect(page.locator(".dive")).toBeVisible();
+  await expect(page).toHaveURL(/\/site\//);
   await page.keyboard.up("Enter");
   await expect(page.locator(".portrait.is-ready")).toBeVisible({ timeout: 10_000 });
 });
@@ -77,6 +78,18 @@ test("explicit file opens create history and wheel previews keep the current URL
 
 test.describe("mobile", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("the stack calendar and tool counts fit a small phone", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto(editor + "#stack");
+    await expect(page.locator(".t-cal")).toBeVisible();
+    const buffer = page.locator(".buffer");
+    expect(await buffer.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
+    const row = page.locator(".t-tools .tx").first();
+    expect(await row.evaluate((node) => [...node.querySelectorAll(".md-num")].every((count) =>
+      count.getBoundingClientRect().top === count.previousElementSibling.getBoundingClientRect().top
+    ))).toBe(true);
+  });
 
   test("file drawer and profile work with failed GitHub statistics", async ({ page }) => {
     await page.route("**/github-snapshot.json", (route) => route.abort());

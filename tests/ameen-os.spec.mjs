@@ -12,15 +12,30 @@ async function command(page, value) {
 test("Skip, Escape, media failure, and replay leave the old intro usable", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
-  await page.getByRole("button", { name: "Skip" }).click();
+  const skip = page.getByRole("button", { name: "Skip" });
+  await expect(page.locator('a[href*="recruiter"]')).toHaveCount(0);
+  await expect(skip).toHaveCSS("width", "48px");
+  await expect(skip.locator("svg")).toBeVisible();
+  await expect(skip.locator("span")).toHaveCSS("opacity", "0");
+  await skip.hover();
+  await expect(skip.locator("span")).toHaveCSS("opacity", "1");
+  await page.mouse.move(50, 50);
+  await expect(skip).toHaveCSS("width", "48px");
+  await page.keyboard.press("Tab");
+  await expect(skip).toBeFocused();
+  await expect(skip.locator("span")).toHaveCSS("opacity", "1");
+  await page.keyboard.press("Enter");
   const entry = page.getByRole("link", { name: /Hold Enter to open/ });
   await expect(entry).toBeFocused();
   await page.keyboard.down("Enter");
-  await expect(page.locator("html")).toHaveClass(/is-leaving/);
+  await expect(page.locator(".dive")).toBeVisible();
+  await expect(page).toHaveURL(/\/site\//);
   await page.keyboard.up("Enter");
   await expect(page.locator(".portrait.is-ready")).toBeVisible({ timeout: 10_000 });
 
-  await page.getByRole("button", { name: "Replay intro" }).click();
+  await expect(page.getByRole("button", { name: "Replay intro" })).toHaveCount(0);
+  await expect(page.locator(".circuit-background")).toBeVisible();
+  await command(page, "intro");
   await expect(page.locator(".boot-intro")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.locator(".boot-intro")).toBeHidden();
@@ -246,5 +261,84 @@ test.describe("touch", () => {
     await page.getByRole("link", { name: "Professional Mode", exact: true }).tap();
     await expect(page.locator("main").getByRole("heading", { name: "Rahil Ameen S" })).toBeVisible();
     expect(await fits()).toBe(true);
+  });
+});
+
+test("the eye and progress reverse together and resume from a partial rewind", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/code-wall.html");
+  const entry = page.locator(".enter");
+  const scene = page.locator(".dive");
+  const progress = () => entry.evaluate((node) => Number(node.style.getPropertyValue("--progress")));
+  await expect(entry).toBeVisible();
+  await page.keyboard.down("Enter");
+  await expect(scene).toBeVisible();
+  await expect.poll(progress).toBeGreaterThan(.48);
+  await page.keyboard.up("Enter");
+  const atRelease = await progress();
+  await expect.poll(progress, { intervals: [20] }).toBeLessThan(atRelease - .08);
+  await expect(scene).toBeVisible();
+  const rewound = await progress();
+  await page.keyboard.down("Enter");
+  await expect.poll(progress, { intervals: [20] }).toBeGreaterThan(rewound + .03);
+  await page.keyboard.press("Escape");
+  await page.keyboard.up("Enter");
+  await expect(scene).toBeHidden();
+  expect(await progress()).toBe(0);
+  await expect(page).toHaveURL(/code-wall/);
+  await page.locator(".theme-key").click();
+  await page.keyboard.press("Escape");
+});
+
+test("moving off the hold control cancels entry, including on lost focus", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/code-wall.html");
+  const entry = page.locator(".enter");
+  const scene = page.locator(".dive");
+  await entry.hover();
+  await page.mouse.down();
+  await expect(scene).toBeVisible();
+  await page.mouse.move(1, 1);
+  await expect(scene).toBeHidden();
+  await page.mouse.up();
+  await page.keyboard.down("Enter");
+  await expect(scene).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+  await page.keyboard.up("Enter");
+  await expect(scene).toBeHidden();
+  await expect(page).toHaveURL(/code-wall/);
+});
+
+test.describe("touch animation", () => {
+  test.use({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+  });
+
+  test("a touch hold rewinds on release and a full second hold opens whoami", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/");
+    const skip = page.getByRole("button", { name: "Skip" });
+    await expect(skip).toHaveCSS("width", "48px");
+    await skip.tap();
+    const entry = page.locator(".enter");
+    await expect(entry).toBeVisible();
+    const rect = await entry.boundingBox();
+    const session = await page.context().newCDPSession(page);
+    const touch = (type) => session.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: type === "touchStart" ? [{ x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 }] : [],
+    });
+    await touch("touchStart");
+    await expect.poll(() => entry.evaluate((el) => Number(el.style.getPropertyValue("--progress")))).toBeGreaterThan(.25);
+    await expect(page.locator(".dive")).toBeVisible();
+    await touch("touchEnd");
+    await expect(page.locator(".dive")).toBeHidden();
+    await expect(page).toHaveURL(/code-wall/);
+    await touch("touchStart");
+    await expect(page.locator(".portrait.is-ready")).toBeVisible({ timeout: 10_000 });
+    await touch("touchEnd");
+    await expect(page).toHaveURL(/#about$/);
   });
 });

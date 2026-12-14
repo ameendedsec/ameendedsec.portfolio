@@ -57,8 +57,14 @@ function versionAsset(file, asset) {
   writeFileSync(path, source.replaceAll(ref, `"${asset}?v=${hash}"`));
 }
 versionAsset("site/portrait.js", "assets/rahil.webp");
+versionAsset("site/index.html", "assets/rahil.webp");
+versionAsset("site/watch.js", "./worm.js");
+versionAsset("glimpse.js", "./site/ascii-waves.js");
+versionAsset("glimpse.js", "./intros/shared/common.js");
+versionAsset("code-wall.html", "./intros/shared/frame.css");
+versionAsset("site/index.html", "../intros/shared/frame.css");
 versionAsset("site/wheel.js", "./wheel-art.js");
-for (const module of ["portrait", "wheel", "bar", "terminal", "system-state", "evidence", "entities", "lab"]) {
+for (const module of ["portrait", "wheel", "watch", "circuit-background", "bar", "terminal", "system-state", "evidence", "entities", "lab"]) {
   versionAsset("site/editor.js", `./${module}.js`);
 }
 versionAsset("site/editor.js", "content.json");
