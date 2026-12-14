@@ -377,3 +377,43 @@ test("on a short desktop, EYE traces typing and the desk responds to input", asy
   await expect(page).toHaveURL(/code-wall\.html\?return=1$/);
   await expect(page.locator(".enter")).toBeVisible();
 });
+
+test("project output and instant cards share the laser while the eye runs ASCII", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => {
+    const samples = window.eyeSamples = { matrix: new Set(), hits: new Set() };
+    const { fillText, lineTo } = CanvasRenderingContext2D.prototype;
+    CanvasRenderingContext2D.prototype.fillText = function (text, x, y, ...rest) {
+      if (!this.canvas.isConnected && this.font.startsWith("5.5px") && text.trim().length > 8) {
+        samples.matrix.add(text);
+      }
+      return fillText.call(this, text, x, y, ...rest);
+    };
+    CanvasRenderingContext2D.prototype.lineTo = function (x, y) {
+      if (this.canvas.matches(".overlay") && this.lineWidth === 1) {
+        const area = document.querySelector(".buffer").getBoundingClientRect();
+        if (area.left <= x && x < area.right && area.top <= y && y < area.bottom) {
+          const row = [...document.querySelectorAll(".buffer .ln")].find((node) => {
+            const rect = node.getBoundingClientRect();
+            return rect.top <= y && y < rect.bottom;
+          });
+          if (row?.matches(".reading-row")) samples.hits.add("project output");
+          if (row?.querySelector(".t-cmd")) samples.hits.add(row.querySelector(".t-cmd").textContent);
+        }
+      }
+      return lineTo.call(this, x, y);
+    };
+  });
+  await page.goto(editor + "#chainshield-ai-2.0");
+  await expect(page.locator(".buffer .reading-row").first()).toBeVisible();
+  await expect.poll(() => page.evaluate(() => window.eyeSamples.hits.has("project output"))).toBe(true);
+  const initial = await page.evaluate(() => [...window.eyeSamples.matrix]);
+  expect(initial.length).toBeGreaterThan(0);
+  expect(initial.every((line) => /^[A-F0-9 #%<>\[\]{}=+*/:;]+$/.test(line))).toBe(true);
+  await expect.poll(() => page.evaluate((rows) => [...window.eyeSamples.matrix].some((line) => !rows.includes(line)), initial)).toBe(true);
+
+  await page.getByRole("link", { name: "lab", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Investigation Lab" })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => window.eyeSamples.hits.has("open lab/"))).toBe(true);
+});

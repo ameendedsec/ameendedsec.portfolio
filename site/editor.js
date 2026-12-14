@@ -252,8 +252,7 @@ async function typeCmd(text, pace = 11) {
         if (token !== typingToken) return;
         cmdNode.textContent = text.slice(0, n);
         watch?.pressChar(text[n - 1]);
-        const rect = cmdNode.getBoundingClientRect();
-        if (rect.width) watch?.focus(rect.right + 4, rect.top + rect.height / 2, true);
+        watch?.traceText(cmdNode);
         await sleep(pace);
       }
     }
@@ -383,7 +382,6 @@ function aboutSpec() {
     blocks: [
       {
         cmd: "whoami",
-        trace: true,
         out: [
           ...about.bio.map((line) => ({ segments: [line], className: "t-bio" })),
         ],
@@ -542,7 +540,7 @@ function profileSpec(entry) {
   return {
     cwd: "~/profile",
     branch: null,
-    blocks: [{ cmd: `cat ${entry.label}`, trace: true, out }],
+    blocks: [{ cmd: `cat ${entry.label}`, out }],
   };
 }
 
@@ -629,19 +627,6 @@ function systemSpec(entry) {
   return { cwd: "~/AMEEN_OS", branch: null, instant: true, blocks: [{ cmd: `open ${entry.label}`, mount }] };
 }
 
-function textOf(entry) {
-  if (entry.kind === "system") return entry.label;
-  if (entry.kind === "contact") return ["Contact", ...contactLinks.map(({ label, url }) => `${label} ${url}`)].join(" ");
-  if (entry.kind === "profile") return entry.data.map((item) => [item.title, item.org, item.detail].filter(Boolean).join(" ")).join(" ");
-  if (entry.kind === "work") return (content.work || []).map((item) => `${item.title} ${item.org || ""} ${item.desc || ""}`).join(" ");
-  if (entry.kind === "activity") return (content.activity || []).map((item) => `${item.name} ${item.place} ${item.desc || ""}`).join(" ");
-  if (entry.kind === "more") return childrenOf("more").map((child) => `${child.data.repo} ${child.data.description || ""}`).join(" ");
-  if (entry.kind === "project") return [entry.data.repo, entry.data.description, entry.data.language, entry.data.lines.join(" ")].join(" ");
-  if (entry.kind === "about") return content.about.lines.join(" ");
-  if (entry.kind === "themes") return themes.map((theme) => `${theme.name} ${theme.description}`).join(" ");
-  return [...stack.languages, ...stack.tools, ...(stack.ai || []), ...stack.site].map((item) => item.name).join(" ");
-}
-
 function barView(entry) {
   if (entry.kind === "system") {
     if (entry.id === "evidence") return [["RECORDS", String(evidence.length)]];
@@ -667,11 +652,11 @@ function barView(entry) {
 let fileTransition;
 function open(entry) {
   if (entry === openEntry) return;
-  watch?.clearFocus();
+  watch?.resetFile();
   if (openEntry && !reduced.matches) {
     fileTransition?.cancel();
     fileTransition = buffer.animate(
-      [{ opacity: .5, transform: "translateY(4px)" }, { opacity: 1, transform: "none" }],
+      [{ opacity: .5 }, { opacity: 1 }],
       { duration: 190, easing: "ease-out" }
     );
   }
@@ -685,7 +670,6 @@ function open(entry) {
   buffer.toggleAttribute("data-lab", entry.id === "lab" || Boolean(entry.caseId));
   buffer.setAttribute("aria-live", entry.kind === "system" ? "off" : "polite");
   system.mode(entry.id === "lab" || entry.caseId ? "lab" : "editor");
-  watch?.setText(textOf(entry));
   bar.setView(barView(entry));
   if (entry.kind === "system") {
     winbar.textContent = "fish — ~/AMEEN_OS/" + entry.label;
@@ -743,7 +727,6 @@ function open(entry) {
     tabFile.textContent = "/themes/";
     terminal.show(themesSpec());
     cleanup = () => terminal.destroy();
-    typeCmd(":e themes/");
   }
 }
 
@@ -886,6 +869,7 @@ function startCommand() {
   typingBar = false;
   barHost.classList.add("is-typing");
   cmdNode.textContent = ":";
+  watch?.traceText(cmdNode);
 }
 
 function commandKey(event) {
@@ -908,9 +892,11 @@ function commandKey(event) {
     }
     command = command.slice(0, -1);
     cmdNode.textContent = `:${command}`;
+    watch?.traceText(cmdNode);
   } else if (event.key.length === 1) {
     command += event.key;
     cmdNode.textContent = `:${command}`;
+    watch?.traceText(cmdNode);
   }
 }
 
@@ -1026,9 +1012,12 @@ wheel = createWheel(wheelHost, {
   },
   onCommit(item) {
     if (!booted) return;
-    open(child?.parent === item.entry.id ? child : item.entry);
-    const center = wheel.centerOf();
-    if (center && document.documentElement.classList.contains("editor-ready")) watch?.focus(center.x, center.y);
+    const target = child?.parent === item.entry.id ? child : item.entry;
+    if (openEntry !== target) open(target);
+    else {
+      const center = wheel.centerOf();
+      if (center) watch?.focus(center.x, center.y);
+    }
   },
   onPick(item) {
     rememberFile(item.entry);

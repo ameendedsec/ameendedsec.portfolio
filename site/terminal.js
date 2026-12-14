@@ -535,11 +535,7 @@ export function createTerminal(buffer, options) {
       if (mine !== token) return false;
       target.textContent = text.slice(0, n);
       options.watch?.pressChar(text[n - 1]);
-      const rect = target.getBoundingClientRect();
-      const visible = buffer.getBoundingClientRect();
-      if (rect.width && rect.top >= visible.top && rect.bottom <= visible.bottom) {
-        options.watch?.focus(rect.right + 3, rect.top + rect.height / 2, true);
-      }
+      options.watch?.traceText(target);
       await sleep(between(...pace));
     }
     return mine === token;
@@ -592,8 +588,10 @@ export function createTerminal(buffer, options) {
         const line = row([["› ", "t-caret"]]);
         line.firstChild.append(cmd);
         buffer.append(line);
-        if (instant) cmd.textContent = block.cmd;
-        else {
+        if (instant) {
+          cmd.textContent = block.cmd;
+          options.watch?.traceText(cmd);
+        } else {
           await sleep(PACE.gap);
           if (!(await type(cmd, block.cmd, mine))) return;
           await sleep(PACE.enter);
@@ -606,23 +604,14 @@ export function createTerminal(buffer, options) {
         }
         for (const out of block.out || []) {
           if (mine !== token) return;
-          const line = row(out.segments, out.className);
-          buffer.append(line);
+          const output = row(out.segments, out.className);
+          buffer.append(output);
           if (instant) continue;
-          if (block.trace) {
-            const rect = line.getBoundingClientRect();
-            const pane = buffer.getBoundingClientRect();
-            if (rect.bottom <= pane.bottom) {
-              line.animate([{ opacity: .35 }, { opacity: 1 }], { duration: 180, easing: "ease-out" });
-              const last = document.createRange();
-              last.selectNodeContents(line.firstChild);
-              const end = Array.from(last.getClientRects()).at(-1);
-              if (end?.width) options.watch?.focus(end.right + 2, end.top + end.height * .5, true);
-              await sleep(62);
-              continue;
-            }
+          const wrote = output.textContent.trim() && options.watch?.traceText(output.firstChild);
+          if (wrote) {
+            output.animate([{ opacity: .45 }, { opacity: 1 }], { duration: 155, easing: "ease-out" });
           }
-          await sleep(PACE.line);
+          await sleep(wrote ? 38 : PACE.line);
         }
         if (block.mount && mine === token) {
           const host = make("div", "t-mount");

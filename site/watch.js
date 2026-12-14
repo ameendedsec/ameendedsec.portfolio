@@ -30,6 +30,9 @@ const GLYPH_PX = 5.5;
 const FINE_W = GLYPH_PX * 0.6;
 const FINE_H = GLYPH_PX * 1.08;
 const FOCUS_MS = 1400;
+const TRACE_MS = 920;
+const MATRIX_STEP_MS = 115;
+const MATRIX_GLYPHS = "00110110ABCDEF0123456789#%<>[]{}=+*/:;";
 const POINTER_MS = 2500;
 const DESK_IDLE_MS = 2200;
 const PHONE_IDLE_MS = 6000;
@@ -115,12 +118,11 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
   let height = 0;
   let raf = 0;
   let last = 0;
-  let text = "·";
   let layoutMap = null;
   let kb = null;
   let hands = [];
   const pointer = { x: -1, y: -1, at: -Infinity, drift: [0, 0], down: 0, button: -1 };
-  const focus = { x: 0, y: 0, at: -Infinity, writing: false };
+  const focus = { x: 0, y: 0, at: -Infinity, writing: false, node: null };
   let eyeBounds = null;
   const desk = { vis: spring(0, 0.3, 1), mouse: spring(0, 0.28, 1), ox: spring(0, 0.18, 1), oy: spring(0, 0.18, 1), lastAt: -Infinity, mode: "keys" };
   let lastTouch = performance.now();
@@ -134,7 +136,7 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
   let summoned = null;
   let redMix = 0;
   let hovering = false;
-  const worm = buffer && status ? createWorm({ buffer, status, colors, pointer, touchedAt: () => lastTouch, seed: () => text, family, den, sleeping: !wormOn }) : null;
+  const worm = buffer && status ? createWorm({ buffer, status, colors, pointer, touchedAt: () => lastTouch, seed: () => MATRIX_GLYPHS, family, den, sleeping: !wormOn }) : null;
   const eye = {
     state: "closed",
     lid: spring(0, 0.45, 1),
@@ -148,7 +150,6 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
     nextBlinkAt: performance.now() + between(2600, 6400),
     reopenAt: 0,
     born: performance.now(),
-    offset: 0,
     pulseUntil: 0,
     locked: null,
     pupil: null,
@@ -196,6 +197,7 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
     layer.height = Math.round(height * dpr);
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     layout();
+    alignTrace();
     worm?.resize();
     wake();
   }
@@ -432,23 +434,69 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
     focus.x = x;
     focus.y = y;
     focus.writing = writing;
-    if (writing && eye.state === "closed") eye.lid.value = .73;
+    focus.node = null;
+    if (writing && eye.state === "closed") eye.lid.value = .76;
     focus.at = performance.now();
     wake();
   }
 
-  function setText(value) {
-    worm?.reset();
-    const next = String(value || "").replace(/\s+/g, " ").replace(/[^\x21-\x7e ]/g, "").trim();
-    if (!next || next === text) return;
-    text = next;
-    textKey = "";
-    eye.offset = Math.floor(Math.random() * text.length);
-    if (eye.state === "open" || eye.state === "opening") {
-      eye.blinkAt = performance.now();
-      eye.nextBlinkAt = eye.blinkAt + between(2600, 6400);
+  const textRange = document.createRange();
+  function textEnd(node) {
+    if (!node.isConnected) return null;
+    const column = buffer.contains(node) ? quietArea() || buffer.getBoundingClientRect()
+      : node.closest(".bar-sub")?.getBoundingClientRect();
+    if (!column?.right) return null;
+    textRange.selectNodeContents(node);
+    const rects = textRange.getClientRects();
+    for (let i = rects.length - 1; i >= 0; i--) {
+      const rect = rects[i];
+      const y = (rect.top + rect.bottom) / 2;
+      if (rect.width && y > column.top && y < column.bottom && rect.left < column.right && rect.right > column.left) {
+        return { x: Math.min(rect.right + 2, column.right - 1), y };
+      }
     }
+    return null;
+  }
+
+  function traceText(node) {
+    if (reduced.matches) return false;
+    const end = textEnd(node);
+    if (!end) return false;
+    setFocus(end.x, end.y, true);
+    focus.node = node;
+    return true;
+  }
+
+  function clearFocus() {
+    focus.at = -Infinity;
+    focus.node = null;
+  }
+
+  function alignTrace() {
+    if (!focus.node) return;
+    if (performance.now() - focus.at >= TRACE_MS) {
+      focus.node = null;
+      return;
+    }
+    const end = textEnd(focus.node);
+    if (end) Object.assign(focus, end);
+    else clearFocus();
+  }
+
+  function resetFile() {
+    clearFocus();
+    worm?.reset();
+    eye.blinkAt = -Infinity;
+    eye.nextBlinkAt = performance.now() + between(2600, 6400);
     wake();
+  }
+
+  function targetAt(now) {
+    if (worm?.inner()) return null;
+    const trackingPointer = pointer.x >= 0 && now - pointer.at < POINTER_MS;
+    if (focus.writing && now - focus.at < TRACE_MS) return focus;
+    if (now - focus.at < FOCUS_MS && (!trackingPointer || focus.at > pointer.at)) return focus;
+    return trackingPointer ? pointer : null;
   }
 
   function stepHands(now, dt) {
@@ -664,8 +712,37 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
     return Math.max(v, rim);
   }
 
-  // The code in the eye advances slowly. Cache that text separately and
-  // animate only a tiny, one-pixel-per-character brightness mask.
+  // The ASCII columns have their own clock and glyphs. The project's text
+  // stays in the terminal. Reuse the raster until the next matrix step.
+  function paintMatrix(cols, rows, step, tone) {
+    letters.fillStyle = `rgb(${tone})`;
+    const trails = Array.from({ length: cols }, (_, col) => ({
+      shift: Math.floor((step + (col * 7) % 19) / (1 + col % 3)),
+      offset: (col * 11) % 29,
+      length: 6 + (col * 3) % 12,
+    }));
+    const cycle = 29;
+    const heads = [];
+    for (let row = 0; row < rows; row++) {
+      let line = "";
+      const y = row * FINE_H + GLYPH_PX * EM_TOP;
+      for (let col = 0; col < cols; col++) {
+        const { shift, offset, length } = trails[col];
+        const worldRow = row - shift - offset;
+        const distance = ((-worldRow % cycle) + cycle) % cycle;
+        const hash = Math.imul(col + 1, 374761393) ^ Math.imul(worldRow, 668265263);
+        const glyph = MATRIX_GLYPHS[(hash >>> 0) % MATRIX_GLYPHS.length];
+        line += distance <= length ? glyph : " ";
+        if (distance === 0) heads.push([glyph, col * FINE_W, y]);
+      }
+      letters.fillText(line, 0, y);
+      letters.fillText(line, .28, y);
+    }
+    letters.fillStyle = `rgb(${colors.accent})`;
+    for (const [glyph, x, y] of heads) letters.fillText(glyph, x, y);
+  }
+
+  // The lid and pupil use a one-pixel-per-character brightness mask.
   const letters = document.createElement("canvas").getContext("2d");
   const iris = document.createElement("canvas").getContext("2d");
   const tones = document.createElement("canvas").getContext("2d");
@@ -675,7 +752,7 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
     const t = eye;
     const lost = worm ? worm.infection(now) : 0;
     const inner = lost > .01 ? worm.inner() : null;
-    const scroll = reduced.matches ? 0 : Math.floor((now - t.born) / 420);
+    const matrixStep = reduced.matches ? 0 : Math.floor((now - t.born) / MATRIX_STEP_MS);
     const tone = lost > .01 ? blend(colors.ink, colors.worm, lost) : colors.ink;
     const cols = Math.ceil(box.w / FINE_W);
     const rows = Math.ceil(box.h / FINE_H);
@@ -694,18 +771,10 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
       letters.font = GLYPH_PX + 'px "Plex Mono", monospace';
       textKey = "";
     }
-    const key = [t.offset, scroll, tone].join("/");
+    const key = `${matrixStep}/${tone}/${colors.accent}`;
     if (key !== textKey) {
       letters.clearRect(0, 0, w + 1, h + 1);
-      letters.fillStyle = "rgb(" + tone + ")";
-      for (let r = 0; r < rows; r++) {
-        const from = t.offset + (r + scroll) * cols;
-        let line = "";
-        for (let c = 0; c < cols; c++) line += text[(from + c) % text.length];
-        const y = r * FINE_H + GLYPH_PX * EM_TOP;
-        letters.fillText(line, 0, y);
-        letters.fillText(line, .3, y);
-      }
+      paintMatrix(cols, rows, matrixStep, tone);
       textKey = key;
     }
 
@@ -755,19 +824,16 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
       g.fillText(label, box.cx, box.cy + box.h * .5 + 14);
       g.restore();
     }
-    if (worm?.inner()) return;
-    const focusAge = now - focus.at;
-    const mouseJustMoved = now - pointer.at < 180;
-    const writing = focus.writing && focusAge < 940 && !mouseJustMoved;
-    const observer = pointer.x >= 0 && now - pointer.at < POINTER_MS;
-    const target = writing || (focusAge < FOCUS_MS && !observer) ? focus : observer ? pointer : null;
+    const target = targetAt(now);
     if (!target) return;
 
+    const focusAge = now - focus.at;
+    const writing = target === focus && focus.writing && focusAge < TRACE_MS;
     const quiet = quietArea();
     const inReadingColumn = quiet && target.x >= quiet.left && target.x <= quiet.right
       && target.y >= quiet.top && target.y <= quiet.bottom;
     const strength = writing
-      ? .85 * (1 - clamp((focusAge - 320) / 620, 0, 1))
+      ? .85 * (1 - clamp((focusAge - 320) / (TRACE_MS - 320), 0, 1))
       : (inReadingColumn ? .22 : .5) * (1 - clamp((now - target.at - 900) / 1600, 0, 1));
     const x = target.x + t.lost[0] * 70 * lost;
     const y = target.y + t.lost[1] * 45 * lost;
@@ -809,11 +875,11 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
     }
     if (t.state === "opening" && t.lid.value > 0.97) t.state = "open";
     if (t.state === "closing" && t.lid.value < 0.01) t.state = "closed";
-    const blind = Boolean(worm?.inner());
-    const hasFocus = !blind && now - focus.at < FOCUS_MS;
-    const hunting = !blind && !phone && pointer.x >= 0 && now - pointer.at < POINTER_MS;
-    const seen = blind || hasFocus || hunting ? null : worm?.noticed(now);
-    const aimAt = hasFocus ? [focus.x, focus.y] : hunting ? [pointer.x, pointer.y] : seen ? [seen.x, seen.y] : null;
+    const target = targetAt(now);
+    const hasFocus = target === focus;
+    const seen = target || worm?.inner() ? null : worm?.noticed(now);
+    const aimed = target || seen;
+    const aimAt = aimed ? [aimed.x, aimed.y] : null;
     if (hasFocus && (!t.locked || Math.hypot(focus.x - t.locked[0], focus.y - t.locked[1]) > 60)) t.pulseUntil = now + IRIS_ZOOM.pulseMs;
     t.locked = hasFocus ? [focus.x, focus.y] : null;
     if (box) {
@@ -832,7 +898,8 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
     let moving = !advance(t.lid, dt);
     for (const s of [t.iz, t.gx, t.gy, t.dil]) if (!advance(s, dt)) moving = true;
     t.spin += dt * (reduced.matches ? 0 : hasFocus ? 0.5 : 0.12);
-    if (!reduced.matches && t.state === "open" && now >= t.nextBlinkAt) {
+    if (!reduced.matches && t.state === "open" && now >= t.nextBlinkAt
+        && !(hasFocus && focus.writing && now - focus.at < TRACE_MS)) {
       t.blinkAt = now;
       t.nextBlinkAt = now + (lost > 0.3 ? between(700, 1600) : between(2600, 6400));
     }
@@ -928,7 +995,8 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
     wake();
   };
   const onScroll = () => {
-    if (focus.writing) focus.at = -Infinity;
+    if (focus.node) alignTrace();
+    else if (focus.writing) clearFocus();
     onTouch();
   };
   const onLeave = () => {
@@ -960,8 +1028,8 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
     pressKey,
     pressChar,
     focus: setFocus,
-    clearFocus() { focus.at = -Infinity; },
-    setText,
+    traceText,
+    resetFile,
     recolor,
     setWorm(on) {
       const now = performance.now();
