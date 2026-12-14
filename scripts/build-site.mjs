@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { quicklook } from "./build-quicklook.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const readJSON = (file) => JSON.parse(readFileSync(join(root, file), "utf8"));
@@ -23,7 +24,9 @@ assert.ok(themes.length > 0);
 assert.deepEqual(themes.map((theme) => theme.name), content.palettes.map((theme) => theme.name));
 assert.deepEqual(themes.map((theme) => theme.slug), wall.themes.map((theme) => theme.name));
 assert.ok(wall.files.length > 0);
-assert.ok(existsSync(join(root, "site/assets/boot-animation.mp4")), "Missing boot video");
+for (const { id } of readJSON("site/labs/index.json")) {
+  assert.ok(Object.hasOwn(readJSON(`site/labs/${id}.json`), "objective"), `Missing objective for ${id}`);
+}
 for (const image of ["rahil.webp", "hoodie.webp", "portfolio-preview.jpg"]) {
   assert.ok(existsSync(join(root, "site/assets", image)), `Missing portfolio image: ${image}`);
 }
@@ -40,7 +43,10 @@ const target = join(root, "dist");
 rmSync(target, { recursive: true, force: true });
 mkdirSync(target);
 for (const name of ["LICENSE", "index.html", "code-wall.html", "favicon.svg", "glimpse.css", "glimpse.js", "github-snapshot.json", "themes.json", "wall.json", "wall.txt", "assets", "intros", "site"]) {
-  cpSync(join(root, name), join(target, name), { recursive: true });
+  cpSync(join(root, name), join(target, name), {
+    recursive: true,
+    filter: (source) => source !== join(root, "site/assets/boot-animation.mp4"),
+  });
 }
 
 // Version dependencies first so their hashes reach the entry points.
@@ -55,12 +61,27 @@ function versionAsset(file, asset) {
 }
 versionAsset("site/portrait.js", "assets/rahil.webp");
 versionAsset("site/wheel.js", "./wheel-art.js");
-versionAsset("site/editor.js", "./portrait.js");
-versionAsset("site/editor.js", "./wheel.js");
+for (const module of ["portrait", "wheel", "bar", "terminal", "system-state", "evidence", "entities", "lab"]) {
+  versionAsset("site/editor.js", `./${module}.js`);
+}
 versionAsset("site/editor.js", "content.json");
 versionAsset("site/index.html", "editor.css");
 versionAsset("site/index.html", "editor.js");
+versionAsset("site/index.html", "lab.css");
+versionAsset("site/index.html", "boot.css");
+versionAsset("site/index.html", "boot.js");
+versionAsset("code-wall.html", "./site/assets/rahil.webp");
+versionAsset("code-wall.html", "./site/boot.css");
+versionAsset("code-wall.html", "./site/boot.js");
+versionAsset("code-wall.html", "glimpse.css");
 versionAsset("code-wall.html", "glimpse.js");
+
+const quicklookFile = join(target, "site/recruiter/index.html");
+const quicklookTemplate = readFileSync(quicklookFile, "utf8");
+writeFileSync(quicklookFile, quicklookTemplate.replace("<!-- QUICKLOOK CONTENT -->", () => quicklook(config, content)));
+versionAsset("site/recruiter/quicklook.css", "../../assets/fonts/archivo-quicklook.woff");
+versionAsset("site/recruiter/index.html", "quicklook.css");
+versionAsset("site/recruiter/index.html", "portrait.webp");
 
 writeFileSync(join(target, ".nojekyll"), "");
 console.log("Static portfolio packaged in dist/");

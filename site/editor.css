@@ -2168,3 +2168,70 @@ a.md-link:hover {
 .term-shot .frame:focus-within img {
   filter: none;
 }
+
+.portrait-modes {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  gap: 2px;
+  top: 4px;
+  left: 3.5%;
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
+}
+.portrait-modes[hidden] { display: none; }
+.portrait .portrait-modes button {
+  position: static;
+  min-height: 32px;
+  min-width: 44px;
+  padding-inline: 6px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  font: 400 10px/1 "Plex Mono", monospace;
+}
+.portrait .portrait-modes button[aria-pressed="true"] {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+.portrait-print, .portrait-trace {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translate(var(--layer-x, 0), var(--layer-y, 0));
+}
+.portrait[data-portrait-mode="contour"] .portrait-contours {
+  opacity: .92;
+  z-index: 1;
+  transform: translate(var(--layer-x, 0), var(--layer-y, 0));
+  mix-blend-mode: screen;
+  animation: none;
+}
+.portrait[data-portrait-mode="contour"] :is(.portrait-type,.portrait-hint) { z-index: 1; }
+.portrait[data-portrait-mode="contour"] .portrait-image { opacity: .74; }
+.portrait[data-portrait-mode="halftone"] .portrait-print {
+  display: block;
+  background-image: radial-gradient(circle, var(--bg) 28%, transparent 31%);
+  background-size: 4px 4px;
+  opacity: .5;
+  mask-image: linear-gradient(90deg,transparent 43%,#000 68%);
+}
+.portrait[data-portrait-mode="halftone"] .portrait-image { filter: contrast(1.2); }
+.portrait[data-portrait-mode="trace"] .portrait-trace {
+  display: grid;
+  inset: 17% 7% 12% 52%;
+  border: 1px dashed color-mix(in srgb, var(--accent) 70%, transparent);
+  background: repeating-linear-gradient(0deg,transparent 0 28px,color-mix(in srgb,var(--accent) 26%,transparent) 28px 29px);
+}
+.portrait-trace span {
+  align-self: end;
+  justify-self: end;
+  background: var(--bg);
+  color: var(--accent);
+  font: 400 9px "Plex Mono", monospace;
+  padding: 4px;
+}
+.portrait[data-portrait-mode="trace"] .portrait-image { opacity: .8; }
+.portrait[data-portrait-mode]:not([data-portrait-mode="photo"]) .portrait-hint { display: none; }
+@media (pointer: coarse) {
+  .portrait .portrait-modes button { min-height: 44px; }
+}

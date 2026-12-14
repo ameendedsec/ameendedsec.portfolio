@@ -1,0 +1,15 @@
+{
+  "objective": "Deliver an HTTPS request from the client to the app using the allowed connections. Open a node to inspect its role.",
+  "nodes": [
+    {"id":"client","label":"Client","x":53,"y":58,"role":"Origin of the request. It can connect to the router."},
+    {"id":"router","label":"Router","x":160,"y":58,"role":"Forwards traffic to the perimeter firewall."},
+    {"id":"firewall","label":"Firewall","x":271,"y":58,"role":"Allows HTTPS to the app. The data segment stays private."},
+    {"id":"app","label":"App","x":382,"y":58,"role":"Receives the HTTPS request and can talk to the database when needed."},
+    {"id":"database","label":"Database","x":382,"y":159,"role":"Only the app has a connection into this private segment."},
+    {"id":"monitor","label":"Monitor","x":160,"y":159,"role":"Receives separate monitoring traffic from the firewall. It does not forward public requests to the app."}
+  ],
+  "edges":[["client","router"],["router","firewall"],["firewall","app"],["app","database"],["firewall","monitor"]],
+  "solution":["client","router","firewall","app"],
+  "hint":"WORM · Start at the client and follow each allowed connection toward the app. The monitor and database have different roles.",
+  "explanation":"The firewall permits HTTPS to the app without exposing the database. Only the app can talk to the database. Separating those connections limits which services the client can reach."
+}

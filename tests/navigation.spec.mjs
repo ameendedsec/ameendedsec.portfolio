@@ -8,13 +8,12 @@ async function edit(page, file) {
   await page.keyboard.press("Enter");
 }
 
-test("video reveals the Neovim intro and waits for Enter", async ({ page }) => {
+test("original intro reveals the code wall and waits for Enter", async ({ page }) => {
   await page.goto("/");
   const intro = page.locator(".boot-intro");
-  const video = intro.locator("video");
   await expect(intro).toBeVisible();
-  await expect.poll(() => video.evaluate((node) => node.currentTime)).toBeGreaterThan(0);
-  await expect(intro).toBeHidden({ timeout: 22_000 });
+  await expect(intro.getByRole("heading", { name: "Rahil Ameen S" })).toBeVisible();
+  await expect(intro).toBeHidden();
   await expect(page.locator(".note")).toHaveText("// What happens after I press Enter?");
   await expect(page).toHaveURL(/code-wall\.html/);
   await page.getByRole("link", { name: "Enter", exact: true }).click();

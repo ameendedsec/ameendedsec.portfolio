@@ -335,3 +335,23 @@ body {
     right: 8px;
   }
 }
+
+.brand .os-mark {
+  color: var(--accent, #bba478);
+  font-weight: 400;
+  font-size: 10px;
+  letter-spacing: .05em;
+}
+.brand .os-mark::before { content: "/ "; color: var(--dim); }
+.switch .quicklook {
+  color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
+  padding: 0 9px;
+  min-height: 32px;
+}
+.switch .quicklook:hover { border-color: var(--ink); }
+@media (max-width: 700px) {
+  .brand .os-mark { position: absolute; left: 21px; top: 15px; }
+  .brand .os-mark::before { content: none; }
+  .switch .quicklook + a { display: none; }
+}

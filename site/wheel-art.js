@@ -1,7 +1,7 @@
 // Each thumbnail uses the active editor palette and leaves room for the
 // scroll wheel's own caption. Geometry is in a 150 × 94 pixel tile.
 export function paintWheelArt(g, kind, colors) {
-  if (!["about", "contact", "skills", "certifications", "achievements", "stack", "work", "chainshield-ai-2.0", "explore-karnataka"].includes(kind)) return;
+  if (!["about", "contact", "skills", "certifications", "achievements", "stack", "work", "lab", "evidence", "entities", "chainshield-ai-2.0", "explore-karnataka"].includes(kind)) return;
 
   const { ink, accent, paper } = colors;
   const stroke = (path, color = ink, alpha = 0.78, width = 1.4) => {
@@ -36,6 +36,26 @@ export function paintWheelArt(g, kind, colors) {
   g.lineCap = "round";
 
   switch (kind) {
+    case "lab": {
+      stroke("M-40-13h37v27h44 M-3-13v-13h30", ink, .65);
+      stroke("M-40-13h37v27h44", accent, 1, 2);
+      for (const [x, y] of [[-40, -13], [-3, -13], [27, -26], [41, 14]]) {
+        fill(`M${x - 3} ${y - 3}h6v6h-6Z`, ink, 1);
+      }
+      break;
+    }
+    case "evidence": {
+      stroke("M-38-23h34l6 7h35v39h-75Z", ink, .82);
+      stroke("m-23-6h45m-45 8h32m-32 8h24", accent, .8);
+      break;
+    }
+    case "entities": {
+      for (const x of [-30, 0, 30]) {
+        stroke(`M${x - 11} 0l11-11 11 11-11 11Z`, ink, .76);
+        fill(`M${x - 2} -2h4v4h-4Z`, accent, 1);
+      }
+      break;
+    }
     case "chainshield-ai-2.0": {
       stroke("M-48-23v46h96", ink, 0.58, 1);
       g.setLineDash([3, 3]);

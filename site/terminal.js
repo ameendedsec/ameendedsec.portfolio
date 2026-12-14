@@ -573,7 +573,7 @@ export function createTerminal(buffer, options) {
   }
 
   async function play(spec, mine) {
-    const instant = reduced.matches;
+    const instant = spec.instant || reduced.matches;
     if (!instant) onTyping?.(true);
     try {
       for (const block of spec.blocks) {

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rahil Ameen S | Cybersecurity Portfolio</title>
+<title>Rahil Ameen S | AMEEN_OS Cybersecurity Portfolio</title>
 <meta name="description" content="Explore Rahil’s cybersecurity projects, Team Stardust’s ChainShield AI prototype, and his work as a BCA student in Bengaluru.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Rahil Ameen S | Cybersecurity Portfolio">
@@ -22,7 +22,7 @@ const intro = new URL("./code-wall.html", location.href);
 intro.search = location.search;
 intro.searchParams.set("startup", "1");
 intro.hash = location.hash;
-location.replace(intro);
+location.replace(location.hash === "#recruiter" ? new URL("./site/recruiter/", location.href) : intro);
 </script>
 <noscript><meta http-equiv="refresh" content="0; url=./site/"></noscript>
 </head>

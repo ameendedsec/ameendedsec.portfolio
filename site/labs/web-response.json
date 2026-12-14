@@ -1,0 +1,18 @@
+{
+  "objective":"Read this sample response and select three changes that would improve it.",
+  "response":[
+    "HTTP/2 200 OK",
+    "Content-Type: text/html; charset=utf-8",
+    "X-Content-Type-Options: nosniff",
+    "Server: ExampleServer/1.0",
+    "Set-Cookie: session=DEMO; HttpOnly; SameSite=Lax"
+  ],
+  "choices":[
+    {"id":"cookie","label":"Set the Secure attribute on the session cookie.","reason":"Secure tells the browser to send the cookie only over secure connections."},
+    {"id":"policy","label":"Define a Content Security Policy.","reason":"A policy can limit which sources the browser loads or executes."},
+    {"id":"version","label":"Remove unnecessary server version detail.","reason":"Clients can use the response without knowing the server version."},
+    {"id":"nosniff","label":"Remove X-Content-Type-Options: nosniff.","reason":"Keep this header. It directs the browser to honor the declared content type."}
+  ],
+  "solution":["cookie","policy","version"],
+  "hint":"EYE · Look at where the cookie can travel, which sources the page can use, and what the server reveals about itself."
+}

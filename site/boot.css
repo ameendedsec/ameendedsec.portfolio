@@ -1,7 +1,4 @@
-.switch {
-  gap: 20px;
-}
-
+.switch { gap: 20px; }
 .boot-replay {
   position: relative;
   padding: 0;
@@ -10,16 +7,8 @@
   color: var(--dim);
   cursor: pointer;
 }
-
-.boot-replay::after {
-  content: "";
-  position: absolute;
-  inset: -16px -8px;
-}
-
-.boot-replay:hover {
-  color: var(--ink);
-}
+.boot-replay::after { content: ""; position: absolute; inset: -12px -6px; }
+.boot-replay:hover { color: var(--ink); }
 
 .boot-intro {
   position: fixed;
@@ -32,27 +21,88 @@
   padding: 0;
   overflow: hidden;
   border: 0;
-  background: #030303;
-  color: #f0eee8;
-  --ink: #f0eee8;
+  background: #11110f;
+  color: #efeadc;
+  --ink: #efeadc;
 }
+.boot-intro::backdrop { background: #11110f; }
+.boot-intro:focus { outline: none; }
 
-.boot-intro::backdrop {
-  background: transparent;
+.boot-layout {
+  position: relative;
+  isolation: isolate;
+  margin: auto;
+  width: min(calc(100% - 3.5rem), 1060px);
+  height: min(74svh, 590px);
+  top: 50%;
+  transform: translateY(-50%);
+  overflow: hidden;
+  outline: 1px solid #e8e3d236;
+  background: radial-gradient(ellipse at 76% 27%, #5b584c, #302f29 43%, #1a1916 76%);
 }
-
-.boot-intro:focus {
-  outline: none;
+.boot-layout::after {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  opacity: .19;
+  background: radial-gradient(circle at center, #14130f 1px, transparent 1.2px) 0 0/3px 3px;
+  mix-blend-mode: multiply;
 }
-
-.boot-intro video {
-  display: block;
+.boot-signal {
+  position: absolute;
+  z-index: 3;
+  top: clamp(16px, 4vw, 42px);
+  left: clamp(14px, 4vw, 44px);
+  margin: 0;
+  color: #dcc69b;
+  font: 400 clamp(.62rem, 1.8vw, .86rem)/1.3 "Plex Mono", monospace;
+  letter-spacing: .12em;
+}
+.boot-signal span { margin-right: .38em; }
+.boot-print {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: 64%;
+  margin: 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 26%);
+  mask-image: linear-gradient(90deg, transparent, #000 26%);
+}
+.boot-print img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  pointer-events: none;
+  display: block;
+  object-fit: cover;
+  object-position: center 36%;
+  filter: grayscale(1) contrast(1.18) brightness(.72);
 }
-
+.boot-print::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: linear-gradient(12deg, #242118 2%, transparent 42%);
+}
+.boot-identity {
+  position: absolute;
+  z-index: 3;
+  top: 54%;
+  left: clamp(14px, 4vw, 44px);
+  transform: translateY(-45%);
+}
+.boot-identity h2 {
+  margin: .25rem 0 .75rem;
+  font: 900 clamp(3.3rem, 11vw, 9.3rem)/.83 Archivo, sans-serif;
+  letter-spacing: -.066em;
+  word-spacing: .05em;
+  text-transform: uppercase;
+  text-shadow: 0 0 20px #1816136b;
+}
+.boot-alias,.boot-role { margin: 0; font: .78rem/1.4 "Plex Mono", monospace; letter-spacing: .12em; }
+.boot-alias { color: #dcc69b; }
+.boot-role { color: #efeadc; }
+.boot-intro[data-photo-unavailable] .boot-print { display: none; }
 .boot-skip {
   position: absolute;
   right: max(20px, env(safe-area-inset-right));
@@ -64,100 +114,50 @@
   width: 48px;
   height: 48px;
   padding: 0;
+  color: #eee8df;
   border: 1px solid #f0eee880;
   border-radius: 999px;
-  background: #030303ee;
-  color: inherit;
+  background: #11110f;
   font: 400 12px/1 "Plex Mono", monospace;
   cursor: pointer;
   white-space: nowrap;
-  transition: width 220ms cubic-bezier(.22, 1, .36, 1), gap 220ms ease, border-color 220ms ease;
+  transition: width 180ms ease, gap 180ms ease, border-color 180ms ease;
 }
+.boot-skip span { width: 0; overflow: hidden; opacity: 0; transition: opacity 160ms ease; }
+.boot-skip:is(:hover,:focus-visible,:active) { width: 76px; gap: 6px; border-color: currentColor; }
+.boot-skip:is(:hover,:focus-visible,:active) span { width: 13px; opacity: 1; }
 
-.boot-skip span {
-  width: 0;
-  overflow: hidden;
-  opacity: 0;
-  transition: width 220ms ease, opacity 160ms ease;
-}
-
-.boot-skip:is(:hover, :focus-visible, :active) {
-  width: 85px;
-  gap: 8px;
-  border-color: currentColor;
-}
-
-.boot-skip:is(:hover, :focus-visible, :active) span {
-  width: 14px;
-  opacity: 1;
-}
-
-.boot-intro[data-revealing] {
-  animation: boot-fade 520ms ease-in-out both;
-}
-
-.boot-intro[data-revealing] video {
-  animation: boot-collapse 250ms cubic-bezier(.55, .09, .68, .53) both;
-}
-
-.boot-intro[data-revealing]::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  right: 0;
-  left: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, #eee8dc 48%, #eee8dc 52%, transparent);
-  animation: boot-line 360ms 85ms ease-out both;
-  pointer-events: none;
-}
-
-.boot-intro[data-revealing] .boot-skip {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.is-boot-revealing .stage {
-  animation: boot-editor 520ms cubic-bezier(.22, 1, .36, 1) both;
-}
-
-@keyframes boot-fade {
-  0%, 27% { opacity: 1; }
-  100% { opacity: 0; }
-}
-
-@keyframes boot-collapse {
-  from { transform: scaleY(1); opacity: 1; }
-  to { transform: scaleY(.012); opacity: 0; }
-}
-
-@keyframes boot-line {
-  0% { transform: scaleX(.1); opacity: 0; }
-  28% { opacity: .8; }
-  100% { transform: scaleX(1); opacity: 0; }
-}
-
-@keyframes boot-editor {
-  from { opacity: .55; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@media (max-width: 700px) and (orientation: portrait) {
-  .boot-intro video {
-    object-fit: cover;
+@media (prefers-reduced-motion: no-preference) {
+  .boot-intro[open] .boot-signal { animation: signal-in .38s ease-out both; }
+  .boot-intro[open] .boot-print { animation: print-reveal 1.18s .28s cubic-bezier(.2,.65,.2,1) both; }
+  .boot-intro[open] .boot-identity { animation: signal-in .58s .83s ease-out both; }
+  .boot-intro[data-revealing] .boot-layout { opacity: 0; transition: opacity 210ms ease; }
+  @keyframes print-reveal {
+    from { clip-path: polygon(94% 0,100% 0,100% 100%,94% 100%); opacity: 0; }
+    to { clip-path: polygon(0 0,100% 0,100% 100%,0 100%); opacity: 1; }
   }
+  @keyframes signal-in { from { opacity: 0; } to { opacity: 1; } }
 }
-
+@media (max-width: 540px) {
+  .boot-layout { height: min(72svh, 590px); width: calc(100% - 2rem); }
+  .boot-print { inset: 0 0 auto; width: 100%; height: 75%; mask-image: linear-gradient(#000 74%,transparent); }
+  .boot-print img { object-position: 50% 20%; }
+  .boot-identity { top: auto; bottom: 5%; transform: none; }
+  .boot-identity h2 { font-size: clamp(3rem, 13vw, 5.5rem); }
+  .boot-role { font-size: .65rem; }
+}
 @media (prefers-reduced-motion: reduce) {
-  .boot-skip,
-  .boot-skip span {
-    transition: none;
-  }
-
-  .boot-intro[data-revealing],
-  .boot-intro[data-revealing] video,
-  .boot-intro[data-revealing]::after,
-  .is-boot-revealing .stage {
-    animation: none;
-  }
+  .boot-skip { transition: none; }
+}
+.boot-quicklook {
+  position: absolute;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  left: max(20px, env(safe-area-inset-left));
+  display: inline-grid;
+  place-items: center;
+  min-height: 48px;
+  color: #efeadc;
+  font: 400 .75rem/1 "Plex Mono", monospace;
+  text-decoration-color: #dcc69b;
+  text-underline-offset: .3em;
 }

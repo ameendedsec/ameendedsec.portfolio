@@ -8,6 +8,9 @@ import { createPortrait } from "./portrait.js";
 import { createCircuitBackground } from "./circuit-background.js";
 import { createTips } from "./tip.js";
 import { createLightbox } from "./lightbox.js";
+import { createSystemState } from "./system-state.js";
+import { collectEvidence, mountCaseFile, mountEvidence } from "./evidence.js";
+import { mountEntities, mountNote } from "./entities.js";
 
 const $ = (selector) => document.querySelector(selector);
 const make = (tag, className, text) => {
@@ -153,6 +156,9 @@ const about = (() => {
   return { name: content.about.repo, bio: text, links };
 })();
 
+const system = createSystemState();
+const evidence = collectEvidence(content);
+
 const MORE = new Set(content.more || []);
 const OMARCHY = new Set();
 const projectEntries = content.projects.map((project) => ({ id: project.repo, label: project.repo, kind: "project", data: project, parent: MORE.has(project.repo) ? "more" : OMARCHY.has(project.repo) ? "omarchy" : null }));
@@ -168,6 +174,9 @@ const profileFiles = [
 const entries = [
   { id: "about", label: "whoami", kind: "about", tile: "about" },
   ...projectEntries.filter((entry) => !entry.parent),
+  { id: "lab", label: "lab/", kind: "system", tile: "lab" },
+  { id: "evidence", label: "evidence.md", kind: "system", tile: "evidence" },
+  { id: "entities", label: "entities.md", kind: "system", tile: "entities" },
   { id: "work", label: "work/", kind: "work", tile: "work" },
   ...profileFiles,
   { id: "activity", label: "activity/", kind: "activity", tile: "talks" },
@@ -176,7 +185,13 @@ const entries = [
   { id: "themes", label: "themes/", kind: "themes", tile: "themes" },
   { id: "contact", label: "contact.md", kind: "contact", tile: "contact" },
   ...children,
+  ...["route-trace", "web-response", "chainshield-demo"].map((id) => ({
+    id: `lab-${id}`, caseId: id, label: id, kind: "system", parent: "lab",
+  })),
+  { id: "help", label: "help.md", kind: "system", parent: "entities" },
+  { id: "why-security", label: "notes/why-security.md", kind: "system", parent: "lab", secret: true },
 ];
+const isAvailable = (entry) => !entry.secret || system.current.discovered.includes(entry.id);
 const items = entries.filter((entry) => !entry.parent).map((entry) =>
   entry.kind === "project"
     ? { entry, label: entry.label, tile: ["chainshield-ai-2.0", "explore-karnataka"].includes(entry.id) ? entry.id : undefined, src: entry.data.images[0]?.file, pushed: entry.data.pushed }
@@ -184,6 +199,10 @@ const items = entries.filter((entry) => !entry.parent).map((entry) =>
 );
 
 const bar = createBar(barHost);
+system.subscribe((state) => {
+  bar.setExperience(state.entities);
+  if (state.mode === "lab" && openEntry) bar.setView(barView(openEntry));
+});
 
 const KEYS = { wide: "↑↓ project · ←→ shot · ↩ enter · : cmd", touch: "swipe the wheel · tap to open", closed: "tap Browse files" };
 const paintKeys = () => bar.setKeys(narrow.matches ? (editor.classList.contains("is-tree-open") ? KEYS.touch : KEYS.closed) : matchMedia("(pointer: fine)").matches ? KEYS.wide : KEYS.touch);
@@ -338,14 +357,7 @@ function projectSpec(project) {
       { cmd: `fetch ${project.repo}`, out },
       ...(project.repo === "chainshield-ai-2.0" ? [{ cmd: "cat shipment.example", mount: mountShipmentExample }] : []),
       ...(project.images.length ? [{ cmd: "ls illustrations/", viewer: true }] : []),
-      ...(project.detail || project.stack.length ? [{
-        cmd: "cat README.md",
-        out: [
-          ...(project.detail ? [{ segments: [project.detail], className: "reading-row" }] : []),
-          ...[project.contribution, project.outcome].filter(Boolean).map((text) => ({ segments: [text], className: "case-detail reading-row" })),
-          ...(project.stack.length ? [{ segments: [[project.stack.join(" · "), "t-dim"]] }] : []),
-        ],
-      }] : []),
+      { cmd: "cat case.md", mount: (host) => mountCaseFile(host, project, system) },
       ...(url && !project.liveUrl ? [{ cmd: `open ${url.replace(/^https:\/\//, "")}`, link: { text: url.replace(/^https:\/\//, ""), href: url } }] : []),
     ],
   };
@@ -381,6 +393,7 @@ function aboutSpec() {
       {
         cmd: "ls profile/",
         out: [
+          { segments: [["evidence.md", "", "#evidence"], "    ", ["lab/", "", "#lab"]] },
           { segments: [["contact.md", "", "#contact"]] },
           ...profileFiles.map((entry) => ({ segments: [[entry.label, "", `#${entry.id}`]] })),
         ],
@@ -586,7 +599,29 @@ function moreSpec() {
   };
 }
 
+function systemSpec(entry) {
+  let mount;
+  if (entry.id === "evidence") mount = (host) => mountEvidence(host, evidence);
+  else if (entry.id === "entities" || entry.id === "help") mount = (host) => mountEntities(host, system, entry.id === "help");
+  else if (entry.id === "why-security") mount = (host) => mountNote(host, about.bio);
+  else mount = (host) => {
+    let disposed = false;
+    let cleanup;
+    import("./lab.js").then(({ mountLab }) => {
+      if (!disposed) cleanup = mountLab(host, entry.caseId, system);
+    }).catch(() => {
+      if (!disposed) host.textContent = "Lab unavailable. Reopen lab/ to retry.";
+    });
+    return () => {
+      disposed = true;
+      cleanup?.();
+    };
+  };
+  return { cwd: "~/AMEEN_OS", branch: null, instant: true, blocks: [{ cmd: `open ${entry.label}`, mount }] };
+}
+
 function textOf(entry) {
+  if (entry.kind === "system") return entry.label;
   if (entry.kind === "contact") return ["Contact", ...contactLinks.map(({ label, url }) => `${label} ${url}`)].join(" ");
   if (entry.kind === "profile") return entry.data.map((item) => [item.title, item.org, item.detail].filter(Boolean).join(" ")).join(" ");
   if (entry.kind === "work") return (content.work || []).map((item) => `${item.title} ${item.org || ""} ${item.desc || ""}`).join(" ");
@@ -599,6 +634,11 @@ function textOf(entry) {
 }
 
 function barView(entry) {
+  if (entry.kind === "system") {
+    if (entry.id === "evidence") return [["RECORDS", String(evidence.length)]];
+    if (entry.id === "lab" || entry.caseId) return [["CASES", String(system.current.completed.length) + "/3"]];
+    return [];
+  }
   if (entry.kind === "contact") return [["LINKS", fmt(contactLinks.length)]];
   if (entry.kind === "profile") return [["ITEMS", fmt(entry.data.length)]];
   if (entry.kind === "project") {
@@ -624,9 +664,16 @@ function open(entry) {
   if (entry.parent) lastChild = entry.id;
   buffer.scrollTop = 0;
   buffer.dataset.kind = entry.kind;
+  buffer.setAttribute("aria-live", entry.kind === "system" ? "off" : "polite");
+  system.mode(entry.id === "lab" || entry.caseId ? "lab" : "editor");
   watch?.setText(textOf(entry));
   bar.setView(barView(entry));
-  if (entry.kind === "project") {
+  if (entry.kind === "system") {
+    winbar.textContent = "fish — ~/AMEEN_OS/" + entry.label;
+    tabFile.textContent = "/" + entry.label;
+    terminal.show(systemSpec(entry));
+    cleanup = () => terminal.destroy();
+  } else if (entry.kind === "project") {
     const project = entry.data;
     winbar.textContent = `fish — ~/Projects/${project.repo}`;
     tabFile.textContent = `/${project.repo}`;
@@ -730,7 +777,7 @@ function findEntry(name) {
   const wanted = key(name.replace(/\/README\.md$/i, "").replace(/^~\/(Projects|profile)\/?/, ""));
   if (!wanted || ["readmemd", "about", "whoami", "home"].includes(wanted)) return entries.find((entry) => entry.kind === "about");
   if (["git", "gitlog", "log"].includes(wanted)) return entries.find((entry) => entry.kind === "stack") || entries.find((entry) => entry.kind === "about");
-  return entries.find((entry) => key(entry.id) === wanted || key(entry.label) === wanted);
+  return entries.find((entry) => isAvailable(entry) && (key(entry.id) === wanted || key(entry.label) === wanted));
 }
 
 let child = null;
@@ -774,6 +821,11 @@ function run(text) {
   if (!name) return say("");
   if (/^q(a|all)?!?$/.test(name) || name === "wq" || name === "x") {
     location.href = "../code-wall.html";
+    return;
+  }
+  if (name === "recruiter" || (["e", "edit", "cd"].includes(name) && key(arg) === "recruiter")) {
+    system.mode("recruiter");
+    location.assign("./recruiter/");
     return;
   }
   if (name === "intro" && !arg) {
@@ -850,6 +902,7 @@ document.addEventListener("keydown", (event) => {
     return;
   }
   const target = event.target instanceof Element ? event.target : null;
+  if (target?.closest("input, select, textarea, [contenteditable]:not([contenteditable='false'])")) return;
   if (target?.closest(".rack") || (target?.closest(".frame.is-xray") && ["Escape", "Enter", " "].includes(event.key))) return;
   if (event.key === ":") {
     event.preventDefault();
@@ -935,7 +988,7 @@ applyTheme(saved && palettes.has(saved) ? saved : DEFAULT_THEME);
 function entryFromHash() {
   try {
     const id = decodeURIComponent(location.hash.slice(1)) || "about";
-    return entries.find((entry) => entry.id === id);
+    return entries.find((entry) => entry.id === id && isAvailable(entry));
   } catch {
     return undefined;
   }
@@ -996,10 +1049,11 @@ window.addEventListener("hashchange", () => {
 document.querySelector(".stage").addEventListener("click", (event) => {
   if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   const link = event.target.closest('a[href^="#"]');
-  const entry = link && entries.find(({ id }) => id === link.hash.slice(1));
+  const entry = link && entries.find((candidate) => isAvailable(candidate) && candidate.id === link.hash.slice(1));
   if (!entry) return;
   event.preventDefault();
   goTo(entry);
+  buffer.focus({ preventScroll: true });
 });
 
 statsReady.then(() => {

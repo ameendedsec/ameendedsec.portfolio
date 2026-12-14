@@ -1,0 +1,5 @@
+[
+  {"id":"route-trace","number":"01","title":"Route Trace","label":"Network segmentation","summary":"Follow a client request through an allowed route."},
+  {"id":"web-response","number":"02","title":"Web Response Inspector","label":"Browser defenses","summary":"Review headers from a sample response and identify three hardening opportunities."},
+  {"id":"chainshield-demo","number":"03","title":"ChainShield Incident","label":"Incident reconstruction","summary":"Read a shipment log and explain why a warning appeared."}
+]

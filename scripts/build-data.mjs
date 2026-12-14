@@ -58,7 +58,7 @@ function syncIdentity() {
   // Neovim code wall
   let idx = read("code-wall.html");
   idx = idx
-    .replace(/<title>[^<]*<\/title>/, `<title>${esc(ID.name)} | Cybersecurity Portfolio</title>`)
+    .replace(/<title>[^<]*<\/title>/, `<title>${esc(ID.name)} | AMEEN_OS Cybersecurity Portfolio</title>`)
     .replace(/(<a class="brand"[^>]*>.*?<span>)[^<]*(<\/span><\/a>)/s, `$1${domain}$2`)
     .replace(/<a href="https:\/\/github\.com\/[^"]*" rel="me">github<\/a>/, `<a href="${ghUrl}" rel="me">github</a>`)
     .replace(/<h1 class="sr-only">[^<]*<\/h1>/, `<h1 class="sr-only">${domain} — ${tagline}</h1>`)
@@ -68,7 +68,7 @@ function syncIdentity() {
   // site/index.html
   let sIdx = read("site/index.html");
   sIdx = sIdx
-    .replace(/<title>[^<]*<\/title>/, `<title>${esc(ID.name)} | Cybersecurity Portfolio</title>`)
+    .replace(/<title>[^<]*<\/title>/, `<title>${esc(ID.name)} | AMEEN_OS Cybersecurity Portfolio</title>`)
     .replace(/(<a class="brand"[^>]*>.*?<span>)[^<]*(<\/span><\/a>)/s, `$1${domain}$2`)
     .replace(/<a href="https:\/\/github\.com\/[^"]*" rel="me">github<\/a>/, `<a href="${ghUrl}" rel="me">github</a>`)
     .replace(/<h1 class="sr-only">[^<]*<\/h1>/, `<h1 class="sr-only">${domain} — projects, education, activity and themes.</h1>`)

@@ -106,7 +106,7 @@ const tileCanvas = document.querySelector(".tile");
 const machineCanvas = document.querySelector(".machine");
 const zoneNodes = [".brand", ".switch", ".enter", ".note", ".theme-key"].map((selector) => document.querySelector(selector));
 const enterLink = document.querySelector(".enter");
-const videoIntro = document.querySelector(".boot-intro");
+const bootIntro = document.querySelector(".boot-intro");
 const startup = new URLSearchParams(location.search).has("startup");
 if (enterLink) {
   const editorUrl = new URL(enterLink.href);
@@ -4122,7 +4122,7 @@ enterLink?.addEventListener("click", (event) => {
 });
 
 document.addEventListener("keydown", (event) => {
-  if (event.defaultPrevented || videoIntro?.open) return;
+  if (event.defaultPrevented || bootIntro?.open) return;
   if (boot.active && event.key !== "Enter") finishBoot();
   const active = document.activeElement;
   const free = !active || active === document.body || active === document.documentElement;
@@ -4230,8 +4230,8 @@ visit = planVisit(wallData, wallText);
 useTheme(visit.theme);
 text = visit.files.flatMap((file) => file.lines.map((line) => line.trim())).filter(Boolean).join(" ");
 ({ codeText, codeKinds } = codeSource(visit.files));
-if (videoIntro?.open) {
-  await new Promise((resolve) => videoIntro.addEventListener("close", resolve, { once: true }));
+if (bootIntro?.open) {
+  await new Promise((resolve) => bootIntro.addEventListener("close", resolve, { once: true }));
 }
 renderWall();
 asciiWaves = createAsciiWaves(document.querySelector(".ascii-waves"), visit.theme);

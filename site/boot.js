@@ -1,6 +1,10 @@
 (() => {
   const url = new URL(location.href);
   const intro = document.querySelector(".boot-intro");
+  if (url.hash === "#recruiter") {
+    location.replace(new URL(intro ? "./site/recruiter/" : "./recruiter/", url));
+    return;
+  }
 
   if (!intro) {
     const startIntro = () => {
@@ -29,55 +33,36 @@
 
   if (!url.searchParams.has("startup") || typeof intro.showModal !== "function") return;
 
-  const video = intro.querySelector("video");
+  const photo = intro.querySelector("img[data-src]");
   const skip = intro.querySelector(".boot-skip");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  let revealTimer;
-  let loadingTimer;
+  let timer;
 
   function closeIntro() {
-    clearTimeout(revealTimer);
+    clearTimeout(timer);
+    if (!intro.open) return;
     intro.close();
-    delete intro.dataset.revealing;
-    document.body.classList.remove("is-boot-revealing");
+    document.querySelector(".enter")?.focus({ preventScroll: true });
   }
 
-  function revealCodeWall() {
-    if (!intro.open || "revealing" in intro.dataset) return;
-    clearTimeout(loadingTimer);
-    video.pause();
+  function handoff() {
     if (reduced.matches) {
       closeIntro();
       return;
     }
     intro.dataset.revealing = "";
-    document.body.classList.add("is-boot-revealing");
-    revealTimer = setTimeout(closeIntro, 650);
+    timer = setTimeout(closeIntro, 220);
   }
 
-  function waitForPlayback() {
-    clearTimeout(loadingTimer);
-    loadingTimer = setTimeout(revealCodeWall, 6500);
-  }
-
-  video.addEventListener("ended", revealCodeWall);
-  video.addEventListener("error", revealCodeWall);
-  video.addEventListener("waiting", () => {
-    if (intro.open && !video.paused) waitForPlayback();
-  });
-  video.addEventListener("playing", () => clearTimeout(loadingTimer));
-  skip.addEventListener("click", revealCodeWall);
+  skip.addEventListener("click", closeIntro);
   intro.addEventListener("cancel", (event) => {
     event.preventDefault();
-    revealCodeWall();
-  });
-  intro.addEventListener("animationend", (event) => {
-    if (event.target === intro && event.animationName === "boot-fade") closeIntro();
+    closeIntro();
   });
   intro.showModal();
-  intro.focus({ preventScroll: true });
-  video.muted = true;
-  video.src = video.dataset.src;
-  waitForPlayback();
-  video.play().catch(revealCodeWall);
+  if (photo) {
+    photo.addEventListener("error", () => { intro.dataset.photoUnavailable = ""; }, { once: true });
+    photo.src = photo.dataset.src;
+  }
+  timer = setTimeout(handoff, reduced.matches ? 580 : 2380);
 })();

@@ -6,7 +6,7 @@ export default defineConfig({
   testDir: "tests",
   use: {
     baseURL,
-    reducedMotion: "reduce",
+    contextOptions: { reducedMotion: "reduce" },
     launchOptions: { executablePath: process.env.CHROMIUM_PATH },
   },
   webServer: {

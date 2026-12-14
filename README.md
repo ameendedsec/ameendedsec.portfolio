@@ -1,4 +1,4 @@
-# Rahil Ameen S · Neovim Portfolio
+# AMEEN_OS · Rahil Ameen S
 
 A portfolio for a cybersecurity student at REVA University in Bengaluru. It opens like a terminal session and organizes projects, skills, certifications, and achievements as files in a Neovim inspired editor.
 
@@ -8,11 +8,12 @@ A portfolio for a cybersecurity student at REVA University in Bengaluru. It open
 
 ## Explore the portfolio
 
-1. The muted intro plays when the site opens. Select **Skip** or press **Esc** to go straight to the code wall.
+1. AMEEN_OS opens with an original animation built around Rahil’s portrait. Select **Skip** or press **Esc** to go straight to the code wall.
 2. Move the pointer or drag across the code wall to disturb the ASCII waves. Click **Enter** or press the Enter key to dive into the editor.
 3. Scroll or drag the project wheel to browse. Use **↑/↓** or **j/k** with the wheel focused, then press **Enter** to open a file. On mobile, tap **Browse files** to open the wheel. Back and Forward revisit files you open.
-4. In **whoami**, move or swipe across the portrait to reveal the hood. Click, tap, or press **Enter** with the portrait focused to switch the full image. The pause control stops the automatic reveal and moving contour lines.
-5. Open **themes/** or type `:theme` to browse palettes. Click **intro** in the editor header or type `:intro` to replay the opening.
+4. In **whoami**, switch between Photo, Contour, Halftone, and Trace. In Photo, move or swipe across the portrait to reveal the hood. Click, tap, or press **Enter** with the portrait focused to switch the full image. The pause control stops the automatic reveal and moving contour lines.
+5. Open **Quicklook** for a printable profile, or **lab/** for three local investigations. **evidence.md** records the sources linked to the case files.
+6. Open **themes/** or type `:theme` to browse palettes. Click **intro** in the editor header or type `:intro` to replay the opening.
 
 [Code wall](docs/screenshots/intro.webp) · [Project page](docs/screenshots/project.webp) · [Mobile layout](docs/screenshots/mobile.webp)
 
@@ -33,6 +34,11 @@ Press **:** and type a command, then press **Enter**.
 | `:e stack` | Languages and tools from the portfolio snapshot |
 | `:e activity` | Contribution chart and activity notes |
 | `:theme newsprint` | Applies a color scheme by name |
+| `:recruiter` | Opens Quicklook directly |
+| `:e evidence` | Portfolio records and linked evidence |
+| `:lab` | Route Trace, Web Response Inspector, and ChainShield Incident |
+| `:entities` | WORM, EYE, and GHOST guide |
+| `:help` | Navigation and commands |
 
 These commands are part of the browser interface. They open portfolio views and apply settings.
 
@@ -86,10 +92,13 @@ The site runs as static files in the browser. The ASCII waves and circuit backgr
 | --- | --- |
 | `index.html`, `code-wall.html` | Public entry point and pre-editor screen |
 | `glimpse.js`, `glimpse.css` | Code wall rendering, theme picker, and Enter transition |
-| `site/boot.js`, `site/boot.css` | Video playback, Skip, and the handoff to the code wall |
+| `site/boot.js`, `site/boot.css` | Portrait intro, Skip, and handoff to the code wall |
 | `site/editor.js`, `site/terminal.js` | File navigation, routing, command handling, and rendered output |
 | `site/wheel.js`, `site/wheel-art.js` | Scroll wheel interaction and theme aware illustrations |
-| `site/portrait.js` | Portrait and hood layers, reveal effects, and contour playback |
+| `site/portrait.js` | Four portrait treatments, hood reveal, and contour playback |
+| `site/lab.js`, `site/labs/` | Deterministic local investigations and learning feedback |
+| `site/evidence.js`, `site/entities.js`, `site/system-state.js` | Evidence records, optional guides, and lab progress |
+| `site/recruiter/`, `scripts/build-quicklook.mjs` | Generated, printable recruiter page with no runtime JavaScript |
 | `site/ascii-waves.js`, `site/circuit-background.js` | Separate backgrounds for the code wall and editor |
 | `portfolio.config.json` | Source for the bio, projects, links, and profile records |
 | `site/content.json`, `wall.json`, `themes.json` | Data the browser reads to render the editor and code wall |
@@ -106,4 +115,4 @@ The site supports mouse, touch, and keyboard navigation. The system’s reduced 
 - **Palettes.** Edit the theme definitions in `scripts/build-data.mjs` and run `node scripts/build-data.mjs --themes-only` to update the palettes and swatch artwork without refreshing the portfolio snapshot.
 - **Deploy.** Run `npm run build` before pushing. The workflow on `main` uploads `dist/` as the production build and publishes it to Pages. The repository’s **Settings → Pages → Source** is set to **GitHub Actions**. The Actions run shows the deploy status and provides the production artifact.
 
-[MIT license](LICENSE)
+[Upgrade audit and captures](docs/upgrade-audit.md) · [MIT license](LICENSE)

@@ -30,6 +30,8 @@ export function createBar(host) {
   const g = canvas.getContext("2d");
   let typing = false;
   let repairing = false;
+  let experience = {};
+  let watchState;
   let colors = null;
   let activity = null;
 
@@ -44,18 +46,27 @@ export function createBar(host) {
   }
 
   function paintGhost() {
-    values.ghost.textContent = typing ? "typing" : repairing ? "repairing" : "idle";
-    values.ghost.classList.toggle("is-hot", typing || repairing);
+    const replaying = experience.ghost === "replaying";
+    values.ghost.textContent = replaying ? "replaying" : typing ? "typing" : repairing ? "repairing" : "idle";
+    values.ghost.classList.toggle("is-hot", replaying || typing || repairing);
   }
 
   function setState({ worm, eye, ghost }) {
-    values.worm.textContent = worm.text;
-    values.worm.classList.toggle("is-hot", worm.hot);
-    values.eye.textContent = eye.text;
-    values.eye.classList.toggle("is-hot", eye.hot);
+    watchState = { worm, eye, ghost };
+    const tracing = experience.worm === "tracing";
+    const inspecting = experience.eye === "inspecting";
+    values.worm.textContent = tracing ? "tracing" : worm.text;
+    values.worm.classList.toggle("is-hot", tracing || worm.hot);
+    values.eye.textContent = inspecting ? "inspecting" : eye.text;
+    values.eye.classList.toggle("is-hot", inspecting || eye.hot);
     hunt.textContent = worm.label || "";
     repairing = ghost === "repairing";
     paintGhost();
+  }
+
+  function setExperience(next) {
+    experience = next;
+    if (watchState) setState(watchState);
   }
 
   function setTyping(on) {
@@ -113,5 +124,5 @@ export function createBar(host) {
   if (den) new ResizeObserver(() => (den.style.right = `${graph.offsetWidth + 2}px`)).observe(graph);
   recolor();
   paintGhost();
-  return { setView, setState, setTyping, setKeys, setActivity, recolor };
+  return { setView, setState, setExperience, setTyping, setKeys, setActivity, recolor };
 }
